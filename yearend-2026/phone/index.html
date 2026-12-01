@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#EFE4D0">
+<title>2026 연말세션 · 기획자의 독서</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+/* 배치는 쿼터다이어리 업로드 페이지를 따르고 색·글꼴은 행사 것(진저브레드). 둥근 모서리·그림자 없음 */
+:root{
+  --paper:#EFE4D0; --card:#F7F0E2; --brown:#6B4226; --red:#C8352E; --overprint:#540E07;
+  --b30:color-mix(in srgb,var(--brown) 30%,var(--paper));
+  --b12:color-mix(in srgb,var(--brown) 12%,var(--paper));
+  --faint:color-mix(in srgb,var(--brown) 55%,var(--paper));
+  --f-sans:"Noto Sans KR",-apple-system,"Apple SD Gothic Neo",sans-serif; --f-mono:"IBM Plex Mono","Noto Sans KR",monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{min-height:100%}
+body{background:var(--paper);color:var(--overprint);font-family:var(--f-sans);font-weight:500;font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;
+  padding:max(24px,env(safe-area-inset-top)) 22px calc(28px + env(safe-area-inset-bottom));max-width:440px;margin:0 auto;display:flex;flex-direction:column;min-height:100dvh}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.lbl{font-family:var(--f-mono);font-weight:600;font-size:11px;letter-spacing:.14em;color:var(--brown)}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:44px}
+.badge{font-family:var(--f-mono);font-weight:600;font-size:11px;letter-spacing:.12em;color:var(--brown);border:1px solid var(--brown);padding:4px 9px;white-space:nowrap}
+main{flex:1;display:flex;flex-direction:column}
+h1{font-weight:900;font-size:26px;line-height:1.36;letter-spacing:-.02em;color:var(--brown);margin-bottom:36px;word-break:keep-all}
+h1 em{display:block;font-style:normal;font-family:var(--f-mono);font-weight:600;font-size:12px;letter-spacing:.12em;color:var(--brown);margin-bottom:10px}
+h1 em b{color:var(--red);font-weight:600}
+.err{color:var(--red);font-weight:700;font-size:14px;margin-top:10px;min-height:1.4em}
+
+/* 이름 · 코드 */
+.names{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--brown)}
+.names button{font-weight:700;font-size:19px;text-align:left;padding:14px 4px;border-bottom:1px solid var(--b30);color:var(--overprint)}
+.names button:nth-child(odd){border-right:1px solid var(--b30)}
+.names button:nth-child(even){padding-left:14px}
+.names button:active{background:var(--b12)}
+.slots{display:flex;gap:12px;position:relative}
+.slot{width:60px;height:72px;border-bottom:2px solid var(--brown);display:grid;place-items:center;font-family:var(--f-mono);font-weight:600;font-size:40px;color:var(--brown)}
+.slot.cur::after{content:"";width:2px;height:38px;background:var(--brown);animation:blink 1s step-end infinite}
+@keyframes blink{50%{opacity:0}}
+.code-in{position:absolute;inset:0;opacity:0;font-size:16px;width:100%}
+.link{font-size:14px;color:var(--brown);text-decoration:underline;text-underline-offset:4px;margin-top:18px;align-self:flex-start}
+
+/* 사진 줄 */
+.attach{display:flex;align-items:center;gap:16px;padding:20px 0;border-top:1px solid var(--b30);border-bottom:1px solid var(--b30);cursor:pointer}
+.thumb{width:54px;height:66px;flex:none;background:var(--card);border:1px solid var(--brown);padding:4px 4px 14px}
+.thumb .ph{width:100%;height:100%;background:var(--b12) center/cover no-repeat;display:grid;place-items:center;font-size:18px;color:var(--brown)}
+.attach .l{font-size:15px;font-weight:700;color:var(--overprint)}
+.attach.has .l{color:var(--brown)}
+/* 보일 자리 맞추기 */
+.crop{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:18px}
+.crop-frame{width:176px;background:var(--card);border:1px solid var(--brown);padding:8px 8px 30px}
+.crop-img{aspect-ratio:4/5;background:var(--b12) center/cover no-repeat;touch-action:none;cursor:grab}
+.crop-hint{font-size:12px;color:var(--faint)}
+/* 밑줄 입력칸 */
+.fields{display:flex;flex-direction:column;margin-top:10px}
+.field{padding:20px 0 14px;border-bottom:1px solid var(--b30)}
+.field:focus-within{border-color:var(--brown)}
+.field label{display:block;font-family:var(--f-mono);font-weight:600;font-size:11px;letter-spacing:.14em;color:var(--faint);margin-bottom:8px}
+.field .count{float:right;letter-spacing:.04em;font-weight:400}
+.field input{width:100%;border:0;background:transparent;color:var(--overprint);font:inherit;font-size:16px;padding:0;outline:none}
+
+/* 단추: 맨 아래(엄지 닿는 곳) */
+.submit{margin-top:auto;width:100%;padding:16px;border:1.5px solid var(--brown);background:transparent;color:var(--brown);font-weight:900;font-size:16px;letter-spacing:.04em;text-align:center}
+.submit.fill{background:var(--brown);color:var(--paper)}
+.submit.big{font-size:20px;padding:22px}
+.submit[disabled]{opacity:.4;cursor:default}
+.fields + .submit,.crop + .fields + .submit{margin-top:30px}
+
+/* 내 물건 액자 */
+.mine{display:grid;grid-template-columns:1fr 1fr;gap:18px 14px}
+.polar{background:var(--card);border:1px solid var(--brown);padding:7px 7px 10px;min-width:0}
+.polar .p{aspect-ratio:4/5;background:var(--b12) center/cover no-repeat}
+.polar figcaption{margin-top:8px;font-weight:900;font-size:14px;line-height:1.3;color:var(--overprint);word-break:keep-all;overflow-wrap:anywhere}
+.polar .d{font-size:12px;line-height:1.4;margin-top:2px;color:var(--brown);overflow-wrap:anywhere}
+.polar .acts{margin-top:6px;display:flex;gap:12px}
+.polar .acts button{font-size:13px;color:var(--brown);text-decoration:underline;text-underline-offset:3px}
+.big-polar{align-self:center;width:260px;max-width:100%;background:var(--card);border:1px solid var(--brown);padding:10px 10px 12px}
+.big-polar .p{aspect-ratio:4/5;background:var(--b12) center/cover no-repeat}
+.big-polar figcaption{margin-top:10px;text-align:center;font-weight:700;font-size:16px;color:var(--brown)}
+
+/* 점수 */
+.pts{display:flex;justify-content:space-between;align-items:flex-end;padding:14px 0;border-top:1px solid var(--b30);border-bottom:1px solid var(--b30);margin-top:22px}
+.pts .n{font-family:var(--f-mono);font-weight:600;font-size:48px;line-height:.9;letter-spacing:-.05em;color:var(--red)}
+.pts .n small{font-family:var(--f-sans);font-size:16px;letter-spacing:0;margin-left:2px;color:var(--brown)}
+.calc{margin-top:14px}
+.calc summary{list-style:none;cursor:pointer;font-weight:700;font-size:15px;color:var(--overprint);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--b30)}
+.calc summary::-webkit-details-marker{display:none}
+.calc summary::after{content:" 보기"}
+.calc[open] summary::after{content:" 접기"}
+.calc dl{margin-top:10px;background:var(--card);border:1px solid var(--b30);padding:10px 14px}
+.calc dl div{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;line-height:1.9;color:var(--overprint)}
+.calc dd{font-family:var(--f-mono);font-weight:600;font-size:14px}
+.calc p{font-size:13px;color:var(--brown);margin-top:8px}
+
+/* 경매 */
+.crowd{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;padding:12px 0;border-top:1px solid var(--b30);margin-bottom:14px}
+.crowd > div{display:flex;flex-direction:column;gap:2px}
+.crowd > div + div{align-items:flex-end}
+.crowd span{font-weight:700;font-size:15px;color:var(--brown)}
+.crowd b{font-family:var(--f-mono);font-weight:600;font-size:36px;line-height:1;letter-spacing:-.04em;color:var(--overprint)}
+.crowd b small{font-family:var(--f-sans);font-size:16px;font-weight:700;letter-spacing:0;margin-left:3px;color:var(--brown)}
+.crowd + .submit{margin-top:0}
+.now{display:flex;align-items:baseline;gap:6px;margin-top:4px}
+.now b{font-family:var(--f-mono);font-weight:600;font-size:88px;line-height:.95;letter-spacing:-.05em;color:var(--red)}
+.now span{font-weight:700;font-size:22px;color:var(--brown)}
+.leader{font-weight:900;font-size:26px;color:var(--overprint);margin-top:4px;min-height:1.4em}
+.leader small{font-size:16px;font-weight:700;color:var(--brown)}
+.timer{display:flex;align-items:center;gap:12px;margin-top:30px}
+.timer .tl{font-weight:700;font-size:15px;color:var(--brown);white-space:nowrap}
+.timer b{font-family:var(--f-mono);font-weight:600;font-size:30px;letter-spacing:-.03em;color:var(--brown);min-width:2.6ch}
+.timer .bar{flex:1;height:5px;background:var(--b12);position:relative}
+.timer .bar i{position:absolute;left:0;top:0;bottom:0;background:var(--brown)}
+.timer.low b{color:var(--red)}.timer.low .bar i{background:var(--red)}
+.price{font-family:var(--f-mono);font-weight:600;font-size:64px;line-height:1;letter-spacing:-.05em;color:var(--red);margin-top:6px}
+.winner{font-weight:900;font-size:24px;color:var(--overprint);margin-top:6px}
+.stamp{display:inline-block;margin-top:14px;font-weight:900;font-size:26px;color:var(--red);border:3px solid var(--red);padding:2px 12px 4px;transform:rotate(-5deg);align-self:flex-start}
+.won{border-top:1px solid var(--brown)}
+.won div{display:flex;justify-content:space-between;align-items:baseline;padding:12px 0;border-bottom:1px solid var(--b30);font-weight:700}
+.won div span:last-child{font-family:var(--f-mono);font-weight:600;color:var(--brown)}
+</style>
+</head>
+<body>
+<div class="top"><span class="lbl" id="ttl">2026 연말세션</span><span class="badge" id="badge" hidden></span></div>
+<main id="main"></main>
+<input type="file" id="file" accept="image/*" hidden>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+<script src="db.js"></script>
+<script>
+/* 데이터: 실제는 파이어베이스, 주소 끝에 ?local 이면 이 컴퓨터 안 연습 저장소 (코드 1234) */
+const LOCAL=/[?&](local|demo)\b/.test(location.search);
+const DB=YearendDB(LOCAL?'local':'firebase');
+const HAMMER=DB.HAMMER_MS;
+const DEADLINE='19:15';
+const $=id=>document.getElementById(id);
+const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const given=name=>String(name||'').length>2?String(name).slice(1):String(name||'');   // 김지아 → 지아
+const bg=(photo,pos)=>photo?`background-image:url('${photo}');background-position:${pos||'50% 50%'}`:'';
+let online=true;
+DB.onConnected(ok=>{online=ok;$('ttl').textContent='2026 연말세션'+(LOCAL?' · 연습':ok?'':' · 연결 끊김')});
+
+/* ═══ 데이터 ═══ */
+const SAVE='yearend2026-phone';
+let me=JSON.parse(localStorage.getItem(SAVE)||'null');      // {id, code}
+let loggedIn=false,pick=null;
+let members={},reg={},items={},state={phase:'idle'},results={};
+let joins={},live=null,curPhoto='',watchItem=null,offs=[];
+const myPhotos={},photoOffs={};
+let edit=null;          // 등록·고치기 중인 물건 {iid, title, desc, pos, photo, isNew}
+let shown='';            // 지금 그려 둔 화면 (입력 중인 화면은 데이터가 바뀌어도 다시 그리지 않으려고)
+
+function watchCurrent(){
+  const iid=state.item||null;if(iid===watchItem)return;
+  offs.forEach(f=>f());offs=[];watchItem=iid;joins={};live=null;curPhoto='';
+  if(!iid)return;
+  offs.push(DB.on('joins/'+iid,v=>{joins=v||{};paint()}));
+  offs.push(DB.on('live/'+iid,v=>{live=v;paint()}));
+  offs.push(DB.on('photos/'+iid,v=>{curPhoto=v||'';paint()}));
+}
+const myItems=()=>me?Object.entries(items).filter(([iid,t])=>t&&t.owner===me.id).sort((a,b)=>a[0]<b[0]?-1:1):[];
+function watchMyPhotos(){
+  const want=new Set(myItems().map(([iid])=>iid));
+  for(const iid in photoOffs)if(!want.has(iid)){photoOffs[iid]();delete photoOffs[iid];delete myPhotos[iid]}
+  want.forEach(iid=>{if(!photoOffs[iid])photoOffs[iid]=DB.on('photos/'+iid,v=>{myPhotos[iid]=v||'';paint()})});
+}
+
+/* ═══ 화면 고르기: 시간(데이터 상태)에 따라 저절로 바뀜 ═══ */
+function route(){
+  if(!loggedIn)return pick?'code':'name';
+  if(!reg.closed)return edit||!myItems().length?'form':'list';
+  if(['describe','live','reveal','break'].includes(state.phase))return 'auc';
+  if(state.phase==='done')return 'done';
+  return 'closed';
+}
+function paint(){
+  // 다른 기기에서 같은 칸에 먼저 올렸으면: 아무것도 안 넣은 새 칸은 접고, 쓰던 중이면 빈 칸으로 옮김
+  if(edit&&edit.isNew&&items[edit.iid]){
+    if(!edit.photo&&!edit.title){edit=null;shown=''}else{const f=freeSlot();if(f)edit.iid=f;else{edit=null;shown=''}}
+  }
+  const v=route();
+  // 배지: 등록 중엔 올린 개수, 그 뒤엔 남은 점수 (이름은 넣지 않음)
+  const b=$('badge'),m=me&&members[me.id];
+  b.hidden=!loggedIn||!m;
+  if(!b.hidden)b.textContent=v==='form'||v==='list'?`올린 물건 ${myItems().length}/3`:`남은 점수 ${m.remaining}점`;
+  if(v==='form'){if(shown!=='form'){if(!edit)edit=newEdit();drawForm();shown='form'}return}
+  shown=v;
+  ({name:drawName,code:drawCode,list:drawList,closed:drawClosed,auc:drawAuc,done:drawDone})[v]();
+}
+
+/* ═══ 이름 · 코드 ═══ */
+function drawName(){
+  $('main').innerHTML=`<h1>내 이름</h1><div class="names" id="names">${Object.entries(members).map(([id,m])=>`<button data-id="${esc(id)}">${esc(m.name)}</button>`).join('')}</div>`;
+  $('names').onclick=e=>{const b=e.target.closest('button');if(!b)return;pick=b.dataset.id;paint()};
+}
+function drawCode(){
+  $('main').innerHTML=`<h1><em>개인 코드 4자리</em>${esc((members[pick]||{}).name)} 님</h1>
+    <div class="slots" id="slots"><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div>
+      <input class="code-in" id="codeIn" type="tel" inputmode="numeric" autocomplete="one-time-code" maxlength="4" aria-label="개인 코드 4자리"></div>
+    <p class="err" id="codeErr"></p><button class="link" id="back">이름 다시 고르기</button>`;
+  const inp=$('codeIn'),slots=()=>[...$('slots').querySelectorAll('.slot')].forEach((s,i)=>{s.textContent=inp.value[i]||'';s.classList.toggle('cur',i===inp.value.length)});
+  slots();setTimeout(()=>inp.focus(),50);
+  $('slots').onclick=()=>inp.focus();
+  $('back').onclick=()=>{pick=null;paint()};
+  inp.oninput=async()=>{inp.value=inp.value.replace(/\D/g,'').slice(0,4);slots();$('codeErr').textContent='';
+    if(inp.value.length<4)return;
+    try{await DB.login(pick,inp.value);me={id:pick,code:inp.value};localStorage.setItem(SAVE,JSON.stringify(me));loggedIn=true;watchMyPhotos();paint()}
+    catch(e){$('codeErr').textContent='코드가 맞지 않아요.';inp.value='';slots()}};
+}
+
+/* ═══ 등록 ═══ */
+function freeSlot(){const used=new Set(myItems().map(([iid])=>iid));for(const n of [1,2,3])if(!used.has(me.id+'_'+n))return me.id+'_'+n;return null}
+function newEdit(){const iid=freeSlot();return iid?{iid,title:'',desc:'',pos:'50% 50%',photo:'',isNew:true}:null}
+function drawForm(){
+  const e=edit;if(!e){edit=null;shown='';paint();return}
+  const has=!!e.photo,canCancel=myItems().length>0;
+  $('main').innerHTML=`<h1><em>등록 마감 ${DEADLINE}</em>경매에 낼 물건을<br>올려 주세요.</h1>
+    <div class="attach ${has?'has':''}" id="attach" role="button" tabindex="0">
+      <div class="thumb"><div class="ph" id="thumb" style="${bg(e.photo,e.pos)}">${has?'':'+'}</div></div>
+      <div class="l">${has?'사진 바꾸기':'사진 찍기'}</div></div>
+    <div class="crop" id="crop" ${has?'':'hidden'}><div class="crop-frame"><div class="crop-img" id="cropImg" style="${bg(e.photo,e.pos)}"></div></div><div class="crop-hint">끌어서 위치 조정</div></div>
+    <div class="fields">
+      <div class="field"><label for="inTitle">물건 이름 <span class="count" id="cTitle">0 / 20</span></label><input id="inTitle" maxlength="20" autocomplete="off" value="${esc(e.title)}"></div>
+      <div class="field"><label for="inDesc">한 줄 소개 <span class="count" id="cDesc">0 / 40</span></label><input id="inDesc" maxlength="40" autocomplete="off" value="${esc(e.desc)}"></div>
+    </div>
+    <button class="submit fill" id="save">${e.isNew?'올리기':'저장'}</button>
+    ${canCancel?'<button class="link" id="cancel" style="align-self:center">취소</button>':''}
+    <p class="err" id="err"></p>`;
+  const sync=()=>{e.title=$('inTitle').value;e.desc=$('inDesc').value;
+    $('cTitle').textContent=e.title.length+' / 20';$('cDesc').textContent=e.desc.length+' / 40';
+    $('save').disabled=!e.photo||!e.title.trim()};
+  $('inTitle').oninput=sync;$('inDesc').oninput=sync;sync();
+  $('attach').onclick=()=>$('file').click();
+  if(canCancel)$('cancel').onclick=()=>{edit=null;shown='';paint()};
+  $('save').onclick=saveItem;
+  dragPos($('cropImg'),e);
+}
+$('file').onchange=async()=>{
+  const f=$('file').files[0];$('file').value='';if(!f||!edit)return;
+  try{edit.photo=await compress(f);edit.pos='50% 50%';edit.photoChanged=true;drawForm()}
+  catch(err){$('err').textContent='사진을 읽지 못했어요. 다시 찍어 주세요.'}
+};
+// 긴 변 1200px, JPEG 0.7 (너무 크면 화질을 조금씩 낮춤)
+async function compress(file){
+  const url=URL.createObjectURL(file);
+  try{
+    const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});
+    const s=Math.min(1,1200/Math.max(img.naturalWidth,img.naturalHeight));
+    const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*s);c.height=Math.round(img.naturalHeight*s);
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    let q=.7,d=c.toDataURL('image/jpeg',q);
+    while(d.length>550000&&q>.35){q-=.1;d=c.toDataURL('image/jpeg',q)}
+    return d;
+  }finally{URL.revokeObjectURL(url)}
+}
+// 액자 안 사진을 끌어서 보일 자리(background-position %)를 맞춤
+function dragPos(el,e){
+  if(!el||!e.photo)return;
+  const img=new Image();img.src=e.photo;
+  let start=null;
+  el.onpointerdown=ev=>{el.setPointerCapture(ev.pointerId);const [x,y]=e.pos.split(' ').map(parseFloat);start={x:ev.clientX,y:ev.clientY,px:x,py:y}};
+  el.onpointermove=ev=>{if(!start||!img.naturalWidth)return;
+    const W=el.clientWidth,H=el.clientHeight,k=Math.max(W/img.naturalWidth,H/img.naturalHeight);
+    const ox=img.naturalWidth*k-W,oy=img.naturalHeight*k-H;
+    const cl=v=>Math.max(0,Math.min(100,v));
+    const x=ox>0?cl(start.px-(ev.clientX-start.x)/ox*100):50,y=oy>0?cl(start.py-(ev.clientY-start.y)/oy*100):50;
+    e.pos=x.toFixed(1)+'% '+y.toFixed(1)+'%';el.style.backgroundPosition=e.pos;$('thumb').style.backgroundPosition=e.pos};
+  el.onpointerup=el.onpointercancel=()=>{start=null};
+}
+async function saveItem(){
+  const e=edit;$('save').disabled=true;$('err').textContent='';
+  const up={['items/'+e.iid]:{owner:me.id,title:e.title.trim(),desc:e.desc.trim(),pos:e.pos}};
+  if(e.photoChanged)up['photos/'+e.iid]=e.photo;
+  try{await DB.update(up);edit=null;shown='';paint()}
+  catch(err){$('err').textContent=reg.closed?'등록이 마감됐어요.':'올리지 못했어요. 다시 눌러 주세요.';$('save').disabled=false}
+}
+
+function polar(iid,t,acts){return `<figure class="polar"><div class="p" style="${bg(myPhotos[iid],t.pos)}"></div><figcaption>${esc(t.title)}</figcaption>${t.desc?`<div class="d">${esc(t.desc)}</div>`:''}${acts?`<div class="acts"><button data-ed="${iid}">고치기</button><button data-del="${iid}">지우기</button></div>`:''}</figure>`}
+function drawList(){
+  const list=myItems();
+  $('main').innerHTML=`<h1><em>등록 마감 ${DEADLINE}</em>내가 올린 물건들</h1>
+    <div class="mine" id="mine">${list.map(([iid,t])=>polar(iid,t,true)).join('')}</div>
+    ${list.length<3?`<button class="submit fill" id="more">${list.length+1}번째 물건 올리기</button>`:''}`;
+  if($('more'))$('more').onclick=()=>{edit=newEdit();shown='';paint()};
+  $('mine').onclick=async ev=>{const b=ev.target.closest('button');if(!b)return;
+    if(b.dataset.ed){const t=items[b.dataset.ed];edit={iid:b.dataset.ed,title:t.title,desc:t.desc||'',pos:t.pos||'50% 50%',photo:myPhotos[b.dataset.ed]||'',isNew:false};shown='';paint()}
+    if(b.dataset.del&&confirm(`'${items[b.dataset.del].title}' 지울까요?`)){
+      try{await DB.update({['items/'+b.dataset.del]:null,['photos/'+b.dataset.del]:null})}catch(e){alert('지우지 못했어요.')}}};
+}
+
+/* ═══ 마감 뒤 ~ 경매 전 ═══ */
+const CRITERIA=`<details class="calc"><summary>점수 기준</summary><dl>
+  <div><dt>물건을 가져온 사람</dt><dd>기본 10</dd></div>
+  <div><dt>마감 안에 낸 독후감</dt><dd>편당 1</dd></div>
+  <div><dt>얼리버드 (마감 24시간 전)</dt><dd>편당 +1</dd></div>
+  <div><dt>11편 모두 제출</dt><dd>+2</dd></div>
+  <div><dt>모든 회차 출석</dt><dd>+3</dd></div></dl>
+  <p>2026년 1–11월 기준 · 중간 합류는 1년 기준으로 환산</p></details>`;
+function drawClosed(){
+  const list=myItems(),m=members[me.id]||{};
+  const open=$('main').querySelector('details.calc')?.open;
+  $('main').innerHTML=`<h1><em><b>등록 마감</b></em>내가 올린 물건들</h1>
+    ${list.length?`<div class="mine">${list.map(([iid,t])=>polar(iid,t,false)).join('')}</div>`:''}
+    <div class="pts"><span class="lbl">내 점수</span><span class="n">${m.remaining??'–'}<small>점</small></span></div>${CRITERIA}`;
+  if(open)$('main').querySelector('details.calc').open=true;
+}
+
+/* ═══ 경매 ═══ */
+const ordered=()=>Object.entries(items).filter(([,t])=>t&&t.order).sort((a,b)=>a[1].order-b[1].order);
+function drawAuc(){
+  const iid=state.item,t=items[iid]||{},m=members[me.id]||{},mine=t.owner===me.id;
+  const total=ordered().length,no=`${String(t.order||'').padStart(2,'0')} / ${total}`;
+  const joined=!!joins[me.id],n=Object.values(joins).filter(Boolean).length;
+  const crowd=`<div class="crowd"><div><span>내 점수</span><b>${m.remaining??'–'}<small>점</small></b></div><div><span>참여</span><b>${n}<small>명</small></b></div></div>`;
+  const photo=cap=>`<figure class="big-polar"><div class="p" style="${bg(curPhoto,t.pos)}"></div><figcaption>${esc(cap)}</figcaption></figure>`;
+  let h='';
+  if(state.phase==='break')h=`<h1>쉬는 시간</h1>`;
+  else if(state.phase==='describe'){
+    if(mine)h=`<h1><em>${no}</em>${esc(t.title)}</h1>${photo('내 물건')}`;
+    else h=`<h1><em>${no}</em>${esc(t.title)}</h1>${photo(given((members[t.owner]||{}).name)+' 님의 물건')}${crowd}
+      <button class="submit big ${joined?'':'fill'}" id="join" ${!joined&&(m.remaining??0)<1?'disabled':''}>${joined?'참여 취소':'참여하기'}</button>`;
+  }
+  else if(state.phase==='live'){
+    const L=live||{price:0,leader:''},lead=L.leader?members[L.leader]?.name||'':'';
+    h=`<h1 style="margin-bottom:18px"><em>${no}</em>${esc(t.title)}</h1>
+      <div class="lbl">지금 최고</div><div class="now"><b>${L.price||0}</b><span>점</span></div>
+      <div class="leader">${esc(lead)}${L.leader===me.id?' <small>(나)</small>':''}</div>
+      <div class="timer" id="timer" ${L.leader?'':'hidden'}><span class="tl">낙찰까지</span><b id="tLeft"></b><div class="bar"><i id="tBar"></i></div></div>
+      ${crowd}${joined?'<button class="submit fill big" id="raise">1점 올리기</button>':''}`;
+  }
+  else if(state.phase==='reveal'){
+    const r=results[iid];
+    if(!r)h=`<h1><em>${no}</em>${esc(t.title)}</h1>`;
+    else if(!r.winner)h=`<h1><em>${no}</em>${esc(t.title)}</h1><span class="stamp">유찰</span>`;
+    else h=`<h1 style="margin-bottom:18px"><em>${no}</em>${esc(t.title)}</h1><div class="lbl">낙찰</div><div class="price">${r.price}점</div>
+      <div class="winner">${esc((members[r.winner]||{}).name)}</div>${r.winner===me.id?'<span class="stamp">내가 낙찰!</span>':''}`;
+  }
+  $('main').innerHTML=h;
+  if($('join'))$('join').onclick=async()=>{$('join').disabled=true;
+    try{await DB.update({['joins/'+iid+'/'+me.id]:joined?null:true})}catch(e){paint()}};
+  if($('raise'))$('raise').onclick=raise;
+  tick();
+}
+async function raise(){
+  const iid=state.item,seen=live||{price:0,leader:''},btn=$('raise');btn.disabled=true;
+  try{
+    // 본 값에서 1점만 올림. 그 사이 다른 사람이 먼저 올렸으면 쓰지 않음(두 칸 뛰지 않게)
+    await DB.txn('live/'+iid,cur=>{cur=cur||{price:0,leader:''};
+      if(cur.price!==seen.price||cur.leader!==seen.leader||cur.leader===me.id)return;
+      if(cur.price+1>(members[me.id]||{}).remaining)return;
+      return {price:cur.price+1,leader:me.id,ts:DB.now()}});
+  }catch(e){}
+  tick();
+}
+function tick(){
+  if(state.phase!=='live')return;
+  const L=live||{},t=$('timer'),btn=$('raise'),m=members[me.id]||{};
+  const left=L.leader?Math.max(0,HAMMER-(DB.now()-L.ts)):HAMMER;
+  if(t&&L.leader){t.hidden=false;$('tLeft').textContent=Math.ceil(left/1000)+'초';$('tBar').style.width=(left/HAMMER*100)+'%';t.classList.toggle('low',left<=2000)}
+  if(btn)btn.disabled=L.leader===me.id||(L.price||0)+1>(m.remaining??0)||(L.leader&&left<=0);
+}
+setInterval(tick,100);
+
+function drawDone(){
+  const m=members[me.id]||{},won=Object.entries(results).filter(([,r])=>r&&r.winner===me.id);
+  $('main').innerHTML=`<h1><em>경매 끝</em>내가 받은 물건들</h1>
+    ${won.length?`<div class="won">${won.map(([iid,r])=>`<div><span>${esc((items[iid]||{}).title)}</span><span>${r.price}점</span></div>`).join('')}</div>`:''}
+    <div class="pts" style="border-top:0"><span class="lbl">남은 점수</span><span class="n">${m.remaining??'–'}<small>점</small></span></div>`;
+}
+
+/* 데이터 구독은 맨 끝에서 (연습 저장소는 구독하자마자 바로 그리므로, 위의 함수·상수가 다 준비된 뒤에) */
+DB.on('members',v=>{members=v||{};paint()});
+DB.on('reg',v=>{reg=v||{};if(reg.closed&&edit)edit=null;paint()});
+DB.on('items',v=>{items=v||{};watchMyPhotos();paint()});
+DB.on('results',v=>{results=v||{};paint()});
+DB.on('state',v=>{state=v||{phase:'idle'};watchCurrent();paint()});
+/* 처음 열었을 때: 저장된 사람이 있으면 코드 다시 확인 후 바로 들어감 */
+if(me){DB.login(me.id,me.code).then(()=>{loggedIn=true;watchMyPhotos();paint()}).catch(()=>{localStorage.removeItem(SAVE);me=null;paint()})}
+paint();
+</script>
+</body>
+</html>
