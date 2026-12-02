@@ -907,9 +907,9 @@ function renderAuc(){
     <div class="center">
       <div class="ccur"><div class="ph" ${C.photo?`style="background-image:url('${C.photo}');background-position:${cur.pos||'50% 50%'}"`:''}>${C.photo?'':'사진 없음'}</div><div><div class="lbl">${String(a.i+1).padStart(2,'0')} · ${esc(nameOf(cur.owner))}</div><div class="nm">${esc(cur.title)}</div>${cur.desc?`<div class="hint" style="margin-top:6px">${esc(cur.desc)}</div>`:''}</div></div>
       <div class="bcards">
-        <div class="bcard"><div class="lbl">참여</div><b>${ids.length}<small>명</small></b></div>
-        ${a.phase===0?'<div class="bcard"><div class="lbl">소개</div><b id="aucT">–</b></div>':''}
-        ${a.phase===1?`<div class="bcard hot"><div class="lbl">지금 최고</div><b>${L.price||0}<small>점</small></b><span class="who">${esc(L.leader?nameOf(L.leader):'')}</span></div><div class="bcard"><div class="lbl">낙찰까지</div><b id="aucT">–</b></div>`:''}
+        <div class="bcard"><div class="lbl">참여</div><b>${ids.length}<small>명</small></b><span class="who"></span></div>
+        ${a.phase===0?'<div class="bcard"><div class="lbl">소개</div><b id="aucT">–</b><span class="who"></span></div>':''}
+        ${a.phase===1?`<div class="bcard hot"><div class="lbl">지금 최고</div><b>${L.price||0}<small>점</small></b><span class="who">${esc(L.leader?nameOf(L.leader):'')}</span></div><div class="bcard"><div class="lbl">낙찰까지</div><b id="aucT">–</b><span class="who"></span></div>`:''}
         ${res?`<div class="bcard hot"><div class="lbl">결과</div><b>${res.winner?res.price+'<small>점</small>':'유찰'}</b><span class="who">${res.winner?esc(nameOf(res.winner)):''}</span></div>`:''}
       </div>
       <div class="lbl">참여한 사람 ${ids.length}명</div>
