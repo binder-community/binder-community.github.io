@@ -35,7 +35,8 @@ body.screen{background:var(--desk);overflow:hidden;display:grid;place-items:cent
 .slot .stg{display:block;width:16cqw;height:14cqw}
 .lab{margin-top:.8cqw;text-align:center;line-height:1.25}
 .lab .no{font-family:var(--f-mono);font-weight:600;font-size:1cqw;letter-spacing:.12em;display:flex;align-items:center;gap:.5cqw;justify-content:center}
-.lab .no .now{width:.8cqw;height:.8cqw;border-radius:50%;background:var(--red);animation:blink 1.6s step-end infinite}
+.lab .no .now{display:none}
+.slot.cur .lab .no .now{display:block;width:.8cqw;height:.8cqw;border-radius:50%;background:var(--red);animation:blink 1.6s step-end infinite}
 .lab .ttl{display:block;font-weight:900;font-size:2cqw;letter-spacing:-.03em;margin-top:.4cqw}
 .lab .tm{display:block;font-family:var(--f-mono);font-size:.95cqw;margin-top:.3cqw;opacity:.8}
 .paper{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
@@ -190,7 +191,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .bks .bk img{flex:1;min-height:0;width:100%;height:auto;object-fit:contain;object-position:left bottom;display:block}
 .txslide{position:absolute;inset:0;background:var(--b12);color:var(--brown);display:flex;align-items:flex-end;padding:6%;font-weight:900;letter-spacing:-.03em;line-height:1.1}
 .memo{flex:1;border-top:1px solid var(--brown);padding-top:10px;font-size:20px;line-height:1.55;overflow:auto;white-space:pre-wrap}
-.p-talk .foot{grid-column:1/-1;border-top:1px solid var(--b30);display:grid;grid-template-columns:200px 1fr 180px auto;align-items:center;gap:20px;padding:0 20px}
+.p-talk .foot{grid-column:1/-1;border-top:1px solid var(--b30);display:grid;grid-template-columns:200px 1fr 180px auto;align-items:center;gap:20px;padding:0 330px 0 20px}   /* 오른쪽은 쉬는 시간 상자 자리 */
 .big-t{font-family:var(--f-mono);font-weight:600;font-size:36px;letter-spacing:-.03em;line-height:1}
 /* 키워드 패널 */
 .p-kw{grid-template-columns:1fr 420px;grid-template-rows:auto 1fr}
@@ -361,7 +362,7 @@ const stage=$('stage'),svg=$('paper'),npage=$('npage');
 const SHADOW='drop-shadow(0 2px 3px rgba(30,12,4,.35))';
 const notes=ITEMS.map((it,i)=>{
   const d=document.createElement('div');d.className='slot';
-  d.innerHTML=`<span class="stg"></span><span class="lab"><span class="no">${it.now?'<i class="now"></i>':''}${it.no}</span><span class="ttl">${it.ttl}</span><span class="tm">${it.tm}</span></span>`;
+  d.innerHTML=`<span class="stg"></span><span class="lab"><span class="no"><i class="now"></i>${it.no}</span><span class="ttl">${it.ttl}</span><span class="tm">${it.tm}</span></span>`;
   $('desk').appendChild(d);
   const g=document.createElementNS('http://www.w3.org/2000/svg','g');svg.appendChild(g);
   return {it,i,el:d,g};
@@ -431,6 +432,8 @@ function render(){
   $('regbox').hidden=!(S.brk||regOpen&&S.mode==='notes'&&shownOpen==null&&S.notes.open==null);
   $('rbL').textContent=regOpen?'물건 등록':'물건 보기';
   $('rbN').innerHTML=rg?`${rg.count}<small>개</small>`:'';
+  const curProg=S.end&&S.end.t0!=null?-1:S.auc.t0sec!=null?2:S.kw.t0sec!=null?1:0;
+  notes.forEach(n=>n.el.classList.toggle('cur',n.i===curProg));
   paintNotes();syncNotes();tick();
   const b=$('brk');b.hidden=!S.brk;
   if(S.brk){const d=BREAKS[S.brk.from]||BREAKS.auc;
