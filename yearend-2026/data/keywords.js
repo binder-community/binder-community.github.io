@@ -12,7 +12,7 @@ window.KEYWORDS = [
   { name: '주훈평', keyword: '페어링' },
   { name: '배윤주', keyword: '등가교환' },
   { name: '유승선', keyword: '포기' },
-  { name: '배수연', keyword: '재정의 (Redefine)' },
+  { name: '배수연', keyword: '재정의(Redefine)' },
   { name: '강세리', keyword: '이러나저러나' },
   { name: '이주영', keyword: '상수(常數)' },
   { name: '신혜숙', keyword: '다지기' },

@@ -52,8 +52,8 @@ body.screen{background:var(--desk);overflow:hidden;display:grid;place-items:cent
 /* 발표 */
 .lay-end{background:var(--desk) var(--grain);color:var(--ink);display:flex;flex-direction:column;padding:var(--mt) var(--mx) var(--mb)}
 .end-lines{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:2.6cqw;padding:2cqw 0 1cqw}
-.eq{max-width:80cqw;transition:opacity .9s,transform .9s cubic-bezier(.2,.7,.2,1)}
-.eq p{font-weight:700;font-size:2cqw;line-height:1.45;letter-spacing:-.02em;word-break:keep-all;text-wrap:balance}
+.eq{transition:opacity .9s,transform .9s cubic-bezier(.2,.7,.2,1)}
+.eq p{font-weight:700;font-size:2cqw;line-height:1.45;letter-spacing:-.02em;word-break:keep-all;text-wrap:balance;max-width:25em}   /* 폭을 글자 크기(em)로 잡아서, 크게 나올 때와 작아져 위로 올라갈 때 줄 바뀌는 자리가 같게 (25em × 3.2cqw = 80cqw) */
 .eq .sg{white-space:nowrap}
 .eq small{display:block;font-family:var(--f-mono);font-weight:600;font-size:1cqw;letter-spacing:.1em;margin-top:.6cqw;opacity:.7}
 .eq.cur p{font-weight:900;font-size:3.2cqw;line-height:1.38}
@@ -67,8 +67,9 @@ body.screen{background:var(--desk);overflow:hidden;display:grid;place-items:cent
 .tslide h2{font-weight:900;font-size:7cqw;line-height:1.05;letter-spacing:-.045em}
 /* 키워드 */
 .lay-kw{padding:var(--mt) var(--mx) var(--mb);display:flex;flex-direction:column}
-.kw-name{font-weight:700;font-size:3.4cqw;letter-spacing:-.03em;margin-top:auto}
-.kw-word{font-weight:900;font-size:9cqw;line-height:1.1;letter-spacing:-.045em;margin-top:.6cqw;white-space:nowrap}   /* 한 줄에 다 들어가게: 넘치면 tick()에서 줄임 */
+.kw-top{display:flex;justify-content:space-between;align-items:baseline}
+.kw-name{font-weight:700;font-size:3.4cqw;letter-spacing:-.03em;line-height:1}   /* 이름은 오른쪽 위, 키워드만 아래에 크게 */
+.kw-word{font-weight:900;font-size:9cqw;line-height:1.1;letter-spacing:-.045em;margin-top:auto;white-space:nowrap}   /* 한 줄에 다 들어가게: 넘치면 tick()에서 줄임 */
 .kw-foot{display:flex;align-items:center;gap:2cqw;margin-top:3cqw}
 .kw-clock{font-family:var(--f-mono);font-weight:600;font-size:4.2cqw;letter-spacing:-.04em;line-height:1}
 .kw-clock.over{color:var(--red)}
@@ -94,11 +95,12 @@ body.screen{background:var(--desk);overflow:hidden;display:grid;place-items:cent
   45%{transform:rotate(-8deg) scale(.93);opacity:.9;animation-timing-function:ease-out}
   65%{transform:rotate(-8deg) scale(1.025)}100%{transform:rotate(-8deg) scale(1);opacity:.9}}
 /* 자유 나눔 (유찰 물건) */
-.share{margin-top:2cqw;display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:row;column-gap:5cqw;border-top:.1cqw solid currentColor;align-content:start}
-.share div{display:grid;grid-template-columns:4cqw 1fr auto;align-items:baseline;padding:.9cqw 0;border-bottom:.08cqw solid color-mix(in srgb,var(--ink) 30%,transparent)}
-.share span{font-family:var(--f-mono);font-size:1.2cqw;opacity:.7}
-.share b{font-weight:900;font-size:2.4cqw;letter-spacing:-.03em}
-.share small{font-weight:700;font-size:1.5cqw;opacity:.8}
+/* 남은 물건 수에 따라 칸 수(--cols)·줄 수(--rows)·글자 크기(--b)를 정해서 몇 개가 나와도 아래 여백이 남게 — shareGrid() */
+.share{margin-top:2.4cqw;display:grid;grid-template-columns:repeat(var(--cols,2),minmax(0,1fr));grid-template-rows:repeat(var(--rows,1),auto);grid-auto-flow:column;column-gap:4cqw;border-top:.1cqw solid currentColor;align-content:start}
+.share div{display:grid;grid-template-columns:calc(var(--b)*1.7) minmax(0,1fr);align-items:baseline;padding:calc(var(--b)*.4) 0;border-bottom:.08cqw solid color-mix(in srgb,var(--ink) 30%,transparent)}
+.share span{font-family:var(--f-mono);font-size:calc(var(--b)*.5);opacity:.7}
+.share b{font-weight:900;font-size:var(--b);line-height:1.25;letter-spacing:-.03em;word-break:keep-all}
+.share small{grid-column:2;font-weight:700;font-size:calc(var(--b)*.6);opacity:.8;margin-top:calc(var(--b)*.15)}
 /* 경매 숫자 줄: 왼쪽 [참여 · 지금 최고 · 낙찰] | 오른쪽 [남은 시간] — 두 칸이 같은 글자 크기·같은 높이 */
 .b-now{display:grid;grid-template-columns:1fr auto;align-items:end;gap:2cqw;margin-top:auto;padding-top:1.4cqw;border-top:.08cqw solid currentColor}
 .b-lbl{font-family:var(--f-mono);font-weight:600;font-size:1.1cqw;letter-spacing:.14em;opacity:.7}
@@ -140,6 +142,7 @@ body.console{background:var(--paper);color:var(--overprint);font-size:15px;line-
 .ctop{overflow-x:auto;scrollbar-width:none}.ctop>*{flex-shrink:0}
 .ctop .tabs button,.ctop .btn,.brkbar .lbl,.conn{white-space:nowrap}
 @media (max-width:1320px){.ctop{gap:6px;padding:0 10px}.conn>span,.ctop .key{display:none}.ctop .tabs button{padding:7px 10px}}
+@media (max-width:1320px){.p-auc{grid-template-columns:260px 1fr 360px}}
 @media (max-width:1080px){.ctop .btn{padding:6px 9px;font-size:13px}.ctop .tabs button{padding:6px 8px;font-size:13px}}
 #P-end{grid-template-columns:minmax(0,1fr) minmax(420px,44%)}
 #P-end .r{min-height:0}
@@ -236,7 +239,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .cbar i{position:absolute;left:0;top:0;bottom:0;background:var(--brown)}
 .row{display:flex;gap:8px;flex-wrap:wrap}
 /* 경매 패널 */
-.p-auc{grid-template-columns:340px 1fr 280px;grid-template-rows:auto 1fr}
+.p-auc{grid-template-columns:300px 1fr 420px;grid-template-rows:auto 1fr}
 .auctop{grid-column:1/-1;display:flex;align-items:center;gap:16px;padding:10px 16px;border-bottom:1px solid var(--brown)}
 .items{overflow:auto;border-right:1px solid var(--b30)}
 .it{display:grid;grid-template-columns:28px 1fr 100px;gap:8px;padding:8px 14px;border-bottom:1px solid var(--b30);align-items:baseline;cursor:pointer}
@@ -471,7 +474,7 @@ function render(){
   const ov=$('ovl');
   if(S.mode==='auc'&&S.auc.share){
     const u=(S.auc.view||{}).unsold||[];
-    ov.innerHTML=`<div class="lbl">03 · 아나바다</div><h2>자유 나눔</h2><div class="a-owner">유찰된 물건 ${u.length}개 — 원하는 사람이 가져가요</div><div class="share">${u.map(t=>`<div><span>${String(t.no).padStart(2,'0')}</span><b>${esc(t.title)}</b><small>${esc(t.owner)}</small></div>`).join('')}</div>`;ov.hidden=false;
+    ov.innerHTML=`<div class="lbl">03 · 아나바다</div><h2>남은 물건 모아보기</h2><div class="a-owner">다시 한 번 얻은 기회</div><div class="share" style="${shareGrid(u.length)}">${u.map(t=>`<div><span>${String(t.no).padStart(2,'0')}</span><b>${esc(t.title)}</b><small>${esc(t.owner)}</small></div>`).join('')}</div>`;ov.hidden=false;
   }else if(S.mode==='auc'&&S.auc.board){
     const r=Object.entries((S.auc.view||{}).pts||{}).sort((a,b)=>b[1]-a[1]);
     ov.innerHTML=`<div class="lbl">03 · 아나바다</div><h2>현재 남은 포인트</h2><div class="rank">${r.map(([n,p],i)=>`<div><span>${String(i+1).padStart(2,'0')}</span><span>${esc(n)}</span><b>${p}</b></div>`).join('')}</div>`;ov.hidden=false;
@@ -487,6 +490,8 @@ function render(){
   if(S.brk){const d=BREAKS[S.brk.from]||BREAKS.auc;
     b.innerHTML=`<div class="lbl">쉬는 시간</div><h2 style="margin-top:auto">${esc(d.title)}</h2>${d.sub?`<div class="a-owner">${esc(d.sub)}</div>`:''}<div class="a-clock" id="brkClock"></div><div class="a-owner" style="margin-top:1.4cqw;opacity:.75">다음 순서 : ${esc(d.next)}</div>`;tickBrk()}
 }
+// 8개까지 2칸, 18개까지 3칸, 그 넘으면 4칸. 줄이 많아지면 글자를 줄여서 목록 높이가 화면의 절반 남짓(약 28cqw)을 넘지 않게
+function shareGrid(n){const cols=n<=8?2:n<=18?3:4,rows=Math.max(1,Math.ceil(n/cols)),b=Math.min(2.4,28/(rows*2.75));return `--cols:${cols};--rows:${rows};--b:${b.toFixed(2)}cqw`}
 function tickBrk(){const c=$('brkClock');if(!c||!S.brk)return;const r=S.brk.sec-(now()-S.brk.t0)/1000;c.textContent=r>0?fmt(r):'곧 시작해요';c.style.fontSize=r>0?'':'5cqw'}
 function tick(){
   if(S.mode==='kw'){
@@ -494,7 +499,7 @@ function tick(){
     if(!p){$('L-kw').innerHTML=`<div class="kw-idle">02 · 나의 키워드</div>`;}
     else{
       // 키워드는 사람마다 시간 제한이 없어서 빔에는 타이머를 띄우지 않는다
-      const html=`<div class="kw-no">${String(k.cur+1).padStart(2,'0')} / ${KEYWORDS.length}</div><div class="kw-name">${esc(p.name)}</div><div class="kw-word">${esc(p.keyword||'')}</div>`;
+      const html=`<div class="kw-top"><span class="kw-no">${String(k.cur+1).padStart(2,'0')} / ${KEYWORDS.length}</span><span class="kw-name">${esc(p.name)}</span></div><div class="kw-word">${esc(p.keyword||'')}</div>`;
       if($('L-kw').innerHTML!==html){$('L-kw').innerHTML=html;fitKw()}
     }
   }
@@ -528,7 +533,14 @@ function tick(){
 function fitKw(){const w=$('L-kw').querySelector('.kw-word');if(!w)return;w.style.fontSize='';
   if(w.scrollWidth>w.clientWidth){const px=parseFloat(getComputedStyle(w).fontSize)*w.clientWidth/w.scrollWidth*.97;w.style.fontSize=px/(stage.clientWidth/100)+'cqw'}}
 // 줄은 quotes.js 의 w 에 | 로 표시한 자리에서만 바뀐다 (뜻 덩어리 중간에서 끊기지 않게)
-const qLines=q=>(q.w||q.text).split('|').map(t=>`<span class="sg">${esc(t)}</span>`).join(' ');
+const qLines=(q,brk)=>(q.w||q.text).split('|').map((t,i)=>(i?(brk&&brk.includes(i)?'<br>':' '):'')+`<span class="sg">${esc(t)}</span>`).join('');
+// 크게 나올 때(.cur) 줄이 바뀌는 자리를 한 번 재 두고, 작아져서 위로 올라간 뒤에도 같은 자리에서 끊는다
+// (글자 굵기·균형 맞춤 때문에 크기만 바뀌어도 줄 바뀌는 자리가 달라지는 일이 있어서)
+const qBrkCache={};
+function qBreaks(q,box){const k=qKey(q)+'|'+box.clientWidth;if(qBrkCache[k])return qBrkCache[k];
+  const t=document.createElement('div');t.className='eq cur';t.style.cssText=`position:absolute;visibility:hidden;left:0;top:0;width:${box.clientWidth}px`;
+  t.innerHTML=`<p>${qLines(q)}</p>`;box.appendChild(t);const sg=[...t.querySelectorAll('.sg')],out=[];
+  sg.forEach((x,i)=>{if(i&&x.getBoundingClientRect().top>sg[i-1].getBoundingClientRect().top+2)out.push(i)});t.remove();return qBrkCache[k]=out}
 let endShown=null;
 function paintEnd(){
   if(S.mode!=='end')return;
@@ -537,7 +549,7 @@ function paintEnd(){
   const box=$('endLines'),before={};box.querySelectorAll('.eq').forEach(el=>before[el.dataset.j]=el.getBoundingClientRect().top);
   const N=L.length,BACK=2,show=[];for(let k=Math.min(BACK,N-1);k>=0;k--)show.push((i-k+N)%N);
   box.innerHTML=show.map((j,n)=>{const q=L[j],age=show.length-1-n;
-    return `<div class="eq${age===0?' cur':''}${endShown!=null&&age===0?' new':''}" data-j="${esc(qKey(q))}" style="opacity:${[1,.42,.26,.16,.1][age]}"><p>${qLines(q)}</p><small>${q.m}월 · ${esc(q.book)} · ${esc(q.name)}</small></div>`}).join('');
+    return `<div class="eq${age===0?' cur':''}${endShown!=null&&age===0?' new':''}" data-j="${esc(qKey(q))}" style="opacity:${[1,.42,.26,.16,.1][age]}"><p>${qLines(q,qBreaks(q,box))}</p><small>${q.m}월 · ${esc(q.book)} · ${esc(q.name)}</small></div>`}).join('');
   // 남아 있는 줄은 원래 자리에서 새 자리로 미끄러지게
   // 위로 밀려 잘리는 줄은 아예 숨김 (윗줄 제목 밑에 반쯤 걸려 보이지 않게)
   const top=box.getBoundingClientRect().top;
@@ -901,7 +913,7 @@ function renderAuc(){
   const ids=joinedIds(cur),L=C.live||{};
   const won={};Object.values(C.results).forEach(r=>{if(r.winner)won[r.winner]=(won[r.winner]||0)+1});
   $('P-auc').innerHTML=`<div class="auctop"><span class="lbl" style="white-space:nowrap">03 · 경매 — 완료 ${Object.keys(C.results).length} / ${list.length}${AUC_LOCAL?' · 연습':''}</span><div style="flex:1">${remainHTML('auc','남은 시간 · 배정 100분 (휴식 포함)',a.t0sec,ALLOT.auc)}</div>
-      ${started?'':'<button class="btn" data-a="reopen">마감 취소</button>'}<button class="btn ${a.board?'main':''}" data-a="board">남은 포인트 ${a.board?'닫기':'띄우기'}</button><button class="btn ${a.share?'main':''}" data-a="share">자유 나눔 ${a.share?'닫기':'띄우기'}</button></div>
+      ${started?'':'<button class="btn" data-a="reopen">마감 취소</button>'}<button class="btn ${a.board?'main':''}" data-a="board">남은 포인트 ${a.board?'닫기':'띄우기'}</button><button class="btn ${a.share?'main':''}" data-a="share">남은 물건 ${a.share?'닫기':'띄우기'}</button></div>
     <div class="items">${list.map((t,i)=>{const r=C.results[t.iid],c=i===a.i?'now':r&&!r.winner?'pass':'';
       return `<div class="it ${c}" data-i="${i}"><span class="n">${String(i+1).padStart(2,'0')}</span><span class="nm">${esc(t.title)}<span class="by">${esc(nameOf(t.owner))}</span></span><span class="res">${i===a.i&&a.idle?'대기':i===a.i&&a.phase<2?['소개 중','경매 중'][a.phase]:r?(r.winner?r.price+'점 · '+esc(nameOf(r.winner)):'유찰'):''}</span></div>`}).join('')}</div>
     <div class="center">
