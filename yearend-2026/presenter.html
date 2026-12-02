@@ -135,7 +135,12 @@ body.console{background:var(--paper);color:var(--overprint);font-size:15px;line-
 .ctop .tabs button{font:inherit;font-weight:700;font-size:14px;padding:7px 14px;border:0;border-right:1.5px solid var(--brown);background:transparent;color:var(--brown);cursor:pointer}
 .ctop .tabs button:last-child{border-right:0}
 .ctop .tabs button.on{background:var(--brown);color:var(--paper)}
-.ctop .sp{flex:1}
+.ctop .sp{flex:1;min-width:0}
+/* 창을 줄여도 위 막대가 두 줄로 깨지지 않게: 글자는 줄바꿈 없이, 좁아지면 덜 중요한 글자부터 숨김 (12-03 피드백) */
+.ctop{overflow-x:auto;scrollbar-width:none}.ctop>*{flex-shrink:0}
+.ctop .tabs button,.ctop .btn,.brkbar .lbl,.conn{white-space:nowrap}
+@media (max-width:1320px){.ctop{gap:6px;padding:0 10px}.conn>span,.ctop .key{display:none}.ctop .tabs button{padding:7px 10px}}
+@media (max-width:1080px){.ctop .btn{padding:6px 9px;font-size:13px}.ctop .tabs button{padding:6px 8px;font-size:13px}}
 #P-end{grid-template-columns:minmax(0,1fr) minmax(420px,44%)}
 #P-end .r{min-height:0}
 .p-all{display:block}.p-all iframe{width:100%;height:100%;border:0;display:block}
