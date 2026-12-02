@@ -216,6 +216,18 @@ body.console{background:var(--paper);color:var(--overprint);font-size:15px;line-
 .pt.no{opacity:.45}
 .pt.chg{background:var(--r15)}
 .mock{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;background:var(--r15);color:var(--red);padding:2px 6px}
+/* 피드백: 버튼을 켜고 화면 아무 곳이나 누르면 그 자리에 메모 → 서버 feedback/ 에 쌓이고 클로드가 읽어서 고친다 */
+body.fb-on,body.fb-on *{cursor:crosshair!important}
+body.fb-on .fb-pop,body.fb-on .fb-pop *{cursor:auto!important}
+body.fb-on .mini iframe{pointer-events:none!important}   /* 미리보기를 눌러도 빔 화면이 반응하지 않고 피드백 자리로 잡히게 */
+#fbBtn[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:var(--paper)}
+.fb-dot{position:fixed;z-index:60;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--red);box-shadow:0 0 0 3px var(--paper);pointer-events:none}
+.fb-pop{position:fixed;z-index:61;width:320px;background:var(--paper);border:1.5px solid var(--brown);padding:12px;display:flex;flex-direction:column;gap:8px}
+.fb-pop .what{font-family:var(--f-mono);font-size:11px;letter-spacing:.06em;color:var(--brown);opacity:.8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fb-pop textarea,.fb-pop input{font:inherit;font-size:15px;padding:8px;border:1.5px solid var(--brown);background:transparent;color:var(--overprint);resize:vertical}
+.fb-pop textarea{min-height:84px}
+.fb-pop .row{display:flex;gap:6px;justify-content:flex-end}
+.fb-pop .err{color:var(--red);font-size:13px}
 </style>
 </head>
 <body>
@@ -406,6 +418,7 @@ document.body.innerHTML=`<div class="ctop">
   <div class="tabs" id="tabs"><button data-m="notes">쪽지</button><button data-m="talk">01 발표</button><button data-m="kw">02 키워드</button><button data-m="auc">03 경매</button></div>
   <span class="sp"></span>
   <span id="brkBox" style="display:flex;gap:6px;align-items:center"></span>
+  <button class="btn" id="fbBtn" aria-pressed="false">피드백</button>
   <button class="btn" id="themeBtn">라이트<span class="key">D</span></button>
   <span class="conn" id="conn"><i></i><span>빔 창 없음</span></span>
   <button class="btn main" id="openScreen">빔 화면 열기</button>
@@ -782,6 +795,48 @@ function onKey(e){
 }
 addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,textarea'))return;onKey(e)});
 commit();
+
+/* ═══ 피드백 ═══
+   '피드백'을 켜고 화면을 누르면, 누른 자리의 글자·위치·진행 상태를 메모와 함께 서버 feedback/ 에 남긴다.
+   빔 미리보기를 누르면 미리보기 안(빔 화면)에서 그 자리의 글자를 찾는다. 쓰기는 진행자 키가 있어야 된다(서버 규칙). */
+const fbBtn=$('fbBtn');let fbOn=false;
+const fbClear=()=>document.querySelectorAll('.fb-dot,.fb-pop').forEach(x=>x.remove());
+const fbSet=on=>{fbOn=on;fbBtn.setAttribute('aria-pressed',on);document.body.classList.toggle('fb-on',on);if(!on)fbClear()};
+fbBtn.addEventListener('click',e=>{e.stopPropagation();fbSet(!fbOn)});
+const fbText=el=>{for(let n=el;n&&n!==document.body;n=n.parentElement){const t=(n.innerText||n.textContent||'').trim().replace(/\s+/g,' ');if(t)return t.slice(0,80)}return ''};
+const fbPath=el=>{const p=[];for(let n=el;n&&n.nodeType===1&&n!==document.body&&p.length<5;n=n.parentElement)p.unshift(n.tagName.toLowerCase()+(n.id?'#'+n.id:'')+(n.classList.length?'.'+[...n.classList].join('.'):''));return p.join(' > ')};
+function fbWhere(e){
+  const r=MINI.getBoundingClientRect();
+  if(MINI.style.display!=='none'&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){
+    const x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;let el=null;
+    try{el=MINI.querySelector('iframe').contentDocument.elementFromPoint(x*1280,y*720)}catch(err){console.warn('피드백: 미리보기 안을 못 읽음',err)}
+    return {area:'빔 화면',x:+x.toFixed(3),y:+y.toFixed(3),at:el?fbText(el):'',path:el?fbPath(el):''};
+  }
+  return {area:'진행자 화면',x:+(e.clientX/innerWidth).toFixed(3),y:+(e.clientY/innerHeight).toFixed(3),at:fbText(e.target),path:fbPath(e.target)};
+}
+document.addEventListener('click',e=>{
+  if(!fbOn||e.target.closest('.fb-pop')||e.target===fbBtn)return;
+  e.preventDefault();e.stopPropagation();fbClear();
+  const w=fbWhere(e);
+  const dot=document.createElement('div');dot.className='fb-dot';dot.style.left=e.clientX+'px';dot.style.top=e.clientY+'px';document.body.appendChild(dot);
+  const pop=document.createElement('div');pop.className='fb-pop';
+  pop.style.left=Math.min(e.clientX+12,innerWidth-336)+'px';pop.style.top=Math.min(e.clientY+12,innerHeight-240)+'px';
+  pop.innerHTML=`<div class="what">${esc(w.area)} · ${esc(w.at||'(빈 곳)')}</div><textarea id="fbText" placeholder="고칠 점"></textarea>${aucAdmin?'':'<input id="fbKey" type="password" placeholder="진행자 키">'}<div class="err" id="fbErr"></div><div class="row"><button class="btn" id="fbCancel">취소</button><button class="btn main" id="fbSend">보내기</button></div>`;
+  document.body.appendChild(pop);setTimeout(()=>$('fbText').focus(),0);
+  $('fbCancel').onclick=()=>fbClear();
+  $('fbSend').onclick=async()=>{
+    const text=$('fbText').value.trim();if(!text){$('fbText').focus();return}
+    const b=$('fbSend');b.disabled=true;$('fbErr').textContent='';
+    try{
+      aucConnect();if(!DB)throw new Error(aucErr||'연결 안 됨');
+      if(!aucAdmin){const k=$('fbKey').value.trim();await DB.admin(k);aucAdmin=true;sessionStorage.setItem('ye-admin',k)}
+      const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+      await DB.update({['feedback/'+id]:{text,...w,tab:S.mode,notesOpen:S.notes.open??'',theme:S.theme,ua:navigator.userAgent.slice(0,120),ts:DB.TS}});
+      fbSet(false);fbBtn.textContent='보냄';setTimeout(()=>fbBtn.textContent='피드백',1800);
+    }catch(err){console.warn('피드백 저장 실패',err);$('fbErr').textContent=aucAdmin?'저장하지 못했어요.':'키가 맞지 않거나 연결이 안 돼요.';b.disabled=false}
+  };
+},true);
+addEventListener('keydown',e=>{if(fbOn&&e.key==='Escape'){e.stopImmediatePropagation();fbSet(false)}},true);
 }
 </script>
 </body>
