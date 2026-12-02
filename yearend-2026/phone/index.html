@@ -143,7 +143,15 @@ const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const given=name=>String(name||'').length>2?String(name).slice(1):String(name||'');   // 김지아 → 지아
 const bg=(photo,pos)=>photo?`background-image:url('${photo}');background-position:${pos||'50% 50%'}`:'';
 let online=true;
-DB.onConnected(ok=>{online=ok;$('ttl').textContent='2026 연말세션'+(LOCAL?' · 연습':ok?'':' · 연결 끊김')});
+// 처음 열 때나 잠깐 끊길 때 바로 '끊김'을 띄우면 놀라니까, 한동안은 '확인 중'으로 두고 그래도 안 붙을 때만 '끊김'
+let everConnected=false,dropTimer=null;
+DB.onConnected(ok=>{online=ok;clearTimeout(dropTimer);
+  const say=s=>$('ttl').textContent='2026 연말세션'+s;
+  if(LOCAL)return say(' · 연습');
+  if(ok){everConnected=true;return say('')}
+  say(' · 연결 확인 중');
+  dropTimer=setTimeout(()=>say(' · 연결 끊김'),everConnected?5000:10000);
+});
 
 /* ═══ 데이터 ═══ */
 const SAVE='yearend2026-phone';
@@ -179,9 +187,11 @@ function route(){
   return 'closed';
 }
 function paint(){
+  // 쓰던 등록 내용이 폰에 남아 있으면 그대로 다시 펼침 (새로고침·창 닫힘·연결 끊김 뒤에도)
+  if(!edit&&loggedIn&&!reg.closed){const d=loadDraft();if(d&&(d.isNew||items[d.iid]))edit=d}
   // 다른 기기에서 같은 칸에 먼저 올렸으면: 아무것도 안 넣은 새 칸은 접고, 쓰던 중이면 빈 칸으로 옮김
   if(edit&&edit.isNew&&items[edit.iid]){
-    if(!edit.photo&&!edit.title){edit=null;shown=''}else{const f=freeSlot();if(f)edit.iid=f;else{edit=null;shown=''}}
+    if(!edit.photo&&!edit.title){edit=null;shown='';clearDraft()}else{const f=freeSlot();if(f){edit.iid=f;saveDraft()}else{edit=null;shown='';clearDraft()}}
   }
   const v=route();
   // 배지: 등록 중엔 올린 개수, 그 뒤엔 남은 점수 (이름은 넣지 않음)
@@ -215,6 +225,19 @@ function drawCode(){
 
 /* ═══ 등록 ═══ */
 function freeSlot(){const used=new Set(myItems().map(([iid])=>iid));for(const n of [1,2,3])if(!used.has(me.id+'_'+n))return me.id+'_'+n;return null}
+/* 자동 저장: 등록 중인 내용을 이 폰에 바로바로 남겨 둠. 올리기·취소·마감 때 지움 */
+const draftKey=()=>SAVE+'-draft-'+(me&&me.id);
+function saveDraft(){
+  if(!edit||!me)return;
+  try{localStorage.setItem(draftKey(),JSON.stringify(edit))}
+  catch(err){
+    // 사진이 커서 폰 저장 공간이 모자라면 글자라도 남김
+    console.warn('자동 저장: 사진 빼고 저장',err);
+    try{localStorage.setItem(draftKey(),JSON.stringify({...edit,photo:'',photoChanged:false}))}catch(err2){console.warn('자동 저장 실패',err2)}
+  }
+}
+function loadDraft(){try{return JSON.parse(localStorage.getItem(draftKey())||'null')}catch(err){console.warn('자동 저장 읽기 실패',err);return null}}
+function clearDraft(){if(me)localStorage.removeItem(draftKey())}
 function newEdit(){const iid=freeSlot();return iid?{iid,title:'',desc:'',pos:'50% 50%',photo:'',isNew:true}:null}
 function drawForm(){
   const e=edit;if(!e){edit=null;shown='';paint();return}
@@ -234,15 +257,15 @@ function drawForm(){
   const sync=()=>{e.title=$('inTitle').value;e.desc=$('inDesc').value;
     $('cTitle').textContent=e.title.length+' / 20';$('cDesc').textContent=e.desc.length+' / 40';
     $('save').disabled=!e.photo||!e.title.trim()};
-  $('inTitle').oninput=sync;$('inDesc').oninput=sync;sync();
+  $('inTitle').oninput=()=>{sync();saveDraft()};$('inDesc').oninput=()=>{sync();saveDraft()};sync();
   $('attach').onclick=()=>$('file').click();
-  if(canCancel)$('cancel').onclick=()=>{edit=null;shown='';paint()};
+  if(canCancel)$('cancel').onclick=()=>{edit=null;shown='';clearDraft();paint()};
   $('save').onclick=saveItem;
   dragPos($('cropImg'),e);
 }
 $('file').onchange=async()=>{
   const f=$('file').files[0];$('file').value='';if(!f||!edit)return;
-  try{edit.photo=await compress(f);edit.pos='50% 50%';edit.photoChanged=true;drawForm()}
+  try{edit.photo=await compress(f);edit.pos='50% 50%';edit.photoChanged=true;saveDraft();drawForm()}
   catch(err){$('err').textContent='사진을 읽지 못했어요. 다시 찍어 주세요.'}
 };
 // 긴 변 1200px, JPEG 0.7 (너무 크면 화질을 조금씩 낮춤)
@@ -270,13 +293,13 @@ function dragPos(el,e){
     const cl=v=>Math.max(0,Math.min(100,v));
     const x=ox>0?cl(start.px-(ev.clientX-start.x)/ox*100):50,y=oy>0?cl(start.py-(ev.clientY-start.y)/oy*100):50;
     e.pos=x.toFixed(1)+'% '+y.toFixed(1)+'%';el.style.backgroundPosition=e.pos;$('thumb').style.backgroundPosition=e.pos};
-  el.onpointerup=el.onpointercancel=()=>{start=null};
+  el.onpointerup=el.onpointercancel=()=>{if(start)saveDraft();start=null};
 }
 async function saveItem(){
   const e=edit;$('save').disabled=true;$('err').textContent='';
   const up={['items/'+e.iid]:{owner:me.id,title:e.title.trim(),desc:e.desc.trim(),pos:e.pos}};
   if(e.photoChanged)up['photos/'+e.iid]=e.photo;
-  try{await DB.update(up);edit=null;shown='';paint()}
+  try{await DB.update(up);edit=null;shown='';clearDraft();paint()}
   catch(err){$('err').textContent=reg.closed?'등록이 마감됐어요.':'올리지 못했어요. 다시 눌러 주세요.';$('save').disabled=false}
 }
 
@@ -375,7 +398,7 @@ function drawDone(){
 
 /* 데이터 구독은 맨 끝에서 (연습 저장소는 구독하자마자 바로 그리므로, 위의 함수·상수가 다 준비된 뒤에) */
 DB.on('members',v=>{members=v||{};paint()});
-DB.on('reg',v=>{reg=v||{};if(reg.closed&&edit)edit=null;paint()});
+DB.on('reg',v=>{reg=v||{};if(reg.closed){edit=null;clearDraft()}paint()});
 DB.on('items',v=>{items=v||{};watchMyPhotos();paint()});
 DB.on('results',v=>{results=v||{};paint()});
 DB.on('state',v=>{state=v||{phase:'idle'};watchCurrent();paint()});
