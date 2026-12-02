@@ -1,7 +1,7 @@
 // 접은 쪽지(러브 노트 접기) 모형 — 시안 페이지와 현장 확인 화면이 같이 쓴다
 
 const ITEMS=[
-  {no:'01',ttl:'도영님 발표',sub:'2026 랩업',head:'2026 WRAP-UP',tm:'18:15 – 19:00',len:'45분'},
+  {no:'01',ttl:'2026 WRAP-UP',sub:'2026 랩업',head:'2026 WRAP-UP',line:'도영님 발표',tm:'18:15 – 19:00',len:'45분'},
   {no:'02',ttl:'나의 키워드',sub:'2026년을 한 줄로 정리해요',tm:'19:15 – 20:05',len:'50분'},
   {no:'03',ttl:'아나바다',sub:'아나바다 포인트 경매',head:'아나바다',line:'여름방학에 이어 다시 돌아왔습니다.',tm:'20:15 – 21:55',len:'100분'}
 ];
@@ -156,8 +156,9 @@ function draw(g,color,st,from,to){
     // 접힌 자국 표현 두 가지 (왼쪽 메뉴에서 바꿈)
     //  선:   처음 쪽지에서 보이던 가는 선(종이색보다 6% 진하게)을 끝까지 같은 모양으로
     //  명암: 선은 없이, 펼친 종이가 접혔던 줄을 따라 살짝 오목·볼록한 것을 옅은 그늘로
-    const edge=CREASE==='line'?shade(color,o.light*.94):shade(color,o.light);
-    html+=`<path d="${d}" fill="${shade(color,o.light)}" stroke="${edge}" stroke-width=".8" stroke-linejoin="round"/>`;
+    // 펼친 종이(띠)의 접힌 선은 빔에서 보이도록 더 진하고 굵게 (12-02 피드백: 빔에선 거의 안 보임)
+    const edge=CREASE==='line'?shade(color,o.light*(st.band?.84:.94)):shade(color,o.light),sw=st.band&&CREASE==='line'?1.8:.8;
+    html+=`<path d="${d}" fill="${shade(color,o.light)}" stroke="${edge}" stroke-width="${sw}" stroke-linejoin="round"/>`;
     if(st.band&&CREASE==='shade'){
       html+=`<path d="${d}" fill="url(#${BANDS.indexOf(o.f)%2?'valleyTop':'valleyBottom'})"/>`;
     }
@@ -167,7 +168,7 @@ function draw(g,color,st,from,to){
         const ends=m.map(([x,y])=>[x,o.f.inv(y)]);
         if(!ends.every(e=>e[1]>=lo-1e-6&&e[1]<=hi+1e-6))return;
         const q=ends.map(e=>proj(turn(place(e,o.f.chain,st.ang))));
-        html+=`<path d="M${q[0][0].toFixed(1)} ${q[0][1].toFixed(1)}L${q[1][0].toFixed(1)} ${q[1][1].toFixed(1)}" stroke="${edge}" stroke-width=".8"/>`;
+        html+=`<path d="M${q[0][0].toFixed(1)} ${q[0][1].toFixed(1)}L${q[1][0].toFixed(1)} ${q[1][1].toFixed(1)}" stroke="${edge}" stroke-width="${sw}"/>`;
       });
     }
   });

@@ -439,7 +439,7 @@ if(DEMO){
     await DB.update(up);
   }
   async function startItem(iid){botBids=0;botLimit=1+Math.floor(Math.random()*3);
-    await DB.update({['joins/'+iid+'/'+BOT]:items[iid].owner===BOT?null:true,state:{phase:'describe',item:iid,endsAt:DB.now()+45000}})}
+    await DB.update({['joins/'+iid+'/'+BOT]:items[iid].owner===BOT?null:true,state:{phase:'describe',item:iid,endsAt:DB.now()+30000}})}
   async function next(){
     if(reg.closed!==true)return closeReg();
     const list=order(),iid=state.item,i=list.indexOf(iid);
