@@ -535,7 +535,7 @@ function paintEnd(){
   const L=playList();if(!L.length){$('endLines').innerHTML='';endShown=null;return}
   const i=endIdx(),key=i+'|'+S.theme+'|'+qKey(L[i]);if(key===endShown)return;
   const box=$('endLines'),before={};box.querySelectorAll('.eq').forEach(el=>before[el.dataset.j]=el.getBoundingClientRect().top);
-  const N=L.length,BACK=4,show=[];for(let k=Math.min(BACK,N-1);k>=0;k--)show.push((i-k+N)%N);
+  const N=L.length,BACK=2,show=[];for(let k=Math.min(BACK,N-1);k>=0;k--)show.push((i-k+N)%N);
   box.innerHTML=show.map((j,n)=>{const q=L[j],age=show.length-1-n;
     return `<div class="eq${age===0?' cur':''}${endShown!=null&&age===0?' new':''}" data-j="${esc(qKey(q))}" style="opacity:${[1,.42,.26,.16,.1][age]}"><p>${qLines(q)}</p><small>${q.m}월 · ${esc(q.book)} · ${esc(q.name)}</small></div>`}).join('');
   // 남아 있는 줄은 원래 자리에서 새 자리로 미끄러지게
