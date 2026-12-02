@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>모아보기 · 2026 연말 세션</title>
+<title>전체 · 2026 연말 세션</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Noto+Sans+KR:wght@500;700;900&display=swap">
 <style>
@@ -35,7 +35,7 @@ figcaption{font-family:var(--f-mono);font-weight:600;font-size:12px;letter-spaci
 <script src="slides/talk/index.js"></script>
 <script src="data/keywords.js"></script>
 <script src="data/auction-mock.js"></script>
-<nav id="nav"><h1>모아보기</h1><div class="theme" id="theme"><button data-t="light" aria-pressed="true">라이트</button><button data-t="dark">다크</button></div></nav>
+<nav id="nav"><h1>전체</h1><div class="theme" id="theme"><button data-t="light" aria-pressed="true">라이트</button><button data-t="dark">다크</button></div></nav>
 <main id="main"></main>
 <script>
 const base=()=>({mode:'notes',theme:'light',notes:{open:null},talk:{i:0,t0:null},
@@ -50,7 +50,7 @@ const aucView=extra=>Object.assign({n:AUC_ITEMS.length,skew:0,cur:{no:1,title:it
 const live=()=>({price:7,leader:names[3],ts:Date.now()});   // 낙찰까지 세는 칸은 계속 새로 보내서 숫자가 살아 있게
 
 const GROUPS=[
-  {id:'notes',title:'쪽지',items:[
+  {id:'notes',title:'메인',items:[
     ['첫 화면',s=>{}],
     ...ITEMS.map((it,i)=>[`${it.no} 펼침`,s=>{s.notes.open=i}])]},
   {id:'talk',title:'01 발표',items:TALK_SLIDES.map((sl,i)=>[`${String(i+1).padStart(2,'0')} ${sl.title||''}`,s=>{s.mode='talk';s.talk.i=i}])},
@@ -64,7 +64,7 @@ const GROUPS=[
     ['낙찰',s=>{s.mode='auc';s.auc.phase=2;s.auc.view=aucView({result:{winner:names[3],price:7}})}],
     ['유찰',s=>{s.mode='auc';s.auc.phase=2;s.auc.view=aucView({result:{pass:true}})}],
     ['순위표',s=>{s.mode='auc';s.auc.board=true;s.auc.view=aucView({})}]]},
-  {id:'end',title:'마무리',items:[['마지막 화면',s=>{s.mode='end'}]]},
+  {id:'end',title:'마무리',items:[['독후감 문장 (흐르는 중)',s=>{s.mode='end';s.end={t0:Date.now()-8000*3}}]]},
   {id:'brk',title:'쉬는 시간',items:[
     ['발표 뒤 · 식사',s=>{s.mode='talk';s.brk={t0:Date.now(),sec:15*60,from:'talk'}}],
     ['키워드 뒤',s=>{s.mode='kw';s.brk={t0:Date.now(),sec:10*60,from:'kw'}}],

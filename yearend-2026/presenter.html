@@ -48,10 +48,16 @@ body.screen{background:var(--desk);overflow:hidden;display:grid;place-items:cent
 .npage .s2{font-weight:700;font-size:2.2cqw;margin-top:1.4cqw}
 /* 발표 */
 .lay-end{background:var(--desk) var(--grain);color:var(--ink);display:flex;flex-direction:column;padding:5cqw 6cqw}
-.lay-end small{font-family:var(--f-mono);font-weight:600;font-size:1.1cqw;letter-spacing:.14em;opacity:.7}
-.lay-end h2{margin-top:auto;font-weight:900;font-size:9cqw;line-height:1;letter-spacing:-.045em}
-.lay-end .end-n{font-family:var(--f-mono);font-weight:600;font-size:2cqw;letter-spacing:.04em;margin-top:2.4cqw}
-.lay-end .end-s{font-weight:700;font-size:2.2cqw;margin-top:1cqw}
+.lay-end>small{font-family:var(--f-mono);font-weight:600;font-size:1.1cqw;letter-spacing:.14em;opacity:.7}
+.end-lines{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:2.6cqw;padding:2cqw 0 1cqw}
+.eq{max-width:80cqw;transition:opacity .9s,transform .9s cubic-bezier(.2,.7,.2,1)}
+.eq p{font-weight:700;font-size:2cqw;line-height:1.45;letter-spacing:-.02em;word-break:keep-all}
+.eq small{display:block;font-family:var(--f-mono);font-weight:600;font-size:1cqw;letter-spacing:.1em;margin-top:.6cqw;opacity:.7}
+.eq.cur p{font-weight:900;font-size:3.2cqw;line-height:1.38}
+.eq.cur small{font-size:1.2cqw}
+.eq.new{animation:npIn 1.2s both}
+.end-foot{display:flex;justify-content:space-between;align-items:baseline;border-top:.08cqw solid currentColor;padding-top:1.2cqw;font-family:var(--f-mono);font-weight:600;font-size:1.3cqw;letter-spacing:.06em}
+.end-foot b{font-family:var(--f-sans);font-weight:900;font-size:2cqw;letter-spacing:-.02em}
 .lay-talk{background:#000;display:grid;place-items:center}
 .lay-talk img{width:100%;height:100%;object-fit:contain;display:block}
 .tslide{position:absolute;inset:0;background:var(--desk) var(--grain);color:var(--ink);display:flex;flex-direction:column;justify-content:flex-end;padding:5cqw 6cqw}
@@ -120,10 +126,16 @@ body.console{background:var(--paper);color:var(--overprint);font-size:15px;line-
 .ctop .tabs{display:flex;gap:0;border:1.5px solid var(--brown)}
 .ctop .tabs button{font:inherit;font-weight:700;font-size:14px;padding:7px 14px;border:0;border-right:1.5px solid var(--brown);background:transparent;color:var(--brown);cursor:pointer}
 .ctop .tabs button:last-child{border-right:0}
-.ctop .tabs a{font-weight:700;font-size:14px;padding:7px 14px;border-right:1.5px solid var(--brown);color:var(--brown);text-decoration:none}
 .ctop .tabs button.on{background:var(--brown);color:var(--paper)}
 .ctop .sp{flex:1}
 .pts,.items,.kwlist{padding-bottom:84px}   /* 오른쪽 아래 쉬는 시간 상자에 마지막 줄이 가리지 않게 */
+#P-end .r{min-height:0}
+.p-all{display:block}.p-all iframe{width:100%;height:100%;border:0;display:block}
+.qlist{flex:1;min-height:0;overflow:auto;border-top:1px solid var(--b30);margin:10px 0}
+.qlist div{padding:8px 0;border-bottom:1px solid var(--b30);font-size:14px;line-height:1.45;color:var(--brown)}
+.qlist div.on{color:var(--overprint);font-weight:700}
+.qlist span{font-family:var(--f-mono);font-size:11px;margin-right:8px;opacity:.7}
+.qlist small{display:block;font-family:var(--f-mono);font-size:11px;opacity:.7;margin-top:2px}
 .brkfloat{position:fixed;right:16px;bottom:16px;z-index:40;display:flex;gap:6px;align-items:center;background:var(--paper);border:1.5px solid var(--brown);padding:8px 10px}
 a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .btn{font-family:var(--f-sans);font-weight:700;font-size:14px;border:1.5px solid var(--brown);background:transparent;color:var(--brown);padding:8px 14px;cursor:pointer;white-space:nowrap}
@@ -249,6 +261,7 @@ body.fb-on .mini iframe{pointer-events:none!important}   /* 미리보기를 눌�
 <body>
 <script src="fold.js"></script>
 <script src="data/keywords.js"></script>
+<script src="data/quotes.js"></script>
 <script src="slides/talk/index.js"></script>
 <script src="data/auction-mock.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
@@ -267,7 +280,10 @@ const ALLOT={talk:45*60,kw:50*60,auc:100*60};          // 배정 시간(초)
 const KW_SEC=180, DESC_SEC=45, BID_SEC=30;
 const MODES=['notes','talk','kw','auc','end'];
 // 마무리: 경매까지 끝난 뒤 빔에 남겨 두는 마지막 화면 (숫자는 data/event.json 의 stats)
-const END={label:'2026 기획자의 독서 연말 세션',title:'고맙습니다',nums:'11권 · 219편 · 약 40만 자',sub:'2027년에도 함께 읽어요'};
+const END={label:'2026 기획자의 독서 · 올해 우리가 쓴 문장',nums:'11권 · 219편 · 약 40만 자',sub:'고맙습니다'};
+const QUOTE_SEC=8;          // 한 문장이 맨 앞에 머무는 시간(초)
+// 지금 맨 앞 문장 번호 — 시작 시각(S.end.t0)에서 계산하니 빔·미리보기·모아보기가 같은 줄을 보여 준다
+const endIdx=()=>{const e=S.end||{};if(!QUOTES.length)return 0;return (e.t0==null?0:Math.floor((now()-e.t0)/1000/QUOTE_SEC))%QUOTES.length};
 // 쉬는 시간: 어느 순서에서 쉬느냐에 따라 기본 길이·안내·다음 순서가 다르다 (시간표 기준)
 const BREAKS={
   notes:{min:15,title:'식사 · 물건 구경',sub:'19:15 물건 등록 마감',next:'02 나의 키워드'},
@@ -279,6 +295,7 @@ const fresh=()=>({mode:'notes',theme:'light',notes:{open:null},
   talk:{i:0,t0:null},
   kw:{cur:-1,t0:null,pausedAt:null,paused:0,extra:0,log:{},t0sec:null},
   auc:{i:0,phase:0,describeEnds:0,view:{},t0sec:null,chg:null,board:false},
+  end:{t0:null},
   brk:null,                                              // {t0, sec, from} 쉬는 시간
   rev:0,v:2});
 let S=(()=>{try{const s=JSON.parse(localStorage.getItem(KEY));return s&&s.auc&&s.v===2?s:fresh()}catch(e){return fresh()}})();
@@ -333,7 +350,7 @@ document.body.innerHTML=`<div class="stage" id="stage">
   <div class="layer lay-talk" id="L-talk" hidden></div>
   <div class="layer lay-kw" id="L-kw" hidden></div>
   <div class="layer lay-auc" id="L-auc" hidden></div>
-  <div class="layer lay-end" id="L-end" hidden><small>${END.label}</small><h2>${END.title}</h2><div class="end-n">${END.nums}</div><div class="end-s">${END.sub}</div></div>
+  <div class="layer lay-end" id="L-end" hidden><small>${END.label}</small><div class="end-lines" id="endLines"></div><div class="end-foot"><span>${END.nums}</span><b>${END.sub}</b></div></div>
   <div class="ovl" id="ovl" hidden></div>
   <div class="ovl brk" id="brk" hidden></div>
   <div class="regbox" id="regbox" hidden><div class="qr" id="qr" title="https://binder-community.github.io/yearend-2026/phone/"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 33 33"><path stroke="#540e07" d="M0 0.5h7m1 0h5m1 0h1m1 0h1m1 0h6m2 0h7m-33 1h1m5 0h1m1 0h5m1 0h1m2 0h2m1 0h1m2 0h2m1 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m3 0h5m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m4 0h3m6 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m2 0h1m1 0h2m3 0h1m2 0h1m2 0h1m3 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m5 0h5m2 0h1m1 0h2m3 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-25 1h2m1 0h1m3 0h5m-20 1h1m1 0h2m1 0h3m1 0h2m3 0h5m2 0h2m3 0h1m2 0h1m1 0h2m-32 1h1m1 0h2m3 0h1m1 0h1m1 0h2m2 0h2m1 0h3m1 0h1m2 0h2m1 0h2m1 0h1m-33 1h1m4 0h2m2 0h1m3 0h1m4 0h1m2 0h1m1 0h1m2 0h4m1 0h2m-31 1h1m1 0h1m4 0h1m1 0h1m6 0h3m1 0h1m1 0h4m1 0h1m-30 1h1m2 0h2m1 0h2m3 0h2m1 0h3m1 0h1m6 0h1m2 0h2m2 0h1m-32 1h1m3 0h1m2 0h3m1 0h3m2 0h1m1 0h1m1 0h2m4 0h1m2 0h2m-32 1h1m1 0h5m1 0h1m1 0h2m2 0h1m3 0h3m3 0h1m1 0h5m-30 1h1m2 0h2m1 0h1m2 0h1m1 0h4m2 0h5m2 0h3m2 0h1m-29 1h1m3 0h3m3 0h2m2 0h1m1 0h2m1 0h2m2 0h2m1 0h3m-31 1h1m2 0h3m1 0h2m1 0h3m1 0h2m2 0h1m1 0h1m1 0h5m1 0h2m1 0h2m-32 1h1m2 0h1m1 0h1m5 0h1m2 0h2m1 0h1m1 0h1m1 0h1m1 0h2m1 0h2m1 0h2m-30 1h2m4 0h1m2 0h2m1 0h1m2 0h1m6 0h3m1 0h1m-29 1h1m2 0h4m2 0h2m2 0h4m4 0h3m5 0h2m1 0h1m-33 1h1m3 0h1m3 0h1m3 0h1m1 0h8m1 0h2m1 0h1m2 0h1m2 0h1m-31 1h7m1 0h2m1 0h3m1 0h1m2 0h2m1 0h1m2 0h2m2 0h3m-32 1h1m3 0h1m2 0h1m1 0h3m2 0h1m2 0h2m4 0h6m1 0h2m-33 1h1m1 0h3m1 0h1m1 0h2m1 0h3m3 0h3m2 0h1m1 0h6m1 0h1m-24 1h3m4 0h2m2 0h1m1 0h1m1 0h2m3 0h2m-30 1h7m1 0h4m5 0h5m1 0h2m1 0h1m1 0h1m2 0h1m-32 1h1m5 0h1m1 0h1m1 0h3m1 0h1m1 0h3m1 0h5m3 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m2 0h2m1 0h2m2 0h13m1 0h1m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m1 0h1m3 0h1m1 0h2m2 0h2m1 0h1m3 0h1m2 0h1m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h3m1 0h1m1 0h4m4 0h1m3 0h2m1 0h2m-31 1h1m5 0h1m2 0h5m3 0h1m2 0h1m1 0h4m1 0h2m3 0h1m-33 1h7m1 0h1m1 0h1m5 0h4m1 0h1m1 0h1m1 0h2m1 0h1m1 0h1"/></svg></div><div><div class="rb-l" id="rbL">물건 등록</div><div class="rb-n" id="rbN"></div></div></div><!-- 물건 등록 QR: 첫 화면(쪽지)과 쉬는 시간 화면 위에 같이 띄우려고 층 밖에 둔다 -->
@@ -397,6 +414,7 @@ function render(){
   document.body.style.setProperty('--desk',th.desk);
   stage.style.setProperty('--desk',th.desk);stage.style.setProperty('--ink',inkOn(th.desk));
   MODES.forEach(m=>$('L-'+m).hidden=S.mode!==m);
+  if(S.mode==='end'){endShown=null;paintEnd()}
   // 발표
   const sl=TALK_SLIDES[S.talk.i]||{};
   if(lastTalk!==S.talk.i||S.mode==='talk'){
@@ -451,7 +469,21 @@ function tick(){
     if($('L-auc').innerHTML!==html)$('L-auc').innerHTML=html;
   }
 }
-setInterval(()=>{if(S.mode==='kw'||S.mode==='auc')tick();tickBrk()},250);
+let endShown=null;
+function paintEnd(){
+  if(S.mode!=='end')return;
+  if(!QUOTES.length){$('endLines').innerHTML=`<div class="eq cur"><p>${END.sub}</p></div>`;return}
+  const i=endIdx(),key=i+'|'+S.theme;if(key===endShown)return;
+  const box=$('endLines'),before={};box.querySelectorAll('.eq').forEach(el=>before[el.dataset.j]=el.getBoundingClientRect().top);
+  const N=QUOTES.length,BACK=4,show=[];for(let k=Math.min(BACK,N-1);k>=0;k--)show.push((i-k+N)%N);
+  box.innerHTML=show.map((j,n)=>{const q=QUOTES[j],age=show.length-1-n;
+    return `<div class="eq${age===0?' cur':''}${endShown!=null&&age===0?' new':''}" data-j="${j}" style="opacity:${[1,.42,.26,.16,.1][age]}"><p>${esc(q.text)}</p><small>${esc(q.book)}</small></div>`}).join('');
+  // 남아 있는 줄은 원래 자리에서 새 자리로 미끄러지게
+  box.querySelectorAll('.eq').forEach(el=>{const b=before[el.dataset.j];if(b==null)return;const d=b-el.getBoundingClientRect().top;if(!d)return;
+    el.style.transition='none';el.style.transform=`translateY(${d}px)`;requestAnimationFrame(()=>{el.style.transition='';el.style.transform=''})});
+  endShown=key;
+}
+setInterval(()=>{if(S.mode==='kw'||S.mode==='auc')tick();if(S.mode==='end')paintEnd();tickBrk()},250);
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.rev!==S.rev){S=s;render()}}catch(e){}}
 addEventListener('storage',e=>{if(e.key===KEY&&ROLE!=='view')load()});
 addEventListener('message',e=>{if(e.data&&e.data.type==='state'&&e.data.S.rev!==S.rev){S=e.data.S;render()}});
@@ -477,7 +509,7 @@ document.fonts.ready.then(render);render();
 if(ROLE==='console'){
 document.body.className='console';
 document.body.innerHTML=`<div class="ctop">
-  <div class="tabs" id="tabs"><a href="overview.html" target="_blank" rel="noopener">전체</a><button data-m="notes">메인</button><button data-m="talk">01 발표</button><button data-m="kw">02 키워드</button><button data-m="auc">03 경매</button><button data-m="end">마무리</button></div>
+  <div class="tabs" id="tabs"><button data-v="all">전체</button><button data-m="notes">메인</button><button data-m="talk">01 발표</button><button data-m="kw">02 키워드</button><button data-m="auc">03 경매</button><button data-m="end">마무리</button></div>
   <span class="sp"></span>
   <button class="btn" id="fbBtn" aria-pressed="false">피드백</button>
   <button class="btn" id="themeBtn">라이트<span class="key">D</span></button>
@@ -489,6 +521,7 @@ document.body.innerHTML=`<div class="ctop">
 <div class="pane p-kw" id="P-kw" hidden></div>
 <div class="pane p-auc" id="P-auc" hidden></div>
 <div class="pane p-notes" id="P-end" hidden></div>
+<div class="pane p-all" id="P-all" hidden></div>
 <div class="brkfloat" id="brkBox"></div>`;
 const $=id=>document.getElementById(id);
 let scr=null,lastPing=0;
@@ -502,9 +535,14 @@ function setMode(m){
   if(m==='talk'&&S.talk.t0==null)S.talk.t0=now();
   if(m==='kw'&&S.kw.t0sec==null)S.kw.t0sec=now();
   if(m==='auc'&&S.auc.t0sec==null)S.auc.t0sec=now();
+  if(m==='end'){S.end=S.end||{t0:null};if(S.end.t0==null)S.end.t0=now()}
   commit();
 }
-$('tabs').addEventListener('click',e=>{const m=e.target.dataset.m;if(m)setMode(m)});
+// '전체'는 진행판에서만 보는 칸 — 빔 화면은 그대로 두고, 다른 탭을 누르면 닫힌다
+let allOpen=false;
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.v==='all'){allOpen=true;const P=$('P-all');if(!P.firstChild)P.innerHTML='<iframe src="overview.html" title="전체"></iframe>';render();return}
+  if(b.dataset.m){allOpen=false;if(b.dataset.m===S.mode)render();else setMode(b.dataset.m)}});
 // 경매 중에 쉬면 폰에도 '잠깐 쉬어요'가 뜨게 데이터에도 기록
 const brkSyncAuc=()=>{if(S.mode==='auc'&&aucAdmin&&order().length)aucState().catch(()=>{})};
 function brkStart(min=(BREAKS[S.mode]||BREAKS.auc).min){S.brk={t0:now(),sec:min*60,from:S.mode};commit();brkSyncAuc()}
@@ -560,7 +598,17 @@ const nextNote=()=>S.talk.t0==null?0:S.kw.t0sec==null?1:S.auc.t0sec==null?2:3;
 function toNote(i){S.mode='notes';S.notes.open=i;commit()}
 
 /* 마무리 */
-function renderEnd(){$('P-end').innerHTML=`<div class="l">${miniHTML()}</div><div class="r"><div class="lbl">마무리</div><div style="font-weight:900;font-size:22px">${esc(END.title)}</div></div>`}
+function renderEnd(){const i=endIdx();
+  $('P-end').innerHTML=`<div class="l">${miniHTML()}</div><div class="r"><div class="lbl">마무리 · 독후감 문장 ${QUOTES.length}개 · ${QUOTE_SEC}초마다</div>
+    <div class="qlist">${QUOTES.map((q,j)=>`<div class="${j===i?'on':''}"><span>${String(j+1).padStart(2,'0')}</span>${esc(q.text)}<small>${esc(q.book)} · ${esc(q.name)}</small></div>`).join('')||'<div class="hint">아직 문장이 없어요 (data/quotes.js)</div>'}</div>
+    <div class="row"><button class="btn" data-q="restart">처음부터</button><button class="btn main" data-q="next">다음 문장<span class="key">→</span></button></div></div>`;
+  const on=$('P-end').querySelector('.qlist .on');if(on)on.scrollIntoView({block:'nearest'})}
+let endCur=-1;
+// 다음 문장: 시작 시각을 앞으로 당겨 바로 넘김
+function endNext(){const e=S.end;if(e.t0==null)e.t0=now();const into=((now()-e.t0)/1000)%QUOTE_SEC;e.t0-=(QUOTE_SEC-into)*1000;commit()}
+$('P-end').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.q==='restart'){S.end.t0=now();commit()}
+  if(b.dataset.q==='next')endNext()});
 
 /* 01 발표 */
 function slideHTML(sl,small){if(!sl)return `<div class="txslide" style="font-size:${small?16:28}px;opacity:.6">마지막 장</div>`;
@@ -842,9 +890,9 @@ if(AUC_LOCAL)setInterval(async()=>{
 
 /* 그리기 + 키 */
 function render(){
-  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.m===S.mode));
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',allOpen?b.dataset.v==='all':b.dataset.m===S.mode));
   $('themeBtn').firstChild.textContent=S.theme==='light'?'라이트':'다크';
-  MODES.forEach(m=>$('P-'+m).hidden=S.mode!==m);
+  MODES.forEach(m=>$('P-'+m).hidden=allOpen||S.mode!==m);$('P-all').hidden=!allOpen;$('brkBox').hidden=allOpen;
   renderBrk();
   ({notes:renderNotes,talk:renderTalk,kw:renderKw,auc:renderAuc,end:renderEnd})[S.mode]();
   fitMini();
@@ -857,6 +905,7 @@ setInterval(()=>{
     const rem=remainOf(t0,ALLOT[id]);r.querySelector('.t').textContent=fmt(rem);r.querySelector('.t').className='t'+(rem<300?' over':'');r.querySelector('.track i').style.width=Math.max(0,Math.min(1,rem/ALLOT[id]))*100+'%'});
   if(S.mode==='kw')tickKw();
   if(S.mode==='auc')tickAuc();
+  if(S.mode==='end'&&endIdx()!==endCur){endCur=endIdx();renderEnd()}
   tickBrkC();
 },250);
 function onKey(e){
@@ -870,6 +919,7 @@ function onKey(e){
   }else if(S.mode==='talk'){if(k==='ArrowRight'||k==='PageDown'||k===' '){e.preventDefault();if(S.talk.i>=TALK_SLIDES.length-1)toNote(1);else talkMove(1)}if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();talkMove(-1)}}
   else if(S.mode==='kw'){if(k==='ArrowRight'){e.preventDefault();if(Object.keys(S.kw.log).length>=KEYWORDS.length)toNote(2);else kwNext()}}
   else if(S.mode==='auc'){if(k==='ArrowRight'){e.preventDefault();aucGo()}}
+  else if(S.mode==='end'){if(k==='ArrowRight'){e.preventDefault();endNext()}}
 }
 addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,textarea'))return;onKey(e)});
 commit();
