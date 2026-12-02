@@ -58,7 +58,6 @@ body.screen{background:var(--desk);overflow:hidden;display:grid;place-items:cent
 .eq.cur small{font-size:1.2cqw}
 .eq.new{animation:npIn 1.2s both}
 .end-foot{display:flex;justify-content:space-between;align-items:baseline;border-top:.08cqw solid currentColor;padding-top:1.2cqw;font-family:var(--f-mono);font-weight:600;font-size:1.3cqw;letter-spacing:.06em}
-.end-foot b{font-family:var(--f-sans);font-weight:900;font-size:2cqw;letter-spacing:-.02em}
 .lay-talk{background:#000;display:grid;place-items:center}
 .lay-talk img{width:100%;height:100%;object-fit:contain;display:block}
 .tslide{position:absolute;inset:0;background:var(--desk) var(--grain);color:var(--ink);display:flex;flex-direction:column;justify-content:flex-end;padding:5cqw 6cqw}
@@ -281,7 +280,8 @@ const ALLOT={talk:45*60,kw:50*60,auc:100*60};          // 배정 시간(초)
 const KW_SEC=180, DESC_SEC=45, BID_SEC=30;
 const MODES=['notes','talk','kw','auc','end'];
 // 마무리: 경매까지 끝난 뒤 빔에 남겨 두는 마지막 화면 (숫자는 data/event.json 의 stats)
-const END={label:'2026 기획자의 독서 · 올해 우리가 쓴 문장',nums:'11권 · 219편 · 약 40만 자',sub:'고맙습니다'};
+// 숫자: 2026년 1~11월 독후감 제출폼 219편 본문 글자 수(공백 포함), 12-02 다시 셈
+const END={label:'2026 기획자의 독서',foot:'올해 우리가 쓴 문장 (총 219편, 399,301자)'};
 const QUOTE_SEC=8;          // 한 문장이 맨 앞에 머무는 시간(초)
 // 지금 맨 앞 문장 번호 — 시작 시각(S.end.t0)에서 계산하니 빔·미리보기·모아보기가 같은 줄을 보여 준다
 const endIdx=()=>{const e=S.end||{};if(!QUOTES.length)return 0;return (e.t0==null?0:Math.floor((now()-e.t0)/1000/QUOTE_SEC))%QUOTES.length};
@@ -351,7 +351,7 @@ document.body.innerHTML=`<div class="stage" id="stage">
   <div class="layer lay-talk" id="L-talk" hidden></div>
   <div class="layer lay-kw" id="L-kw" hidden></div>
   <div class="layer lay-auc" id="L-auc" hidden></div>
-  <div class="layer lay-end" id="L-end" hidden><small>${END.label}</small><div class="end-lines" id="endLines"></div><div class="end-foot"><span>${END.nums}</span><b>${END.sub}</b></div></div>
+  <div class="layer lay-end" id="L-end" hidden><small>${END.label}</small><div class="end-lines" id="endLines"></div><div class="end-foot"><span>${END.foot}</span></div></div>
   <div class="ovl" id="ovl" hidden></div>
   <div class="ovl brk" id="brk" hidden></div>
   <div class="regbox" id="regbox" hidden><div class="qr" id="qr" title="https://binder-community.github.io/yearend-2026/phone/"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 33 33"><path stroke="#540e07" d="M0 0.5h7m1 0h5m1 0h1m1 0h1m1 0h6m2 0h7m-33 1h1m5 0h1m1 0h5m1 0h1m2 0h2m1 0h1m2 0h2m1 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m3 0h5m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m4 0h3m6 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m2 0h1m1 0h2m3 0h1m2 0h1m2 0h1m3 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m5 0h5m2 0h1m1 0h2m3 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-25 1h2m1 0h1m3 0h5m-20 1h1m1 0h2m1 0h3m1 0h2m3 0h5m2 0h2m3 0h1m2 0h1m1 0h2m-32 1h1m1 0h2m3 0h1m1 0h1m1 0h2m2 0h2m1 0h3m1 0h1m2 0h2m1 0h2m1 0h1m-33 1h1m4 0h2m2 0h1m3 0h1m4 0h1m2 0h1m1 0h1m2 0h4m1 0h2m-31 1h1m1 0h1m4 0h1m1 0h1m6 0h3m1 0h1m1 0h4m1 0h1m-30 1h1m2 0h2m1 0h2m3 0h2m1 0h3m1 0h1m6 0h1m2 0h2m2 0h1m-32 1h1m3 0h1m2 0h3m1 0h3m2 0h1m1 0h1m1 0h2m4 0h1m2 0h2m-32 1h1m1 0h5m1 0h1m1 0h2m2 0h1m3 0h3m3 0h1m1 0h5m-30 1h1m2 0h2m1 0h1m2 0h1m1 0h4m2 0h5m2 0h3m2 0h1m-29 1h1m3 0h3m3 0h2m2 0h1m1 0h2m1 0h2m2 0h2m1 0h3m-31 1h1m2 0h3m1 0h2m1 0h3m1 0h2m2 0h1m1 0h1m1 0h5m1 0h2m1 0h2m-32 1h1m2 0h1m1 0h1m5 0h1m2 0h2m1 0h1m1 0h1m1 0h1m1 0h2m1 0h2m1 0h2m-30 1h2m4 0h1m2 0h2m1 0h1m2 0h1m6 0h3m1 0h1m-29 1h1m2 0h4m2 0h2m2 0h4m4 0h3m5 0h2m1 0h1m-33 1h1m3 0h1m3 0h1m3 0h1m1 0h8m1 0h2m1 0h1m2 0h1m2 0h1m-31 1h7m1 0h2m1 0h3m1 0h1m2 0h2m1 0h1m2 0h2m2 0h3m-32 1h1m3 0h1m2 0h1m1 0h3m2 0h1m2 0h2m4 0h6m1 0h2m-33 1h1m1 0h3m1 0h1m1 0h2m1 0h3m3 0h3m2 0h1m1 0h6m1 0h1m-24 1h3m4 0h2m2 0h1m1 0h1m1 0h2m3 0h2m-30 1h7m1 0h4m5 0h5m1 0h2m1 0h1m1 0h1m2 0h1m-32 1h1m5 0h1m1 0h1m1 0h3m1 0h1m1 0h3m1 0h5m3 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m2 0h2m1 0h2m2 0h13m1 0h1m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m1 0h1m3 0h1m1 0h2m2 0h2m1 0h1m3 0h1m2 0h1m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h3m1 0h1m1 0h4m4 0h1m3 0h2m1 0h2m-31 1h1m5 0h1m2 0h5m3 0h1m2 0h1m1 0h4m1 0h2m3 0h1m-33 1h7m1 0h1m1 0h1m5 0h4m1 0h1m1 0h1m1 0h2m1 0h1m1 0h1"/></svg></div><div><div class="rb-l" id="rbL">물건 등록</div><div class="rb-n" id="rbN"></div></div></div><!-- 물건 등록 QR: 첫 화면(쪽지)과 쉬는 시간 화면 위에 같이 띄우려고 층 밖에 둔다 -->
@@ -475,7 +475,7 @@ function tick(){
 let endShown=null;
 function paintEnd(){
   if(S.mode!=='end')return;
-  if(!QUOTES.length){$('endLines').innerHTML=`<div class="eq cur"><p>${END.sub}</p></div>`;return}
+  if(!QUOTES.length){$('endLines').innerHTML='';return}
   const i=endIdx(),key=i+'|'+S.theme;if(key===endShown)return;
   const box=$('endLines'),before={};box.querySelectorAll('.eq').forEach(el=>before[el.dataset.j]=el.getBoundingClientRect().top);
   const N=QUOTES.length,BACK=4,show=[];for(let k=Math.min(BACK,N-1);k>=0;k--)show.push((i-k+N)%N);
