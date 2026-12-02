@@ -46,6 +46,11 @@ body.screen{background:var(--desk);overflow:hidden;display:grid;place-items:cent
 .npage h3{margin-top:auto;font-weight:900;font-size:8cqw;line-height:1.02;letter-spacing:-.045em}
 .npage .s2{font-weight:700;font-size:2.2cqw;margin-top:1.4cqw}
 /* 발표 */
+.lay-end{background:var(--desk) var(--grain);color:var(--ink);display:flex;flex-direction:column;padding:5cqw 6cqw}
+.lay-end small{font-family:var(--f-mono);font-weight:600;font-size:1.1cqw;letter-spacing:.14em;opacity:.7}
+.lay-end h2{margin-top:auto;font-weight:900;font-size:9cqw;line-height:1;letter-spacing:-.045em}
+.lay-end .end-n{font-family:var(--f-mono);font-weight:600;font-size:2cqw;letter-spacing:.04em;margin-top:2.4cqw}
+.lay-end .end-s{font-weight:700;font-size:2.2cqw;margin-top:1cqw}
 .lay-talk{background:#000;display:grid;place-items:center}
 .lay-talk img{width:100%;height:100%;object-fit:contain;display:block}
 .tslide{position:absolute;inset:0;background:var(--desk) var(--grain);color:var(--ink);display:flex;flex-direction:column;justify-content:flex-end;padding:5cqw 6cqw}
@@ -260,7 +265,9 @@ const THEMES={light:{desk:'#EFE4D0',notes:['#C8352E','#6B4226','#B07A4F']},dark:
 TONE='grain';                                          // 쪽지 종이 결 (fold.js · 시안 note-tone-proposals.html 의 '가 고운 결')
 const ALLOT={talk:45*60,kw:50*60,auc:100*60};          // 배정 시간(초)
 const KW_SEC=180, DESC_SEC=45, BID_SEC=30;
-const MODES=['notes','talk','kw','auc'];
+const MODES=['notes','talk','kw','auc','end'];
+// 마무리: 경매까지 끝난 뒤 빔에 남겨 두는 마지막 화면 (숫자는 data/event.json 의 stats)
+const END={label:'2026 기획자의 독서 연말 세션',title:'고맙습니다',nums:'11권 · 219편 · 약 40만 자',sub:'2027년에도 함께 읽어요'};
 // 쉬는 시간: 어느 순서에서 쉬느냐에 따라 기본 길이·안내·다음 순서가 다르다 (시간표 기준)
 const BREAKS={
   notes:{min:15,title:'식사 · 물건 구경',sub:'19:15 물건 등록 마감',next:'02 나의 키워드'},
@@ -295,6 +302,7 @@ document.body.innerHTML=`<div class="stage" id="stage">
   <div class="layer lay-talk" id="L-talk" hidden></div>
   <div class="layer lay-kw" id="L-kw" hidden></div>
   <div class="layer lay-auc" id="L-auc" hidden></div>
+  <div class="layer lay-end" id="L-end" hidden><small>${END.label}</small><h2>${END.title}</h2><div class="end-n">${END.nums}</div><div class="end-s">${END.sub}</div></div>
   <div class="ovl" id="ovl" hidden></div>
   <div class="ovl brk" id="brk" hidden></div>
   <div class="regbox" id="regbox" hidden><div class="qr" id="qr" title="https://binder-community.github.io/yearend-2026/phone/"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 33 33"><path stroke="#540e07" d="M0 0.5h7m1 0h5m1 0h1m1 0h1m1 0h6m2 0h7m-33 1h1m5 0h1m1 0h5m1 0h1m2 0h2m1 0h1m2 0h2m1 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m3 0h5m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m4 0h3m6 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m2 0h1m1 0h2m3 0h1m2 0h1m2 0h1m3 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m5 0h5m2 0h1m1 0h2m3 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-25 1h2m1 0h1m3 0h5m-20 1h1m1 0h2m1 0h3m1 0h2m3 0h5m2 0h2m3 0h1m2 0h1m1 0h2m-32 1h1m1 0h2m3 0h1m1 0h1m1 0h2m2 0h2m1 0h3m1 0h1m2 0h2m1 0h2m1 0h1m-33 1h1m4 0h2m2 0h1m3 0h1m4 0h1m2 0h1m1 0h1m2 0h4m1 0h2m-31 1h1m1 0h1m4 0h1m1 0h1m6 0h3m1 0h1m1 0h4m1 0h1m-30 1h1m2 0h2m1 0h2m3 0h2m1 0h3m1 0h1m6 0h1m2 0h2m2 0h1m-32 1h1m3 0h1m2 0h3m1 0h3m2 0h1m1 0h1m1 0h2m4 0h1m2 0h2m-32 1h1m1 0h5m1 0h1m1 0h2m2 0h1m3 0h3m3 0h1m1 0h5m-30 1h1m2 0h2m1 0h1m2 0h1m1 0h4m2 0h5m2 0h3m2 0h1m-29 1h1m3 0h3m3 0h2m2 0h1m1 0h2m1 0h2m2 0h2m1 0h3m-31 1h1m2 0h3m1 0h2m1 0h3m1 0h2m2 0h1m1 0h1m1 0h5m1 0h2m1 0h2m-32 1h1m2 0h1m1 0h1m5 0h1m2 0h2m1 0h1m1 0h1m1 0h1m1 0h2m1 0h2m1 0h2m-30 1h2m4 0h1m2 0h2m1 0h1m2 0h1m6 0h3m1 0h1m-29 1h1m2 0h4m2 0h2m2 0h4m4 0h3m5 0h2m1 0h1m-33 1h1m3 0h1m3 0h1m3 0h1m1 0h8m1 0h2m1 0h1m2 0h1m2 0h1m-31 1h7m1 0h2m1 0h3m1 0h1m2 0h2m1 0h1m2 0h2m2 0h3m-32 1h1m3 0h1m2 0h1m1 0h3m2 0h1m2 0h2m4 0h6m1 0h2m-33 1h1m1 0h3m1 0h1m1 0h2m1 0h3m3 0h3m2 0h1m1 0h6m1 0h1m-24 1h3m4 0h2m2 0h1m1 0h1m1 0h2m3 0h2m-30 1h7m1 0h4m5 0h5m1 0h2m1 0h1m1 0h1m2 0h1m-32 1h1m5 0h1m1 0h1m1 0h3m1 0h1m1 0h3m1 0h5m3 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m2 0h2m1 0h2m2 0h13m1 0h1m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m1 0h1m3 0h1m1 0h2m2 0h2m1 0h1m3 0h1m2 0h1m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h3m1 0h1m1 0h4m4 0h1m3 0h2m1 0h2m-31 1h1m5 0h1m2 0h5m3 0h1m2 0h1m1 0h4m1 0h2m3 0h1m-33 1h7m1 0h1m1 0h1m5 0h4m1 0h1m1 0h1m1 0h2m1 0h1m1 0h1"/></svg></div><div><div class="rb-l">물건 등록</div><div class="rb-n" id="rbN"></div></div></div><!-- 물건 등록 QR: 첫 화면(쪽지)과 쉬는 시간 화면 위에 같이 띄우려고 층 밖에 둔다 -->
@@ -433,7 +441,7 @@ document.fonts.ready.then(render);render();
 if(ROLE==='console'){
 document.body.className='console';
 document.body.innerHTML=`<div class="ctop">
-  <div class="tabs" id="tabs"><button data-m="notes">쪽지</button><button data-m="talk">01 발표</button><button data-m="kw">02 키워드</button><button data-m="auc">03 경매</button></div>
+  <div class="tabs" id="tabs"><button data-m="notes">쪽지</button><button data-m="talk">01 발표</button><button data-m="kw">02 키워드</button><button data-m="auc">03 경매</button><button data-m="end">마무리</button></div>
   <span class="sp"></span>
   <span id="brkBox" style="display:flex;gap:6px;align-items:center"></span>
   <button class="btn" id="fbBtn" aria-pressed="false">피드백</button>
@@ -445,7 +453,8 @@ document.body.innerHTML=`<div class="ctop">
 <div class="pane p-notes" id="P-notes"></div>
 <div class="pane p-talk" id="P-talk" hidden></div>
 <div class="pane p-kw" id="P-kw" hidden></div>
-<div class="pane p-auc" id="P-auc" hidden></div>`;
+<div class="pane p-auc" id="P-auc" hidden></div>
+<div class="pane p-notes" id="P-end" hidden></div>`;
 const $=id=>document.getElementById(id);
 let scr=null,lastPing=0;
 
@@ -463,14 +472,14 @@ function setMode(m){
 $('tabs').addEventListener('click',e=>{const m=e.target.dataset.m;if(m)setMode(m)});
 // 경매 중에 쉬면 폰에도 '잠깐 쉬어요'가 뜨게 데이터에도 기록
 const brkSyncAuc=()=>{if(S.mode==='auc'&&aucAdmin&&order().length)aucState().catch(()=>{})};
-function brkStart(min=BREAKS[S.mode].min){S.brk={t0:now(),sec:min*60,from:S.mode};commit();brkSyncAuc()}
+function brkStart(min=(BREAKS[S.mode]||BREAKS.auc).min){S.brk={t0:now(),sec:min*60,from:S.mode};commit();brkSyncAuc()}
 function brkEnd(){S.brk=null;commit();brkSyncAuc()}
 $('brkBox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.b==='start')brkStart(+b.dataset.min);
   if(b.dataset.b==='add'){S.brk.sec+=300;commit()}
   if(b.dataset.b==='end')brkEnd()});
 function renderBrk(){const box=$('brkBox');
-  if(!S.brk){const def=BREAKS[S.mode].min;box.innerHTML=`<span class="lbl" style="white-space:nowrap">쉬는 시간</span>`+[5,10,15].map(m=>`<button class="btn" data-b="start" data-min="${m}">${m}분${m===def?'<span class="key">B</span>':''}</button>`).join('');return}
+  if(!S.brk){const def=(BREAKS[S.mode]||BREAKS.auc).min;box.innerHTML=`<span class="lbl" style="white-space:nowrap">쉬는 시간</span>`+[5,10,15].map(m=>`<button class="btn" data-b="start" data-min="${m}">${m}분${m===def?'<span class="key">B</span>':''}</button>`).join('');return}
   box.innerHTML=`<span class="mono live" style="font-weight:600;font-size:14px;color:var(--red)">쉬는 중 <span id="brkLeft"></span></span><button class="btn" data-b="add">+5분</button><button class="btn main" data-b="end">끝내기<span class="key">B</span></button>`;tickBrkC()}
 function tickBrkC(){const t=$('brkLeft');if(t&&S.brk){const r=S.brk.sec-(now()-S.brk.t0)/1000;t.textContent=r>0?fmt(r):'시간 됐어요'}}
 $('themeBtn').onclick=()=>{S.theme=S.theme==='light'?'dark':'light';commit()};
@@ -510,6 +519,9 @@ $('P-notes').addEventListener('click',e=>{const b=e.target.closest('button');if(
   if(b.dataset.open!=null){S.notes.open=+b.dataset.open;commit()}
   if(b.dataset.close!=null){S.notes.open=null;commit()}
   if(b.dataset.go!=null)setMode(['talk','kw','auc'][+b.dataset.go])});
+
+/* 마무리 */
+function renderEnd(){$('P-end').innerHTML=`<div class="l">${miniHTML()}</div><div class="r"><div class="lbl">마무리</div><div style="font-weight:900;font-size:22px">${esc(END.title)}</div></div>`}
 
 /* 01 발표 */
 function slideHTML(sl,small){if(!sl)return `<div class="txslide" style="font-size:${small?16:28}px;opacity:.6">마지막 장</div>`;
@@ -789,7 +801,7 @@ function render(){
   $('themeBtn').firstChild.textContent=S.theme==='light'?'라이트':'다크';
   MODES.forEach(m=>$('P-'+m).hidden=S.mode!==m);
   renderBrk();
-  ({notes:renderNotes,talk:renderTalk,kw:renderKw,auc:renderAuc})[S.mode]();
+  ({notes:renderNotes,talk:renderTalk,kw:renderKw,auc:renderAuc,end:renderEnd})[S.mode]();
   fitMini();
 }
 // 남은 시간 띠·시계는 다시 그리지 않고 글자만 갱신

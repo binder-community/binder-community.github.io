@@ -64,6 +64,7 @@ const GROUPS=[
     ['낙찰',s=>{s.mode='auc';s.auc.phase=2;s.auc.view=aucView({result:{winner:names[3],price:7}})}],
     ['유찰',s=>{s.mode='auc';s.auc.phase=2;s.auc.view=aucView({result:{pass:true}})}],
     ['순위표',s=>{s.mode='auc';s.auc.board=true;s.auc.view=aucView({})}]]},
+  {id:'end',title:'마무리',items:[['마지막 화면',s=>{s.mode='end'}]]},
   {id:'brk',title:'쉬는 시간',items:[
     ['발표 뒤 · 식사',s=>{s.mode='talk';s.brk={t0:Date.now(),sec:15*60,from:'talk'}}],
     ['키워드 뒤',s=>{s.mode='kw';s.brk={t0:Date.now(),sec:10*60,from:'kw'}}],
