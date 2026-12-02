@@ -195,7 +195,7 @@ function paint(){
 
 /* ═══ 이름 · 코드 ═══ */
 function drawName(){
-  $('main').innerHTML=`<h1>내 이름</h1><div class="names" id="names">${Object.entries(members).map(([id,m])=>`<button data-id="${esc(id)}">${esc(m.name)}</button>`).join('')}</div>`;
+  $('main').innerHTML=`<h1>이름을 눌러주세요.</h1><div class="names" id="names">${Object.entries(members).map(([id,m])=>`<button data-id="${esc(id)}">${esc(m.name)}</button>`).join('')}</div>`;
   $('names').onclick=e=>{const b=e.target.closest('button');if(!b)return;pick=b.dataset.id;paint()};
 }
 function drawCode(){
