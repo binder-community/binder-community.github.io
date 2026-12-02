@@ -32,6 +32,7 @@
       now:()=>Date.now()+offset,
       on(p,cb){const r=ref(p),f=s=>cb(s.val());r.on('value',f);return()=>r.off('value',f)},
       onConnected(cb){db.ref('.info/connected').on('value',s=>cb(!!s.val()))},
+      reconnect(){db.goOffline();db.goOnline()},
       async get(p){await ready;return (await ref(p).get()).val()},
       async update(obj){await ready;await db.ref().update(fix(obj))},
       // fn 이 undefined 를 돌려주면 쓰지 않음(그 사이 값이 바뀌었으면 포기). 썼으면 true
@@ -82,6 +83,7 @@
       now:()=>Date.now(),
       on(p,cb){const s={p,cb,last:undefined};subs.add(s);s.last=JSON.stringify(at(tree,p)??null);cb(JSON.parse(s.last));return()=>subs.delete(s)},
       onConnected(cb){cb(true)},
+      reconnect(){},
       async get(p){tree=load();return JSON.parse(JSON.stringify(at(tree,p)??null))},
       async update(obj){await wait();tree=load();
         for(const p in obj)if(!allowed(p,obj[p]))deny();

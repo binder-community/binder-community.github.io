@@ -127,6 +127,8 @@ body.demo{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 .demo-bar button{font-family:var(--f-mono);font-weight:600;font-size:13px;letter-spacing:.08em;color:var(--brown);border:1.5px solid var(--brown);padding:10px 14px}
 .demo-bar button.go{background:var(--brown);color:var(--paper);flex:1;max-width:260px}
 .demo-bar button[disabled]{opacity:.4}
+#ttl.linking::after{content:'';display:inline-block;width:8px;height:8px;margin-left:8px;vertical-align:0;border:1.5px solid var(--b30);border-top-color:var(--brown);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
@@ -150,13 +152,15 @@ const given=name=>String(name||'').length>2?String(name).slice(1):String(name||'
 const bg=(photo,pos)=>photo?`background-image:url('${photo}');background-position:${pos||'50% 50%'}`:'';
 let online=true;
 // 처음 열 때나 잠깐 끊길 때 바로 '끊김'을 띄우면 놀라니까, 한동안은 '확인 중'으로 두고 그래도 안 붙을 때만 '끊김'
-let everConnected=false,dropTimer=null;
-DB.onConnected(ok=>{online=ok;clearTimeout(dropTimer);
-  const say=s=>$('ttl').textContent='2026 연말세션'+s;
-  if(LOCAL)return say(' · 연습');
-  if(ok){everConnected=true;return say('')}
-  say(' · 연결 확인 중');
-  dropTimer=setTimeout(()=>say(' · 연결 끊김'),everConnected?5000:10000);
+// 연결 상태를 글로 알리면 놀라니까, 안 붙어 있는 동안 제목 옆에 작은 동그라미만 돌린다
+DB.onConnected(ok=>{online=ok;
+  if(LOCAL)return $('ttl').textContent='2026 연말세션 · 연습';
+  $('ttl').classList.toggle('linking',!ok);
+});
+// 폰이 잠기거나 다른 앱에 갔다 오면 브라우저가 연결을 끊고, 파이어베이스는 재연결을 한참 미룬다 → 돌아오는 순간 바로 다시 붙인다
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden||LOCAL||online)return;
+  DB.reconnect();
 });
 
 /* ═══ 데이터 ═══ */
