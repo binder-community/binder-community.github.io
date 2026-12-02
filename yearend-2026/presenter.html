@@ -22,6 +22,7 @@ body{font-family:var(--f-sans);font-weight:500;-webkit-font-smoothing:antialiase
 .mono{font-family:var(--f-mono)}
 .lbl{font-family:var(--f-mono);font-weight:600;font-size:11px;letter-spacing:.14em;color:var(--brown);text-transform:uppercase}
 @keyframes blink{50%{opacity:0}}
+@keyframes npIn{from{opacity:0;transform:translateY(.6cqw)}to{opacity:1;transform:none}}
 
 /* ═════════════ 빔 화면 ═════════════ */
 body.screen{background:var(--desk);overflow:hidden;display:grid;place-items:center;transition:background .3s}
@@ -43,7 +44,7 @@ body.screen{background:var(--desk);overflow:hidden;display:grid;place-items:cent
 .npage .top{display:flex;justify-content:space-between;font-family:var(--f-mono);font-weight:600;font-size:1.1cqw;letter-spacing:.12em;border-bottom:.08cqw solid currentColor;padding-bottom:1cqw;min-height:2.64cqw}   /* 글자는 뺐지만(12-02) 선 높이는 그대로 */
 /* 큰 숫자 오른쪽 끝을 위 선 끝(4cqw)에 맞춤: 글자 간격(-.06em) 때문에 글자가 상자 밖으로 삐져나와 그만큼 더 안쪽으로 */
 .npage .big{position:absolute;right:4.68cqw;top:5cqw;font-family:var(--f-mono);font-weight:600;font-size:24cqw;line-height:1;letter-spacing:-.06em;opacity:.12}
-.npage h3{margin-top:auto;font-weight:900;font-size:8cqw;line-height:1.02;letter-spacing:-.045em}
+.npage h3{animation:npIn 1.6s .5s both;margin-top:auto;font-weight:900;font-size:8cqw;line-height:1.02;letter-spacing:-.045em}
 .npage .s2{font-weight:700;font-size:2.2cqw;margin-top:1.4cqw}
 /* 발표 */
 .lay-end{background:var(--desk) var(--grain);color:var(--ink);display:flex;flex-direction:column;padding:5cqw 6cqw}
@@ -119,8 +120,11 @@ body.console{background:var(--paper);color:var(--overprint);font-size:15px;line-
 .ctop .tabs{display:flex;gap:0;border:1.5px solid var(--brown)}
 .ctop .tabs button{font:inherit;font-weight:700;font-size:14px;padding:7px 14px;border:0;border-right:1.5px solid var(--brown);background:transparent;color:var(--brown);cursor:pointer}
 .ctop .tabs button:last-child{border-right:0}
+.ctop .tabs a{font-weight:700;font-size:14px;padding:7px 14px;border-right:1.5px solid var(--brown);color:var(--brown);text-decoration:none}
 .ctop .tabs button.on{background:var(--brown);color:var(--paper)}
 .ctop .sp{flex:1}
+.pts,.items,.kwlist{padding-bottom:84px}   /* 오른쪽 아래 쉬는 시간 상자에 마지막 줄이 가리지 않게 */
+.brkfloat{position:fixed;right:16px;bottom:16px;z-index:40;display:flex;gap:6px;align-items:center;background:var(--paper);border:1.5px solid var(--brown);padding:8px 10px}
 a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .btn{font-family:var(--f-sans);font-weight:700;font-size:14px;border:1.5px solid var(--brown);background:transparent;color:var(--brown);padding:8px 14px;cursor:pointer;white-space:nowrap}
 .btn.main{background:var(--brown);color:var(--paper)}
@@ -218,12 +222,6 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .ccur{display:grid;grid-template-columns:150px 1fr;gap:18px;align-items:end}
 .ph{aspect-ratio:4/5;background:repeating-linear-gradient(45deg,var(--b12) 0 8px,transparent 8px 16px) center/cover;border:1px solid var(--brown);display:grid;place-items:center;font-family:var(--f-mono);font-size:11px;color:var(--brown)}
 .ccur .nm{font-weight:900;font-size:30px;letter-spacing:-.03em;line-height:1.1}
-.steps{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--brown)}
-.steps div{padding:9px 12px;border-right:1px solid var(--brown);font-weight:700}
-.steps div:last-child{border-right:0}
-.steps small{display:block;font-family:var(--f-mono);font-size:11px;font-weight:400}
-.steps .on{background:var(--brown);color:var(--paper)}
-.steps .done{color:color-mix(in srgb,var(--overprint) 45%,var(--paper))}
 .bids{display:flex;align-items:baseline;gap:22px;border-top:1px solid var(--b30);padding-top:10px}
 .bids b{font-family:var(--f-mono);font-weight:600;font-size:36px;line-height:1}
 .pts{border-left:1px solid var(--b30);overflow:auto;padding:12px 14px}
@@ -244,6 +242,8 @@ body.fb-on .mini iframe{pointer-events:none!important}   /* 미리보기를 눌�
 .fb-pop textarea{min-height:84px}
 .fb-pop .row{display:flex;gap:6px;justify-content:flex-end}
 .fb-pop .err{color:var(--red);font-size:13px}
+.sfb{position:fixed;left:12px;bottom:12px;z-index:62;font:inherit;font-weight:700;font-size:14px;padding:7px 14px;border:1.5px solid var(--brown);background:var(--paper);color:var(--brown);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
+.sfb.show{opacity:1;pointer-events:auto}.sfb[aria-pressed="true"]{background:var(--brown);color:var(--paper)}
 </style>
 </head>
 <body>
@@ -294,6 +294,37 @@ const remainOf=(t0,allot)=>t0==null?allot:allot-(now()-t0)/1000;
 const NEXT_AT=ITEMS[1].tm.split(' ')[0];
 const untilNext=()=>{const [h,m]=NEXT_AT.split(':').map(Number),t=new Date();t.setHours(h,m,0,0);return (t-now())/1000};
 
+/* ═══ 피드백 (진행자 창 · 빔 창 공통) ═══ */
+const fbText=el=>{for(let n=el;n&&n!==document.body;n=n.parentElement){const t=(n.innerText||n.textContent||'').trim().replace(/\s+/g,' ');if(t)return t.slice(0,80)}return ''};
+const fbPath=el=>{const p=[];for(let n=el;n&&n.nodeType===1&&n!==document.body&&p.length<5;n=n.parentElement)p.unshift(n.tagName.toLowerCase()+(n.id?'#'+n.id:'')+(n.classList.length?'.'+[...n.classList].join('.'):''));return p.join(' > ')};
+function setupFeedback(fbBtn,fbWhere,fbDB){let fbOn=false;
+const fbClear=()=>document.querySelectorAll('.fb-dot,.fb-pop').forEach(x=>x.remove());
+const fbSet=on=>{fbOn=on;fbBtn.setAttribute('aria-pressed',on);document.body.classList.toggle('fb-on',on);if(!on)fbClear()};
+fbBtn.addEventListener('click',e=>{e.stopPropagation();fbSet(!fbOn)});
+document.addEventListener('click',e=>{
+  if(!fbOn||e.target.closest('.fb-pop')||e.target===fbBtn)return;
+  e.preventDefault();e.stopPropagation();fbClear();
+  const w=fbWhere(e);
+  const dot=document.createElement('div');dot.className='fb-dot';dot.style.left=e.clientX+'px';dot.style.top=e.clientY+'px';document.body.appendChild(dot);
+  const pop=document.createElement('div');pop.className='fb-pop';
+  pop.style.left=Math.min(e.clientX+12,innerWidth-336)+'px';pop.style.top=Math.min(e.clientY+12,innerHeight-240)+'px';
+  pop.innerHTML=`<div class="what">${esc(w.area)} · ${esc(w.at||'(빈 곳)')}</div><textarea id="fbText" placeholder="고칠 점"></textarea><div class="err" id="fbErr"></div><div class="row"><button class="btn" id="fbCancel">취소</button><button class="btn main" id="fbSend">보내기</button></div>`;
+  document.body.appendChild(pop);setTimeout(()=>document.getElementById('fbText').focus(),0);
+  document.getElementById('fbCancel').onclick=()=>fbClear();
+  document.getElementById('fbSend').onclick=async()=>{
+    const text=document.getElementById('fbText').value.trim();if(!text){document.getElementById('fbText').focus();return}
+    const b=document.getElementById('fbSend');b.disabled=true;document.getElementById('fbErr').textContent='';
+    try{
+      const fdb=fbDB();
+      const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+      await fdb.update({['feedback/'+id]:{text,...w,tab:S.mode,notesOpen:S.notes.open??'',theme:S.theme,ua:navigator.userAgent.slice(0,120),ts:fdb.TS}});
+      fbSet(false);fbBtn.textContent='보냄';setTimeout(()=>fbBtn.textContent='피드백',1800);
+    }catch(err){console.warn('피드백 저장 실패',err);document.getElementById('fbErr').textContent='저장하지 못했어요. 연결을 확인해 주세요.';b.disabled=false}
+  };
+},true);
+addEventListener('keydown',e=>{if(fbOn&&e.key==='Escape'){e.stopImmediatePropagation();fbSet(false)}},true);
+}
+
 /* ═══════════════════ 빔 화면 ═══════════════════ */
 if(ROLE!=='console'){
 document.body.className='screen';
@@ -305,7 +336,7 @@ document.body.innerHTML=`<div class="stage" id="stage">
   <div class="layer lay-end" id="L-end" hidden><small>${END.label}</small><h2>${END.title}</h2><div class="end-n">${END.nums}</div><div class="end-s">${END.sub}</div></div>
   <div class="ovl" id="ovl" hidden></div>
   <div class="ovl brk" id="brk" hidden></div>
-  <div class="regbox" id="regbox" hidden><div class="qr" id="qr" title="https://binder-community.github.io/yearend-2026/phone/"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 33 33"><path stroke="#540e07" d="M0 0.5h7m1 0h5m1 0h1m1 0h1m1 0h6m2 0h7m-33 1h1m5 0h1m1 0h5m1 0h1m2 0h2m1 0h1m2 0h2m1 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m3 0h5m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m4 0h3m6 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m2 0h1m1 0h2m3 0h1m2 0h1m2 0h1m3 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m5 0h5m2 0h1m1 0h2m3 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-25 1h2m1 0h1m3 0h5m-20 1h1m1 0h2m1 0h3m1 0h2m3 0h5m2 0h2m3 0h1m2 0h1m1 0h2m-32 1h1m1 0h2m3 0h1m1 0h1m1 0h2m2 0h2m1 0h3m1 0h1m2 0h2m1 0h2m1 0h1m-33 1h1m4 0h2m2 0h1m3 0h1m4 0h1m2 0h1m1 0h1m2 0h4m1 0h2m-31 1h1m1 0h1m4 0h1m1 0h1m6 0h3m1 0h1m1 0h4m1 0h1m-30 1h1m2 0h2m1 0h2m3 0h2m1 0h3m1 0h1m6 0h1m2 0h2m2 0h1m-32 1h1m3 0h1m2 0h3m1 0h3m2 0h1m1 0h1m1 0h2m4 0h1m2 0h2m-32 1h1m1 0h5m1 0h1m1 0h2m2 0h1m3 0h3m3 0h1m1 0h5m-30 1h1m2 0h2m1 0h1m2 0h1m1 0h4m2 0h5m2 0h3m2 0h1m-29 1h1m3 0h3m3 0h2m2 0h1m1 0h2m1 0h2m2 0h2m1 0h3m-31 1h1m2 0h3m1 0h2m1 0h3m1 0h2m2 0h1m1 0h1m1 0h5m1 0h2m1 0h2m-32 1h1m2 0h1m1 0h1m5 0h1m2 0h2m1 0h1m1 0h1m1 0h1m1 0h2m1 0h2m1 0h2m-30 1h2m4 0h1m2 0h2m1 0h1m2 0h1m6 0h3m1 0h1m-29 1h1m2 0h4m2 0h2m2 0h4m4 0h3m5 0h2m1 0h1m-33 1h1m3 0h1m3 0h1m3 0h1m1 0h8m1 0h2m1 0h1m2 0h1m2 0h1m-31 1h7m1 0h2m1 0h3m1 0h1m2 0h2m1 0h1m2 0h2m2 0h3m-32 1h1m3 0h1m2 0h1m1 0h3m2 0h1m2 0h2m4 0h6m1 0h2m-33 1h1m1 0h3m1 0h1m1 0h2m1 0h3m3 0h3m2 0h1m1 0h6m1 0h1m-24 1h3m4 0h2m2 0h1m1 0h1m1 0h2m3 0h2m-30 1h7m1 0h4m5 0h5m1 0h2m1 0h1m1 0h1m2 0h1m-32 1h1m5 0h1m1 0h1m1 0h3m1 0h1m1 0h3m1 0h5m3 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m2 0h2m1 0h2m2 0h13m1 0h1m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m1 0h1m3 0h1m1 0h2m2 0h2m1 0h1m3 0h1m2 0h1m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h3m1 0h1m1 0h4m4 0h1m3 0h2m1 0h2m-31 1h1m5 0h1m2 0h5m3 0h1m2 0h1m1 0h4m1 0h2m3 0h1m-33 1h7m1 0h1m1 0h1m5 0h4m1 0h1m1 0h1m1 0h2m1 0h1m1 0h1"/></svg></div><div><div class="rb-l">물건 등록</div><div class="rb-n" id="rbN"></div></div></div><!-- 물건 등록 QR: 첫 화면(쪽지)과 쉬는 시간 화면 위에 같이 띄우려고 층 밖에 둔다 -->
+  <div class="regbox" id="regbox" hidden><div class="qr" id="qr" title="https://binder-community.github.io/yearend-2026/phone/"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 33 33"><path stroke="#540e07" d="M0 0.5h7m1 0h5m1 0h1m1 0h1m1 0h6m2 0h7m-33 1h1m5 0h1m1 0h5m1 0h1m2 0h2m1 0h1m2 0h2m1 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m3 0h5m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m4 0h3m6 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m2 0h1m1 0h2m3 0h1m2 0h1m2 0h1m3 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m5 0h5m2 0h1m1 0h2m3 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-25 1h2m1 0h1m3 0h5m-20 1h1m1 0h2m1 0h3m1 0h2m3 0h5m2 0h2m3 0h1m2 0h1m1 0h2m-32 1h1m1 0h2m3 0h1m1 0h1m1 0h2m2 0h2m1 0h3m1 0h1m2 0h2m1 0h2m1 0h1m-33 1h1m4 0h2m2 0h1m3 0h1m4 0h1m2 0h1m1 0h1m2 0h4m1 0h2m-31 1h1m1 0h1m4 0h1m1 0h1m6 0h3m1 0h1m1 0h4m1 0h1m-30 1h1m2 0h2m1 0h2m3 0h2m1 0h3m1 0h1m6 0h1m2 0h2m2 0h1m-32 1h1m3 0h1m2 0h3m1 0h3m2 0h1m1 0h1m1 0h2m4 0h1m2 0h2m-32 1h1m1 0h5m1 0h1m1 0h2m2 0h1m3 0h3m3 0h1m1 0h5m-30 1h1m2 0h2m1 0h1m2 0h1m1 0h4m2 0h5m2 0h3m2 0h1m-29 1h1m3 0h3m3 0h2m2 0h1m1 0h2m1 0h2m2 0h2m1 0h3m-31 1h1m2 0h3m1 0h2m1 0h3m1 0h2m2 0h1m1 0h1m1 0h5m1 0h2m1 0h2m-32 1h1m2 0h1m1 0h1m5 0h1m2 0h2m1 0h1m1 0h1m1 0h1m1 0h2m1 0h2m1 0h2m-30 1h2m4 0h1m2 0h2m1 0h1m2 0h1m6 0h3m1 0h1m-29 1h1m2 0h4m2 0h2m2 0h4m4 0h3m5 0h2m1 0h1m-33 1h1m3 0h1m3 0h1m3 0h1m1 0h8m1 0h2m1 0h1m2 0h1m2 0h1m-31 1h7m1 0h2m1 0h3m1 0h1m2 0h2m1 0h1m2 0h2m2 0h3m-32 1h1m3 0h1m2 0h1m1 0h3m2 0h1m2 0h2m4 0h6m1 0h2m-33 1h1m1 0h3m1 0h1m1 0h2m1 0h3m3 0h3m2 0h1m1 0h6m1 0h1m-24 1h3m4 0h2m2 0h1m1 0h1m1 0h2m3 0h2m-30 1h7m1 0h4m5 0h5m1 0h2m1 0h1m1 0h1m2 0h1m-32 1h1m5 0h1m1 0h1m1 0h3m1 0h1m1 0h3m1 0h5m3 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m2 0h2m1 0h2m2 0h13m1 0h1m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m1 0h1m3 0h1m1 0h2m2 0h2m1 0h1m3 0h1m2 0h1m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h3m1 0h1m1 0h4m4 0h1m3 0h2m1 0h2m-31 1h1m5 0h1m2 0h5m3 0h1m2 0h1m1 0h4m1 0h2m3 0h1m-33 1h7m1 0h1m1 0h1m5 0h4m1 0h1m1 0h1m1 0h2m1 0h1m1 0h1"/></svg></div><div><div class="rb-l" id="rbL">물건 등록</div><div class="rb-n" id="rbN"></div></div></div><!-- 물건 등록 QR: 첫 화면(쪽지)과 쉬는 시간 화면 위에 같이 띄우려고 층 밖에 둔다 -->
   ${ROLE==='screen'?'<div class="shint" id="shint">이 창을 빔 화면으로 옮긴 뒤 <b>F</b> (전체 화면)</div>':''}
 </div>`;
 const $=id=>document.getElementById(id);
@@ -378,8 +409,10 @@ function render(){
     const r=Object.entries((S.auc.view||{}).pts||{}).sort((a,b)=>b[1]-a[1]);
     ov.innerHTML=`<div class="lbl" style="color:inherit;opacity:.75">03 · 경매 — 남은 포인트</div><h2>순위표</h2><div class="rank">${r.map(([n,p],i)=>`<div><span>${String(i+1).padStart(2,'0')}</span><span>${esc(n)}</span><b>${p}</b></div>`).join('')}</div>`;ov.hidden=false;
   }else ov.hidden=true;
-  const rg=(S.auc.view||{}).reg;$('regbox').hidden=!rg||rg.closed||!(S.brk||S.mode==='notes'&&shownOpen==null&&S.notes.open==null);
-  if(rg)$('rbN').innerHTML=`${rg.count}<small>개</small>`;
+  const rg=(S.auc.view||{}).reg,regOpen=rg&&!rg.closed;
+  $('regbox').hidden=!(S.brk||regOpen&&S.mode==='notes'&&shownOpen==null&&S.notes.open==null);
+  $('rbL').textContent=regOpen?'물건 등록':'물건 보기';
+  $('rbN').innerHTML=rg?`${rg.count}<small>개</small>`:'';
   paintNotes();syncNotes();tick();
   const b=$('brk');b.hidden=!S.brk;
   if(S.brk){const d=BREAKS[S.brk.from]||BREAKS.auc;
@@ -424,13 +457,16 @@ addEventListener('storage',e=>{if(e.key===KEY&&ROLE!=='view')load()});
 addEventListener('message',e=>{if(e.data&&e.data.type==='state'&&e.data.S.rev!==S.rev){S=e.data.S;render()}});
 if(ROLE==='view')parent.postMessage({type:'viewReady'},'*');   // 모아보기 페이지가 이 칸에 보여 줄 상태를 보내 준다
 addEventListener('resize',()=>{if(!busy)paintNotes()});
-addEventListener('keydown',e=>{if(e.key==='f'||e.key==='F'||e.key==='ㄹ'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}
+addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,textarea'))return;if(e.key==='f'||e.key==='F'||e.key==='ㄹ'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}
   else if(window.opener)window.opener.postMessage({type:'key',key:e.key},'*')});   // 빔 창에서 누른 키도 진행자 창이 처리
 if(ROLE==='mini'){
   notes.forEach(n=>{n.el.style.cursor='pointer';n.el.addEventListener('click',()=>{if(shownOpen==null&&!busy)parent.postMessage({type:'noteClick',i:n.i},'*')})});
   npage.style.cursor='pointer';npage.addEventListener('click',()=>{if(!busy)parent.postMessage({type:'noteClose'},'*')});
 }
 if(ROLE==='screen'){setTimeout(()=>{const h=$('shint');if(h)h.style.opacity=0},8000);
+  const sfb=document.createElement('button');sfb.className='sfb';sfb.textContent='피드백';document.body.appendChild(sfb);
+  let sfbT;addEventListener('mousemove',()=>{sfb.classList.add('show');clearTimeout(sfbT);sfbT=setTimeout(()=>{if(sfb.getAttribute('aria-pressed')!=='true')sfb.classList.remove('show')},2500)});
+  setupFeedback(sfb,e=>({area:'빔 창',x:+(e.clientX/innerWidth).toFixed(3),y:+(e.clientY/innerHeight).toFixed(3),at:fbText(e.target),path:fbPath(e.target)}),()=>YearendDB('firebase'));
   // 연결 표시: 진행자 창이 빔 창을 띄운 경우(opener)와 따로 연 경우 모두 알 수 있게 localStorage에도 남김
   setInterval(()=>{if(window.opener)window.opener.postMessage({type:'ping'},'*');localStorage.setItem(KEY+'-ping',String(now()))},1500);localStorage.setItem(KEY+'-ping',String(now()));
   if(window.opener)window.opener.postMessage({type:'ping'},'*');}
@@ -441,11 +477,9 @@ document.fonts.ready.then(render);render();
 if(ROLE==='console'){
 document.body.className='console';
 document.body.innerHTML=`<div class="ctop">
-  <div class="tabs" id="tabs"><button data-m="notes">쪽지</button><button data-m="talk">01 발표</button><button data-m="kw">02 키워드</button><button data-m="auc">03 경매</button><button data-m="end">마무리</button></div>
+  <div class="tabs" id="tabs"><a href="overview.html" target="_blank" rel="noopener">전체</a><button data-m="notes">메인</button><button data-m="talk">01 발표</button><button data-m="kw">02 키워드</button><button data-m="auc">03 경매</button><button data-m="end">마무리</button></div>
   <span class="sp"></span>
-  <span id="brkBox" style="display:flex;gap:6px;align-items:center"></span>
   <button class="btn" id="fbBtn" aria-pressed="false">피드백</button>
-  <a class="btn" href="overview.html" target="_blank" rel="noopener">모아보기</a>
   <button class="btn" id="themeBtn">라이트<span class="key">D</span></button>
   <span class="conn" id="conn"><i></i><span>빔 창 없음</span></span>
   <button class="btn main" id="openScreen">빔 화면 열기</button>
@@ -454,7 +488,8 @@ document.body.innerHTML=`<div class="ctop">
 <div class="pane p-talk" id="P-talk" hidden></div>
 <div class="pane p-kw" id="P-kw" hidden></div>
 <div class="pane p-auc" id="P-auc" hidden></div>
-<div class="pane p-notes" id="P-end" hidden></div>`;
+<div class="pane p-notes" id="P-end" hidden></div>
+<div class="brkfloat" id="brkBox"></div>`;
 const $=id=>document.getElementById(id);
 let scr=null,lastPing=0;
 
@@ -481,7 +516,7 @@ $('brkBox').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 function renderBrk(){const box=$('brkBox');
   if(!S.brk){const def=(BREAKS[S.mode]||BREAKS.auc).min;box.innerHTML=`<span class="lbl" style="white-space:nowrap">쉬는 시간</span>`+[5,10,15].map(m=>`<button class="btn" data-b="start" data-min="${m}">${m}분${m===def?'<span class="key">B</span>':''}</button>`).join('');return}
   box.innerHTML=`<span class="mono live" style="font-weight:600;font-size:14px;color:var(--red)">쉬는 중 <span id="brkLeft"></span></span><button class="btn" data-b="add">+5분</button><button class="btn main" data-b="end">끝내기<span class="key">B</span></button>`;tickBrkC()}
-function tickBrkC(){const t=$('brkLeft');if(t&&S.brk){const r=S.brk.sec-(now()-S.brk.t0)/1000;t.textContent=r>0?fmt(r):'시간 됐어요'}}
+function tickBrkC(){const t=$('brkLeft');if(t&&S.brk){const r=S.brk.sec-(now()-S.brk.t0)/1000;t.textContent=r>0?fmt(r):fmt(-r)+' 지남'}}
 $('themeBtn').onclick=()=>{S.theme=S.theme==='light'?'dark':'light';commit()};
 $('openScreen').onclick=()=>{scr=window.open(location.pathname+'#screen','yearend-screen','width=1280,height=720');setTimeout(commit,600)};
 addEventListener('message',e=>{if(!e.data)return;
@@ -510,15 +545,19 @@ addEventListener('resize',fitMini);document.addEventListener('scroll',fitMini,tr
 function renderNotes(){
   const o=S.notes.open,it=ITEMS[o];
   $('P-notes').innerHTML=`<div class="l">${miniHTML()}</div>
-    <div class="r"><div class="lbl">쪽지</div>
-      ${o==null?`<div style="font-weight:900;font-size:22px;line-height:1.35">왼쪽 화면에서<br>쪽지를 누르면<br>빔에서도 풀려요</div><div class="hint">키보드 1 · 2 · 3 도 돼요.</div>`
-        :`<div style="font-weight:900;font-size:22px">${it.no} ${it.ttl}</div><div class="hint">펼쳐진 화면을 누르면 다시 접혀요 (Esc).</div><button class="btn main" data-go="${o}" style="padding:14px">${['01 발표','02 키워드','03 경매'][o]} 시작 →<span class="key">→</span></button>`}
+    <div class="r"><div class="lbl">메인</div>
+      ${o==null?`<div style="font-weight:900;font-size:22px;line-height:1.35">→ 를 누르면<br>다음 쪽지가 풀려요</div><div class="hint">왼쪽 화면의 쪽지를 눌러도 되고, 1 · 2 · 3 도 돼요. 펼친 뒤 → 를 한 번 더 누르면 그 순서가 시작되고, 끝나면 다음 쪽지로 돌아와요.</div>`
+        :`<div style="font-weight:900;font-size:22px">${it.no} ${it.ttl}</div><div class="hint">펼쳐진 화면을 누르면 다시 접혀요 (Esc).</div><button class="btn main" data-go="${o}" style="padding:14px">${['01 발표','02 키워드','03 경매'][o]} 시작<span class="key">→</span></button>`}
       <div class="hint" style="margin-top:auto">빔 창: 위 '빔 화면 열기' → 빔 쪽으로 옮김 → 빔 창을 한 번 누르고 F (전체 화면).</div></div>`;
 }
 $('P-notes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.open!=null){S.notes.open=+b.dataset.open;commit()}
   if(b.dataset.close!=null){S.notes.open=null;commit()}
   if(b.dataset.go!=null)setMode(['talk','kw','auc'][+b.dataset.go])});
+
+// 아직 시작 안 한 첫 순서 (01 발표 → 02 키워드 → 03 경매), 다 시작했으면 3
+const nextNote=()=>S.talk.t0==null?0:S.kw.t0sec==null?1:S.auc.t0sec==null?2:3;
+function toNote(i){S.mode='notes';S.notes.open=i;commit()}
 
 /* 마무리 */
 function renderEnd(){$('P-end').innerHTML=`<div class="l">${miniHTML()}</div><div class="r"><div class="lbl">마무리</div><div style="font-weight:900;font-size:22px">${esc(END.title)}</div></div>`}
@@ -564,22 +603,10 @@ function renderKw(){
     <div class="onair">${miniHTML()}
       <div><div class="who">${p?String(k.cur+1).padStart(2,'0')+' · '+esc(p.name):'아직 아무도 안 켰어요'}</div><div class="word">${p?esc(p.keyword||''):''}</div></div>
       <div><div class="lbl">지금 사람이 말한 시간 (제한 없음, 빔에는 안 나가요)</div><div class="clock" id="kwClock"></div></div>
-      <div class="row"><button class="btn main" data-a="next">${k.cur<0&&!Object.keys(k.log).length?'첫 사람 켜기':'다음 사람'} →<span class="key">→</span></button></div>
+      <div class="row"><button class="btn main" data-a="next">${k.cur<0&&!Object.keys(k.log).length?'첫 사람 켜기':'다음 사람'}<span class="key">→</span></button></div>
       <div class="row"><button class="btn" data-a="clearOne" ${p?'':'disabled'}>이 사람 기록 지우기</button><button class="btn" data-a="reset">전체 기록 지우기</button></div>
-      <div class="row"><button class="btn" data-a="csv">기록 내려받기 (엑셀)</button></div>
       <div class="hint">목록의 줄을 누르면 그 사람을 바로 켜요. '끝'으로 잘못 넘어간 사람도 다시 누르면 다시 켜져요. 사람마다 시간 제한은 없어요.</div></div>`;
   tickKw();
-}
-// 누가 몇 분 말했는지 표로 저장 (엑셀에서 한글이 깨지지 않게 맨 앞에 BOM)
-function kwDownload(){
-  const k=S.kw,cell=v=>'"'+String(v).replace(/"/g,'""')+'"';
-  const rows=[['순서','이름','키워드','말한 시간','초']].concat(KEYWORDS.map((q,i)=>{
-    const sec=k.log[i]!=null?k.log[i]:(i===k.cur&&k.t0!=null?Math.round(kwSecs(k)):null);
-    return [i+1,q.name,q.keyword||'',sec==null?'':fmt(sec),sec==null?'':sec]}));
-  const blob=new Blob(['\ufeff'+rows.map(r=>r.map(cell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
-  const d=new Date();a.download=`나의키워드_기록_${d.getMonth()+1}${String(d.getDate()).padStart(2,'0')}_${String(d.getHours()).padStart(2,'0')}${String(d.getMinutes()).padStart(2,'0')}.csv`;
-  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
 function kwFinishCur(){const k=S.kw;if(k.cur>=0&&k.log[k.cur]==null&&k.t0!=null)k.log[k.cur]=Math.round(kwSecs(k))}
 function kwOn(i){const k=S.kw;if(i===k.cur)return;kwFinishCur();k.cur=i;delete k.log[i];k.t0=now();k.pausedAt=null;k.paused=0;k.extra=0;if(k.t0sec==null)k.t0sec=now();commit()}
@@ -588,7 +615,6 @@ function kwPause(){const k=S.kw;if(k.cur<0)return;if(k.pausedAt){k.paused+=now()
 $('P-kw').addEventListener('click',e=>{const r=e.target.closest('.kwrow');if(r){kwOn(+r.dataset.i);return}
   const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;
   if(a==='next')kwNext();
-  if(a==='csv')kwDownload();
   // 잘못 눌렀을 때: 지금 켜진 사람만 '대기'로 되돌리고 아무도 안 켜진 상태로
   if(a==='clearOne'&&S.kw.cur>=0&&confirm(`${KEYWORDS[S.kw.cur].name} 님 기록을 지우고 대기로 되돌릴까요?`)){const k=S.kw;delete k.log[k.cur];k.cur=-1;k.t0=null;k.pausedAt=null;k.paused=0;commit()}
   if(a==='reset'&&confirm('16명 키워드 발표 기록을 모두 지울까요? (끝 표시·말한 시간·남은 시간)')){S.kw={cur:-1,t0:null,pausedAt:null,paused:0,extra:0,log:{},t0sec:null};commit()}
@@ -742,18 +768,17 @@ function renderAuc(){
     $('P-auc').innerHTML=`<div style="grid-column:1/-1;padding:40px;max-width:560px"><h2 style="font-weight:900;font-size:26px">경매할 물건이 없어요</h2>
       <div class="row" style="margin-top:16px"><button class="btn" data-a="reopen">마감 취소</button></div><p class="hint" style="color:var(--red);margin-top:10px">${esc(aucErr)}</p></div>`;return;
   }
-  const steps=[['소개 45초','폰에서 참여하기'],['경매','1점씩 · 5초면 낙찰'],['공개','낙찰·도장']];
   const last=a.i===list.length-1,started=Object.keys(C.results).length>0||a.phase>0||a.i>0;
   const goLabel=a.idle?'소개 시작':['경매 시작','낙찰',last?'경매 끝내기':'다음 물건'][a.phase];
   const pts=Object.entries(C.members).sort((x,y)=>y[1].remaining-x[1].remaining);
   const ids=joinedIds(cur),L=C.live||{};
-  $('P-auc').innerHTML=`<div class="auctop"><span class="lbl" style="white-space:nowrap">03 · 경매 — 물건 ${a.i+1} / ${list.length}${AUC_LOCAL?' · 연습':''}</span><div style="flex:1">${remainHTML('auc','남은 시간 · 배정 100분 (휴식 포함)',a.t0sec,ALLOT.auc)}</div>
+  const won={};Object.values(C.results).forEach(r=>{if(r.winner)won[r.winner]=(won[r.winner]||0)+1});
+  $('P-auc').innerHTML=`<div class="auctop"><span class="lbl" style="white-space:nowrap">03 · 경매 — 완료 ${Object.keys(C.results).length} / ${list.length}${AUC_LOCAL?' · 연습':''}</span><div style="flex:1">${remainHTML('auc','남은 시간 · 배정 100분 (휴식 포함)',a.t0sec,ALLOT.auc)}</div>
       ${started?'':'<button class="btn" data-a="reopen">마감 취소</button>'}<button class="btn ${a.board?'main':''}" data-a="board">순위표 ${a.board?'닫기':'띄우기'}</button></div>
     <div class="items">${list.map((t,i)=>{const r=C.results[t.iid],c=i===a.i?'now':r&&!r.winner?'pass':'';
       return `<div class="it ${c}" data-i="${i}"><span class="n">${String(i+1).padStart(2,'0')}</span><span class="nm">${esc(t.title)}<span class="by">${esc(nameOf(t.owner))}</span></span><span class="res">${i===a.i&&a.idle?'대기':i===a.i&&a.phase<2?['소개 중','경매 중'][a.phase]:r?(r.winner?r.price+'점 · '+esc(nameOf(r.winner)):'유찰'):''}</span></div>`}).join('')}</div>
     <div class="center">
       <div class="ccur"><div class="ph" ${C.photo?`style="background-image:url('${C.photo}');background-position:${cur.pos||'50% 50%'}"`:''}>${C.photo?'':'사진 없음'}</div><div><div class="lbl">${String(a.i+1).padStart(2,'0')} · ${esc(nameOf(cur.owner))}</div><div class="nm">${esc(cur.title)}</div>${cur.desc?`<div class="hint" style="margin-top:6px">${esc(cur.desc)}</div>`:''}</div></div>
-      <div class="steps">${steps.map((s,i)=>`<div class="${i<a.phase?'done':i===a.phase?'on':''}">${s[0]}<small>${s[1]}</small></div>`).join('')}</div>
       <div class="bids">
         <div><div class="lbl">참여</div><b>${ids.length}</b><span class="mono">명</span></div>
         ${a.phase===0?'<div><div class="lbl">소개</div><b id="aucT">–</b></div>':''}
@@ -761,10 +786,10 @@ function renderAuc(){
         ${res?`<div><div class="lbl">결과</div><b style="color:var(--red)">${res.winner?res.price+'점':'유찰'}</b> <span style="font-weight:700">${res.winner?esc(nameOf(res.winner)):''}</span></div>`:''}
       </div>
       <div class="hint">${ids.map(mid=>esc(nameOf(mid))+(lastBids[mid]?' '+lastBids[mid]:'')).join(' · ')||'&nbsp;'}</div>
-      <div class="row"><button class="btn hot" data-a="go">${goLabel} →<span class="key">→</span></button><button class="btn" data-a="back">← 한 단계 뒤로</button>${a.phase<2?'<button class="btn" data-a="pass">유찰 처리</button>':''}</div>
+      <div class="row"><button class="btn hot" data-a="go">${goLabel}<span class="key">→</span></button><button class="btn" data-a="back">← 한 단계 뒤로</button>${a.phase<2?'<button class="btn" data-a="pass">유찰 처리</button>':''}</div>
       <p class="hint" style="color:var(--red)">${esc(aucErr)}</p>
     </div>
-    <div class="pts">${miniHTML()}<div class="lbl" style="padding:14px 0 6px">남은 점수</div>${pts.map(([mid,m])=>`<div class="pt ${mid===cur.owner?'no':''} ${m.name===a.chg?'chg':''}"><span>${esc(m.name)}${mid===cur.owner?' <small>(자기 물건)</small>':''}</span><b>${m.remaining}</b></div>`).join('')}</div>`;
+    <div class="pts">${miniHTML()}<div class="lbl" style="padding:14px 0 6px">남은 점수</div>${pts.map(([mid,m])=>`<div class="pt ${mid===cur.owner?'no':''} ${m.name===a.chg?'chg':''}"><span>${esc(m.name)}${mid===cur.owner?' <small>(자기 물건)</small>':''}${won[mid]?` <small>낙찰 ${won[mid]}</small>`:''}</span><b>${m.remaining}</b></div>`).join('')}</div>`;
   tickAuc();
 }
 $('P-auc').addEventListener('click',async e=>{const row=e.target.closest('.it');const a=S.auc;aucErr='';
@@ -795,6 +820,26 @@ function tickAuc(){
   }
 }
 
+// 연습(?local)에서만: 가상의 멤버들이 소개 때 '참여'하고, 경매 때 1점씩 올린다 — 혼자서도 흐름을 끝까지 볼 수 있게
+let demoBusy=false;const demoPlan={};
+if(AUC_LOCAL)setInterval(async()=>{
+  const a=S.auc,cur=order()[a.i];
+  if(demoBusy||!aucAdmin||!DB||a.idle||!cur||a.phase>1)return;
+  const iid=cur.iid,ms=C.members;
+  const p=demoPlan[iid]||(demoPlan[iid]={joiners:shuffle(Object.keys(ms).filter(m=>m!==cur.owner&&ms[m].remaining>=1)).slice(0,2+Math.floor(Math.random()*4)),
+    target:3+Math.floor(Math.random()*10),next:0});
+  if(DB.now()<p.next)return;
+  demoBusy=true;
+  try{
+    if(a.phase===0){const want=p.joiners.find(m=>!(C.joins||{})[m]);if(want)await DB.update({['joins/'+iid+'/'+want]:true});p.next=DB.now()+1200+Math.random()*2500}
+    else{const L=C.live||{},price=L.price||0;
+      if(price<p.target&&(!L.leader||DB.now()-L.ts<DB.HAMMER_MS-800)){
+        const ids=joinedIds(cur).filter(m=>m!==L.leader&&ms[m].remaining>price);
+        if(ids.length)await DB.update({['live/'+iid]:{price:price+1,leader:ids[Math.floor(Math.random()*ids.length)],ts:DB.now()}})}
+      p.next=DB.now()+900+Math.random()*1800}
+  }catch(err){console.warn('연습 자동 참여 실패',err)}finally{demoBusy=false}
+},300);
+
 /* 그리기 + 키 */
 function render(){
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.m===S.mode));
@@ -821,9 +866,9 @@ function onKey(e){
   if(S.mode==='notes'){
     if(['1','2','3'].includes(k)){S.notes.open=+k-1;commit()}
     else if(k==='Escape'){S.notes.open=null;commit()}
-    else if(k==='ArrowRight'&&S.notes.open!=null)setMode(['talk','kw','auc'][S.notes.open]);
-  }else if(S.mode==='talk'){if(k==='ArrowRight'||k==='PageDown'||k===' '){e.preventDefault();talkMove(1)}if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();talkMove(-1)}}
-  else if(S.mode==='kw'){if(k==='ArrowRight'){e.preventDefault();kwNext()}}
+    else if(k==='ArrowRight'){if(S.notes.open!=null)setMode(['talk','kw','auc'][S.notes.open]);else{const n=nextNote();if(n<3){S.notes.open=n;commit()}else setMode('end')}}
+  }else if(S.mode==='talk'){if(k==='ArrowRight'||k==='PageDown'||k===' '){e.preventDefault();if(S.talk.i>=TALK_SLIDES.length-1)toNote(1);else talkMove(1)}if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();talkMove(-1)}}
+  else if(S.mode==='kw'){if(k==='ArrowRight'){e.preventDefault();if(Object.keys(S.kw.log).length>=KEYWORDS.length)toNote(2);else kwNext()}}
   else if(S.mode==='auc'){if(k==='ArrowRight'){e.preventDefault();aucGo()}}
 }
 addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,textarea'))return;onKey(e)});
@@ -831,14 +876,8 @@ commit();
 
 /* ═══ 피드백 ═══
    '피드백'을 켜고 화면을 누르면, 누른 자리의 글자·위치·진행 상태를 메모와 함께 서버 feedback/ 에 남긴다.
-   빔 미리보기를 누르면 미리보기 안(빔 화면)에서 그 자리의 글자를 찾는다. 키 없이 새로 쓰기만 되고, 읽기·지우기는 진행자만(서버 규칙). */
-// 진행자 창도 브라우저 테두리 없이 화면 가득 (다시 누르거나 Esc 로 돌아옴)
-const fbBtn=$('fbBtn');let fbOn=false;
-const fbClear=()=>document.querySelectorAll('.fb-dot,.fb-pop').forEach(x=>x.remove());
-const fbSet=on=>{fbOn=on;fbBtn.setAttribute('aria-pressed',on);document.body.classList.toggle('fb-on',on);if(!on)fbClear()};
-fbBtn.addEventListener('click',e=>{e.stopPropagation();fbSet(!fbOn)});
-const fbText=el=>{for(let n=el;n&&n!==document.body;n=n.parentElement){const t=(n.innerText||n.textContent||'').trim().replace(/\s+/g,' ');if(t)return t.slice(0,80)}return ''};
-const fbPath=el=>{const p=[];for(let n=el;n&&n.nodeType===1&&n!==document.body&&p.length<5;n=n.parentElement)p.unshift(n.tagName.toLowerCase()+(n.id?'#'+n.id:'')+(n.classList.length?'.'+[...n.classList].join('.'):''));return p.join(' > ')};
+   빔 미리보기를 누르면 미리보기 안(빔 화면)에서 그 자리의 글자를 찾는다. 키 없이 새로 쓰기만 되고, 읽기·지우기는 진행자만(서버 규칙).
+   빔 창에서는 마우스를 움직이면 왼쪽 아래에 '피드백' 버튼이 잠깐 나온다. */
 function fbWhere(e){
   const r=MINI.getBoundingClientRect();
   if(MINI.style.display!=='none'&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){
@@ -848,30 +887,8 @@ function fbWhere(e){
   }
   return {area:'진행자 화면',x:+(e.clientX/innerWidth).toFixed(3),y:+(e.clientY/innerHeight).toFixed(3),at:fbText(e.target),path:fbPath(e.target)};
 }
-document.addEventListener('click',e=>{
-  if(!fbOn||e.target.closest('.fb-pop')||e.target===fbBtn)return;
-  e.preventDefault();e.stopPropagation();fbClear();
-  const w=fbWhere(e);
-  const dot=document.createElement('div');dot.className='fb-dot';dot.style.left=e.clientX+'px';dot.style.top=e.clientY+'px';document.body.appendChild(dot);
-  const pop=document.createElement('div');pop.className='fb-pop';
-  pop.style.left=Math.min(e.clientX+12,innerWidth-336)+'px';pop.style.top=Math.min(e.clientY+12,innerHeight-240)+'px';
-  pop.innerHTML=`<div class="what">${esc(w.area)} · ${esc(w.at||'(빈 곳)')}</div><textarea id="fbText" placeholder="고칠 점"></textarea><div class="err" id="fbErr"></div><div class="row"><button class="btn" id="fbCancel">취소</button><button class="btn main" id="fbSend">보내기</button></div>`;
-  document.body.appendChild(pop);setTimeout(()=>$('fbText').focus(),0);
-  $('fbCancel').onclick=()=>fbClear();
-  $('fbSend').onclick=async()=>{
-    const text=$('fbText').value.trim();if(!text){$('fbText').focus();return}
-    const b=$('fbSend');b.disabled=true;$('fbErr').textContent='';
-    try{
-      // 경매를 연습 저장소(?local)로 열어도 피드백은 늘 서버로 — 그래야 클로드가 읽을 수 있다
-      let fdb;if(AUC_LOCAL)fdb=YearendDB('firebase');else{aucConnect();fdb=DB}
-      if(!fdb)throw new Error(aucErr||'연결 안 됨');
-      const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-      await fdb.update({['feedback/'+id]:{text,...w,tab:S.mode,notesOpen:S.notes.open??'',theme:S.theme,ua:navigator.userAgent.slice(0,120),ts:fdb.TS}});
-      fbSet(false);fbBtn.textContent='보냄';setTimeout(()=>fbBtn.textContent='피드백',1800);
-    }catch(err){console.warn('피드백 저장 실패',err);$('fbErr').textContent='저장하지 못했어요. 연결을 확인해 주세요.';b.disabled=false}
-  };
-},true);
-addEventListener('keydown',e=>{if(fbOn&&e.key==='Escape'){e.stopImmediatePropagation();fbSet(false)}},true);
+// 경매를 연습 저장소(?local)로 열어도 피드백은 늘 서버로 — 그래야 클로드가 읽을 수 있다
+setupFeedback($('fbBtn'),fbWhere,()=>{if(AUC_LOCAL)return YearendDB('firebase');aucConnect();if(!DB)throw new Error(aucErr||'연결 안 됨');return DB});
 }
 </script>
 </body>
