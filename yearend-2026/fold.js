@@ -156,8 +156,8 @@ function draw(g,color,st,from,to){
     // 접힌 자국 표현 두 가지 (왼쪽 메뉴에서 바꿈)
     //  선:   처음 쪽지에서 보이던 가는 선(종이색보다 6% 진하게)을 끝까지 같은 모양으로
     //  명암: 선은 없이, 펼친 종이가 접혔던 줄을 따라 살짝 오목·볼록한 것을 옅은 그늘로
-    // 펼친 종이(띠)의 접힌 선은 빔에서 보이도록 더 진하고 굵게 (12-02 피드백: 빔에선 거의 안 보임)
-    const edge=CREASE==='line'?shade(color,o.light*(st.band?.84:.94)):shade(color,o.light),sw=st.band&&CREASE==='line'?1.8:.8;
+    // 펼친 종이(띠)의 접힌 선은 빔에서 보이도록 진하고 굵게 (12-02 피드백: 빔에선 거의 안 보임 → 12-03 조금 흐리게)
+    const edge=CREASE==='line'?shade(color,o.light*(st.band?.9:.94)):shade(color,o.light),sw=st.band&&CREASE==='line'?1.5:.8;
     html+=`<path d="${d}" fill="${shade(color,o.light)}" stroke="${edge}" stroke-width="${sw}" stroke-linejoin="round"/>`;
     if(st.band&&CREASE==='shade'){
       html+=`<path d="${d}" fill="url(#${BANDS.indexOf(o.f)%2?'valleyTop':'valleyBottom'})"/>`;
