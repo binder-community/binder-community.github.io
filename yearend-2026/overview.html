@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>모아보기 · 2026 연말 세션</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Noto+Sans+KR:wght@500;700;900&display=swap">
+<style>
+/* 빔 화면이 나올 수 있는 모든 모습을 한 페이지에 늘어놓는 확인용 페이지.
+   각 칸은 presenter.html#view 를 띄우고, 보여 줄 상태(S)를 여기서 만들어 보낸다 — 실제 진행 상태와는 상관없다. */
+:root{--paper:#EFE4D0;--brown:#6B4226;--overprint:#540E07;--b30:color-mix(in srgb,var(--brown) 30%,var(--paper));
+  --f-sans:"Noto Sans KR",sans-serif;--f-mono:"IBM Plex Mono","Noto Sans KR",monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--f-sans);font-weight:500;background:var(--paper);color:var(--overprint);display:grid;grid-template-columns:200px 1fr;min-height:100vh;-webkit-font-smoothing:antialiased}
+nav{position:sticky;top:0;height:100vh;border-right:1px solid var(--b30);padding:22px 18px;display:flex;flex-direction:column;gap:4px}
+nav h1{font-weight:900;font-size:20px;letter-spacing:-.02em;margin-bottom:18px}
+nav a{color:var(--brown);text-decoration:none;font-weight:700;font-size:15px;padding:6px 0}
+nav a:hover{color:var(--overprint)}
+.theme{margin-top:auto;display:flex;border:1.5px solid var(--brown)}
+.theme button{flex:1;font:inherit;font-weight:700;font-size:14px;padding:8px 0;border:0;background:transparent;color:var(--brown);cursor:pointer}
+.theme button[aria-pressed="true"]{background:var(--brown);color:var(--paper)}
+main{padding:22px 28px 60px;min-width:0}
+section{margin-bottom:40px;scroll-margin-top:16px}
+section h2{font-weight:900;font-size:18px;letter-spacing:-.02em;border-bottom:1px solid var(--b30);padding-bottom:8px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:22px 18px}
+figure{min-width:0}
+figcaption{font-family:var(--f-mono);font-weight:600;font-size:12px;letter-spacing:.06em;color:var(--brown);margin-bottom:6px}
+.frame{position:relative;aspect-ratio:16/9;overflow:hidden;border:1px solid var(--b30);background:var(--b30)}
+.frame iframe{position:absolute;left:0;top:0;width:1280px;height:720px;border:0;transform-origin:0 0;pointer-events:none}
+</style>
+</head>
+<body>
+<script src="fold.js"></script>
+<script src="slides/talk/index.js"></script>
+<script src="data/keywords.js"></script>
+<script src="data/auction-mock.js"></script>
+<nav id="nav"><h1>모아보기</h1><div class="theme" id="theme"><button data-t="light" aria-pressed="true">라이트</button><button data-t="dark">다크</button></div></nav>
+<main id="main"></main>
+<script>
+const base=()=>({mode:'notes',theme:'light',notes:{open:null},talk:{i:0,t0:null},
+  kw:{cur:-1,t0:null,pausedAt:null,paused:0,extra:0,log:{},t0sec:null},
+  auc:{i:0,phase:0,describeEnds:0,view:{reg:{closed:false,count:12,people:10}},t0sec:null,chg:null,board:false},
+  brk:null,rev:0,v:2});
+// 경매 예시: data/auction-mock.js 의 첫 물건과 멤버 점수
+const item=AUC_ITEMS[0],names=AUC_MEMBERS.map(m=>m.name);
+const aucView=extra=>Object.assign({n:AUC_ITEMS.length,skew:0,cur:{no:1,title:item.name,owner:item.owner,photo:'',pos:''},
+  joins:[names[1],names[3],names[8],names[12]].map(name=>({name,bid:0,lead:false})),live:null,result:null,
+  pts:Object.fromEntries(AUC_MEMBERS.map(m=>[m.name,m.points])),reg:{closed:true,count:12,people:10}},extra);
+const live=()=>({price:7,leader:names[3],ts:Date.now()});   // 낙찰까지 세는 칸은 계속 새로 보내서 숫자가 살아 있게
+
+const GROUPS=[
+  {id:'notes',title:'쪽지',items:[
+    ['첫 화면',s=>{}],
+    ...ITEMS.map((it,i)=>[`${it.no} 펼침`,s=>{s.notes.open=i}])]},
+  {id:'talk',title:'01 발표',items:TALK_SLIDES.map((sl,i)=>[`${String(i+1).padStart(2,'0')} ${sl.title||''}`,s=>{s.mode='talk';s.talk.i=i}])},
+  {id:'kw',title:'02 나의 키워드',items:[
+    ['시작 전',s=>{s.mode='kw'}],
+    [`첫 사람 · ${KEYWORDS[0].name}`,s=>{s.mode='kw';s.kw.cur=0}]]},
+  {id:'auc',title:'03 경매',items:[
+    ['시작 전',s=>{s.mode='auc';s.auc.view={reg:{closed:true,count:12,people:10}}}],
+    ['소개 · 참여 받기',s=>{s.mode='auc';s.auc.phase=0;s.auc.view=aucView({})}],
+    ['올려 부르기',s=>{s.mode='auc';s.auc.phase=1;s.auc.view=aucView({live:live(),joins:aucView({}).joins.map((j,i)=>({...j,bid:[5,7,3,0][i],lead:i===1}))})},true],
+    ['낙찰',s=>{s.mode='auc';s.auc.phase=2;s.auc.view=aucView({result:{winner:names[3],price:7}})}],
+    ['유찰',s=>{s.mode='auc';s.auc.phase=2;s.auc.view=aucView({result:{pass:true}})}],
+    ['순위표',s=>{s.mode='auc';s.auc.board=true;s.auc.view=aucView({})}]]},
+  {id:'brk',title:'쉬는 시간',items:[
+    ['발표 뒤 · 식사',s=>{s.mode='talk';s.brk={t0:Date.now(),sec:15*60,from:'talk'}}],
+    ['키워드 뒤',s=>{s.mode='kw';s.brk={t0:Date.now(),sec:10*60,from:'kw'}}],
+    ['경매 중',s=>{s.mode='auc';s.auc.view=aucView({});s.brk={t0:Date.now(),sec:5*60,from:'auc'}}]]}
+];
+
+let theme='light',rev=1;
+const cards=[];          // {frame, make, live}
+const main=document.getElementById('main'),nav=document.getElementById('nav');
+GROUPS.forEach(g=>{
+  const a=document.createElement('a');a.href='#'+g.id;a.textContent=g.title;nav.insertBefore(a,document.getElementById('theme'));
+  const sec=document.createElement('section');sec.id=g.id;sec.innerHTML=`<h2>${g.title}</h2><div class="grid"></div>`;main.appendChild(sec);
+  g.items.forEach(([label,make,isLive])=>{
+    const fig=document.createElement('figure');
+    fig.innerHTML=`<figcaption></figcaption><div class="frame"><iframe src="presenter.html#view" tabindex="-1" loading="lazy"></iframe></div>`;
+    fig.querySelector('figcaption').textContent=label;
+    sec.querySelector('.grid').appendChild(fig);
+    cards.push({frame:fig.querySelector('iframe'),make,live:!!isLive});
+  });
+});
+function send(c){const s=base();s.theme=theme;c.make(s);s.rev=rev++;c.frame.contentWindow?.postMessage({type:'state',S:s},'*')}
+addEventListener('message',e=>{if(e.data?.type!=='viewReady')return;const c=cards.find(c=>c.frame.contentWindow===e.source);if(c)send(c)});
+setInterval(()=>cards.filter(c=>c.live).forEach(send),3000);
+// 칸 너비에 맞춰 1280×720 화면을 줄인다
+const ro=new ResizeObserver(es=>es.forEach(e=>{e.target.querySelector('iframe').style.transform=`scale(${e.contentRect.width/1280})`}));
+document.querySelectorAll('.frame').forEach(f=>ro.observe(f));
+document.getElementById('theme').addEventListener('click',e=>{const t=e.target.dataset.t;if(!t||t===theme)return;theme=t;
+  document.querySelectorAll('#theme button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));cards.forEach(send)});
+</script>
+</body>
+</html>

@@ -116,6 +116,7 @@ body.console{background:var(--paper);color:var(--overprint);font-size:15px;line-
 .ctop .tabs button:last-child{border-right:0}
 .ctop .tabs button.on{background:var(--brown);color:var(--paper)}
 .ctop .sp{flex:1}
+a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .btn{font-family:var(--f-sans);font-weight:700;font-size:14px;border:1.5px solid var(--brown);background:transparent;color:var(--brown);padding:8px 14px;cursor:pointer;white-space:nowrap}
 .btn.main{background:var(--brown);color:var(--paper)}
 .btn.hot{background:var(--red);border-color:var(--red);color:var(--paper)}
@@ -253,7 +254,7 @@ body.fb-on .mini iframe{pointer-events:none!important}   /* 미리보기를 눌�
 /* ═══════════════════ 공통 ═══════════════════
    진행자 창(이 파일 그대로)과 빔 창(#screen)이 같은 상태(S)를 나눠 가진다.
    진행자 창만 상태를 바꾸고, 바뀔 때마다 localStorage에 써서 빔 창에 알린다(storage 이벤트) + postMessage로도 보낸다. */
-const ROLE=location.hash==='#screen'?'screen':(location.hash==='#mini'?'mini':'console');
+const ROLE=location.hash==='#screen'?'screen':location.hash==='#mini'?'mini':location.hash==='#view'?'view':'console';
 const KEY='yearend2026-presenter';
 const THEMES={light:{desk:'#EFE4D0',notes:['#C8352E','#6B4226','#B07A4F']},dark:{desk:'#3B2A22',notes:['#EFE4D0','#C8352E','#B07A4F']}};
 TONE='grain';                                          // 쪽지 종이 결 (fold.js · 시안 note-tone-proposals.html 의 '가 고운 결')
@@ -324,7 +325,7 @@ function paintNotes(){
     const m=geom(n);draw(n.g,col(n),stateAt(open?TOTAL:0),m.from,m.to)});
   if(shownOpen!=null){const n=notes[shownOpen];svg.appendChild(n.g);
     npage.style.setProperty('--si',inkOn(col(n)));
-    npage.innerHTML=`<div class="top"></div><div class="big">${n.it.no}</div><h3>${n.it.head||n.it.ttl}</h3><div class="s2">${n.it.head?n.it.ttl:n.it.sub}</div>`;
+    npage.innerHTML=`<div class="top"></div><div class="big">${n.it.no}</div><h3>${n.it.head||n.it.ttl}</h3><div class="s2">${n.it.line??(n.it.head?n.it.ttl:n.it.sub)}</div>`;
     npage.style.display='flex';npage.style.opacity=1}
   else npage.style.display='none';
 }
@@ -334,7 +335,7 @@ async function syncNotes(){
   if(busy){pendingSync=true;return}
   const want=S.notes.open;
   if(want===shownOpen)return;
-  if(S.mode!=='notes'){shownOpen=want;paintNotes();return}   // 안 보일 때는 바로 맞춤
+  if(S.mode!=='notes'||ROLE==='view'){shownOpen=want;paintNotes();return}   // 안 보일 때는 바로 맞춤
   busy=true;
   if(shownOpen!=null){                               // 열린 쪽지 먼저 접기
     const n=notes[shownOpen];
@@ -411,8 +412,9 @@ function tick(){
 }
 setInterval(()=>{if(S.mode==='kw'||S.mode==='auc')tick();tickBrk()},250);
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.rev!==S.rev){S=s;render()}}catch(e){}}
-addEventListener('storage',e=>{if(e.key===KEY)load()});
+addEventListener('storage',e=>{if(e.key===KEY&&ROLE!=='view')load()});
 addEventListener('message',e=>{if(e.data&&e.data.type==='state'&&e.data.S.rev!==S.rev){S=e.data.S;render()}});
+if(ROLE==='view')parent.postMessage({type:'viewReady'},'*');   // 모아보기 페이지가 이 칸에 보여 줄 상태를 보내 준다
 addEventListener('resize',()=>{if(!busy)paintNotes()});
 addEventListener('keydown',e=>{if(e.key==='f'||e.key==='F'||e.key==='ㄹ'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}
   else if(window.opener)window.opener.postMessage({type:'key',key:e.key},'*')});   // 빔 창에서 누른 키도 진행자 창이 처리
@@ -435,7 +437,7 @@ document.body.innerHTML=`<div class="ctop">
   <span class="sp"></span>
   <span id="brkBox" style="display:flex;gap:6px;align-items:center"></span>
   <button class="btn" id="fbBtn" aria-pressed="false">피드백</button>
-  <button class="btn" id="fullBtn">전체 화면</button>
+  <a class="btn" href="overview.html" target="_blank" rel="noopener">모아보기</a>
   <button class="btn" id="themeBtn">라이트<span class="key">D</span></button>
   <span class="conn" id="conn"><i></i><span>빔 창 없음</span></span>
   <button class="btn main" id="openScreen">빔 화면 열기</button>
@@ -819,9 +821,6 @@ commit();
    '피드백'을 켜고 화면을 누르면, 누른 자리의 글자·위치·진행 상태를 메모와 함께 서버 feedback/ 에 남긴다.
    빔 미리보기를 누르면 미리보기 안(빔 화면)에서 그 자리의 글자를 찾는다. 키 없이 새로 쓰기만 되고, 읽기·지우기는 진행자만(서버 규칙). */
 // 진행자 창도 브라우저 테두리 없이 화면 가득 (다시 누르거나 Esc 로 돌아옴)
-const fullBtn=$('fullBtn');
-fullBtn.onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(err=>console.warn('전체 화면 실패',err));
-document.addEventListener('fullscreenchange',()=>{fullBtn.textContent=document.fullscreenElement?'전체 화면 끄기':'전체 화면';fitMini()});
 const fbBtn=$('fbBtn');let fbOn=false;
 const fbClear=()=>document.querySelectorAll('.fb-dot,.fb-pop').forEach(x=>x.remove());
 const fbSet=on=>{fbOn=on;fbBtn.setAttribute('aria-pressed',on);document.body.classList.toggle('fb-on',on);if(!on)fbClear()};
