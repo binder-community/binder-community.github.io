@@ -121,6 +121,12 @@ h1 em b{color:var(--red);font-weight:600}
 .won{border-top:1px solid var(--brown)}
 .won div{display:flex;justify-content:space-between;align-items:baseline;padding:12px 0;border-bottom:1px solid var(--b30);font-weight:700}
 .won div span:last-child{font-family:var(--f-mono);font-weight:600;color:var(--brown)}
+/* 데모 (?demo): 아래에 단계 넘기는 버튼 줄 */
+body.demo{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+.demo-bar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:10px;justify-content:center;padding:12px 22px calc(12px + env(safe-area-inset-bottom));background:var(--paper);border-top:1px dashed var(--brown)}
+.demo-bar button{font-family:var(--f-mono);font-weight:600;font-size:13px;letter-spacing:.08em;color:var(--brown);border:1.5px solid var(--brown);padding:10px 14px}
+.demo-bar button.go{background:var(--brown);color:var(--paper);flex:1;max-width:260px}
+.demo-bar button[disabled]{opacity:.4}
 </style>
 </head>
 <body>
@@ -394,6 +400,65 @@ function drawDone(){
   $('main').innerHTML=`<h1><em>경매 끝</em>내가 받은 물건들</h1>
     ${won.length?`<div class="won">${won.map(([iid,r])=>`<div><span>${esc((items[iid]||{}).title)}</span><span>${r.price}점</span></div>`).join('')}</div>`:''}
     <div class="pts" style="border-top:0"><span class="lbl">남은 점수</span><span class="n">${m.remaining??'–'}<small>점</small></span></div>`;
+}
+
+/* ═══ 데모 (주소 끝 ?demo) ═══
+   이 폰 안 연습 저장소에서만 돈다. 진행자가 하는 일(마감·소개·경매 시작·낙찰·다음 물건)을 아래 버튼 하나로 넘긴다.
+   혼자서도 경매를 겪어 볼 수 있게: 마감 때 다른 사람 샘플 물건 2개를 넣고, 지아 님이 늘 참여해서 몇 번 따라 올린다. */
+const DEMO=/[?&]demo\b/.test(location.search);
+if(DEMO){
+  const SAMPLES=[['doyoung_1','도영 님의 샘플 물건','#C8352E'],['suyeon_1','수연 님의 샘플 물건','#6B4226']];
+  const BOT='jia';
+  let botBids=0,botLimit=2,busy=false;
+  document.body.classList.add('demo');
+  const bar=document.createElement('div');bar.className='demo-bar';
+  bar.innerHTML='<button id="demoReset">처음부터</button><button class="go" id="demoNext">다음 단계</button>';
+  document.body.appendChild(bar);
+  const samplePhoto=color=>{const c=document.createElement('canvas');c.width=400;c.height=500;const g=c.getContext('2d');
+    g.fillStyle='#F7F0E2';g.fillRect(0,0,400,500);g.fillStyle=color;g.fillRect(60,80,280,340);return c.toDataURL('image/jpeg',.8)};
+  const order=()=>Object.entries(items).filter(([,t])=>t&&t.order).sort((a,b)=>a[1].order-b[1].order).map(([iid])=>iid);
+  async function closeReg(){
+    const up={};
+    SAMPLES.forEach(([iid,title,color])=>{if(!items[iid]){up['items/'+iid]={owner:iid.split('_')[0],title,desc:'',pos:'50% 50%'};up['photos/'+iid]=samplePhoto(color)}});
+    // 내 물건과 샘플을 번갈아 세움
+    const mine=myItems().map(([iid])=>iid),others=SAMPLES.map(s=>s[0]),seq=[];
+    for(let i=0;i<Math.max(mine.length,others.length);i++){if(others[i])seq.push(others[i]);if(mine[i])seq.push(mine[i])}
+    seq.forEach((iid,i)=>up['items/'+iid+'/order']=i+1);
+    up.reg={closed:true,at:DB.TS,deducted:{}};
+    await DB.update(up);
+  }
+  async function startItem(iid){botBids=0;botLimit=1+Math.floor(Math.random()*3);
+    await DB.update({['joins/'+iid+'/'+BOT]:items[iid].owner===BOT?null:true,state:{phase:'describe',item:iid,endsAt:DB.now()+45000}})}
+  async function next(){
+    if(reg.closed!==true)return closeReg();
+    const list=order(),iid=state.item,i=list.indexOf(iid);
+    if(state.phase==='idle'||!iid)return startItem(list[0]);
+    if(state.phase==='describe'){
+      const ids=Object.keys(joins).filter(mid=>joins[mid]&&mid!==items[iid].owner);
+      if(ids.length<2){const up={state:{phase:'reveal',item:iid,endsAt:0}};
+        if(ids.length===1){up['results/'+iid]={winner:ids[0],price:1};up['members/'+ids[0]+'/remaining']=members[ids[0]].remaining-1;up['live/'+iid]={price:1,leader:ids[0],ts:DB.now()}}
+        else up['results/'+iid]={winner:null,price:0};
+        return DB.update(up)}
+      return DB.update({['live/'+iid]:{price:0,leader:'',ts:DB.now()},state:{phase:'live',item:iid,endsAt:0}});
+    }
+    if(state.phase==='live'){const L=(await DB.get('live/'+iid))||{},up={state:{phase:'reveal',item:iid,endsAt:0}};
+      if(L.leader){up['results/'+iid]={winner:L.leader,price:L.price};up['members/'+L.leader+'/remaining']=members[L.leader].remaining-L.price}
+      else up['results/'+iid]={winner:null,price:0};
+      return DB.update(up)}
+    if(state.phase==='reveal'){if(i<list.length-1)return startItem(list[i+1]);return DB.update({state:{phase:'done',item:'',endsAt:0}})}
+  }
+  // 지아 님이 따라 올림: 내가 1등이 된 뒤 1.5초쯤 지나면, 정해 둔 횟수만큼
+  setInterval(async()=>{
+    if(busy||state.phase!=='live'||!live||live.leader!==me?.id||botBids>=botLimit||DB.now()-live.ts<1500)return;
+    busy=true;botBids++;
+    try{await DB.txn('live/'+state.item,cur=>cur&&cur.leader===me.id?{price:cur.price+1,leader:BOT,ts:DB.now()}:undefined)}
+    catch(err){console.warn('데모 자동 입찰 실패',err)}finally{busy=false}
+  },300);
+  $('demoNext').onclick=async()=>{const b=$('demoNext');b.disabled=true;
+    try{await DB.admin('admin');await next()}catch(err){console.warn('데모 단계 넘기기 실패',err)}finally{b.disabled=false}};
+  $('demoReset').onclick=()=>{DB.reset();localStorage.removeItem(draftKey());location.reload()};
+  // 첫 화면·마지막 화면에선 버튼 줄을 감춤
+  setInterval(()=>{bar.hidden=!loggedIn;$('demoNext').disabled=state.phase==='done'},300);
 }
 
 /* 데이터 구독은 맨 끝에서 (연습 저장소는 구독하자마자 바로 그리므로, 위의 함수·상수가 다 준비된 뒤에) */
