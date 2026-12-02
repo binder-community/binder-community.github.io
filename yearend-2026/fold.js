@@ -106,6 +106,29 @@ const F=14;                                    // 원근: 종이가 들릴 때 �
 let C0=[0,0];
 let CREASE='line';
 
+/* 종이 결: 단색 면 위에 종이 질감을 얹는다. 쪽지 그룹(g)에 data-tone 이 있으면 그걸, 없으면 TONE 을 쓴다.
+   질감은 면 모양 안에만 칠해지고(operator=in), 접힌 면의 명암은 그대로 둔다. */
+let TONE='';
+const GRAIN_DARK='0 0 0 0 .33 0 0 0 0 .2 0 0 0 0 .11 .55 0 0 0 -.18';   // 바탕 화면 결과 같은 값
+const GRAIN_LIGHT='0 0 0 0 1 0 0 0 0 .97 0 0 0 0 .9 0 .5 0 0 -.2';
+const toneLayer=(turb,matrix,name)=>`<feTurbulence type="fractalNoise" ${turb} stitchTiles="stitch" result="${name}n"/><feColorMatrix in="${name}n" values="${matrix}" result="${name}c"/><feComposite in="${name}c" in2="SourceGraphic" operator="in" result="${name}"/>`;
+const TONES={
+  grain:toneLayer('baseFrequency=".8" numOctaves="2"',GRAIN_DARK,'d')+toneLayer('baseFrequency=".8" numOctaves="2" seed="7"',GRAIN_LIGHT,'l'),
+  fiber:toneLayer('baseFrequency=".03 .6" numOctaves="2"','0 0 0 0 1 0 0 0 0 .97 0 0 0 0 .9 .7 0 0 0 -.43','l')+toneLayer('baseFrequency=".04 .5" numOctaves="2" seed="3"','0 0 0 0 .3 0 0 0 0 .17 0 0 0 0 .08 .6 0 0 0 -.37','d'),
+  mottle:toneLayer('baseFrequency=".006" numOctaves="3"','0 0 0 0 .33 0 0 0 0 .2 0 0 0 0 .11 .4 0 0 0 -.17','d')+toneLayer('baseFrequency=".8" numOctaves="2"','0 0 0 0 .33 0 0 0 0 .2 0 0 0 0 .11 .35 0 0 0 -.12','l'),
+  speck:toneLayer('baseFrequency=".9" numOctaves="1" seed="11"','0 0 0 0 .22 0 0 0 0 .12 0 0 0 0 .06 9 0 0 0 -6.1','d')+toneLayer('baseFrequency=".8" numOctaves="2"',GRAIN_DARK,'l')
+};
+function toneFilter(svg,tone){
+  const id='tone-'+tone;
+  if(!TONES[tone])return '';
+  if(!svg.querySelector('#'+id)){
+    let defs=svg.querySelector('defs.tones');
+    if(!defs){defs=document.createElementNS('http://www.w3.org/2000/svg','defs');defs.setAttribute('class','tones');svg.prepend(defs)}
+    defs.insertAdjacentHTML('beforeend',`<filter id="${id}" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">${TONES[tone]}<feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="d"/><feMergeNode in="l"/></feMerge></filter>`);
+  }
+  return id;
+}
+
 // 한 순간의 종이를 그린다. from = 쪽지 자리(px), to = 다 펼쳤을 때 화면을 채우는 자리
 function draw(g,color,st,from,to){
   const faces=(st.band?BANDS:STRIP).map(f=>({pts:f.poly.map(p=>place(p,f.chain,st.ang)),f}));
@@ -148,7 +171,8 @@ function draw(g,color,st,from,to){
       });
     }
   });
-  g.innerHTML=html;
+  const tid=g.ownerSVGElement?toneFilter(g.ownerSVGElement,g.dataset.tone??TONE):'';
+  g.innerHTML=tid?`<g filter="url(#${tid})">${html}</g>`:html;
 }
 
 // 접힌 쪽지의 가운데 (기준점 출발 위치)

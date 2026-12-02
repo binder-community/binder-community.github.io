@@ -143,6 +143,7 @@ body.console{background:var(--paper);color:var(--overprint);font-size:15px;line-
 .p-notes{grid-template-columns:1fr 300px;gap:0}
 .p-notes .l{padding:24px;display:flex;flex-direction:column;justify-content:center;min-height:0}
 .p-notes .l .mini-slot{width:100%;max-height:100%;margin:auto}
+.mini-slot{background:none;border-color:transparent}   /* 자리만 잡고, 보이는 테두리는 위에 얹는 미리보기가 그린다 */
 .p-notes .r{border-left:1px solid var(--b30);padding:28px;display:flex;flex-direction:column;gap:14px}
 .nrow{display:grid;grid-template-columns:60px 1fr auto;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--b30)}
 .nrow b{font-family:var(--f-mono);font-size:22px;color:var(--brown)}
@@ -232,6 +233,7 @@ body.console{background:var(--paper);color:var(--overprint);font-size:15px;line-
 const ROLE=location.hash==='#screen'?'screen':(location.hash==='#mini'?'mini':'console');
 const KEY='yearend2026-presenter';
 const THEMES={light:{desk:'#EFE4D0',notes:['#C8352E','#6B4226','#B07A4F']},dark:{desk:'#3B2A22',notes:['#EFE4D0','#C8352E','#B07A4F']}};
+TONE='grain';                                          // 쪽지 종이 결 (fold.js · 시안 note-tone-proposals.html 의 '가 고운 결')
 const ALLOT={talk:45*60,kw:50*60,auc:100*60};          // 배정 시간(초)
 const KW_SEC=180, DESC_SEC=45, BID_SEC=30;
 const MODES=['notes','talk','kw','auc'];
@@ -455,8 +457,10 @@ MINI.innerHTML=`<span class="cap live">빔 미리보기</span><iframe src="${loc
 document.body.appendChild(MINI);
 function fitMini(){const slot=[...document.querySelectorAll('.pane:not([hidden]) .mini-slot')][0];
   if(!slot){MINI.style.display='none';return}
-  const r=slot.getBoundingClientRect();Object.assign(MINI.style,{display:'block',left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});
-  const f=MINI.querySelector('iframe');f.style.transform=`scale(${r.width/1280})`;
+  // 창이 가로로 길면 자리가 16:9보다 납작해진다 → 가로에만 맞추면 아래가 잘리므로, 자리 안에 통째로 들어가는 크기로 가운데 놓는다
+  const r=slot.getBoundingClientRect(),w=Math.min(r.width,r.height*16/9),h=w*9/16;
+  Object.assign(MINI.style,{display:'block',left:r.left+(r.width-w)/2+'px',top:r.top+(r.height-h)/2+'px',width:w+'px',height:h+'px'});
+  const f=MINI.querySelector('iframe');f.style.transform=`scale(${w/1280})`;
   f.style.pointerEvents=S.mode==='notes'?'auto':'none';MINI.style.cursor=S.mode==='notes'?'pointer':''}
 addEventListener('resize',fitMini);document.addEventListener('scroll',fitMini,true);
 

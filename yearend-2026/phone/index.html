@@ -216,8 +216,10 @@ function paint(){
 /* ═══ 이름 · 코드 ═══ */
 function drawName(){
   $('main').innerHTML=`<h1>이름을 눌러주세요.</h1><div class="names" id="names">${Object.entries(members).map(([id,m])=>`<button data-id="${esc(id)}">${esc(m.name)}</button>`).join('')}</div>`;
-  $('names').onclick=e=>{const b=e.target.closest('button');if(!b)return;pick=b.dataset.id;paint()};
+  $('names').onclick=e=>{const b=e.target.closest('button');if(!b)return;pick=b.dataset.id;history.pushState({code:1},'');paint()};
 }
+// 폰의 뒤로 가기(스와이프·버튼)로도 이름 고르는 화면으로 돌아가게. 안 하면 페이지 자체를 떠나 버린다
+addEventListener('popstate',()=>{if(!loggedIn&&pick){pick=null;paint()}});
 function drawCode(){
   $('main').innerHTML=`<h1><em>개인 코드 4자리</em>${esc((members[pick]||{}).name)} 님</h1>
     <div class="slots" id="slots"><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div>
@@ -226,7 +228,7 @@ function drawCode(){
   const inp=$('codeIn'),slots=()=>[...$('slots').querySelectorAll('.slot')].forEach((s,i)=>{s.textContent=inp.value[i]||'';s.classList.toggle('cur',i===inp.value.length)});
   slots();setTimeout(()=>inp.focus(),50);
   $('slots').onclick=()=>inp.focus();
-  $('back').onclick=()=>{pick=null;paint()};
+  $('back').onclick=()=>{if(history.state&&history.state.code)history.back();else{pick=null;paint()}};
   inp.oninput=async()=>{inp.value=inp.value.replace(/\D/g,'').slice(0,4);slots();$('codeErr').textContent='';
     if(inp.value.length<4)return;
     try{await DB.login(pick,inp.value);me={id:pick,code:inp.value};localStorage.setItem(SAVE,JSON.stringify(me));loggedIn=true;watchMyPhotos();paint()}
