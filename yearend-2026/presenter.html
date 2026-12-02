@@ -129,13 +129,20 @@ body.console{background:var(--paper);color:var(--overprint);font-size:15px;line-
 .ctop .tabs button.on{background:var(--brown);color:var(--paper)}
 .ctop .sp{flex:1}
 .pts,.items,.kwlist{padding-bottom:84px}   /* 오른쪽 아래 쉬는 시간 상자에 마지막 줄이 가리지 않게 */
+#P-end{grid-template-columns:minmax(0,1fr) minmax(420px,44%)}
 #P-end .r{min-height:0}
 .p-all{display:block}.p-all iframe{width:100%;height:100%;border:0;display:block}
 .qlist{flex:1;min-height:0;overflow:auto;border-top:1px solid var(--b30);margin:10px 0}
-.qlist div{padding:8px 0;border-bottom:1px solid var(--b30);font-size:14px;line-height:1.45;color:var(--brown)}
-.qlist div.on{color:var(--overprint);font-weight:700}
-.qlist span{font-family:var(--f-mono);font-size:11px;margin-right:8px;opacity:.7}
-.qlist small{display:block;font-family:var(--f-mono);font-size:11px;opacity:.7;margin-top:2px}
+.qlist h4{font-size:14px;font-weight:900;color:var(--overprint);padding:14px 0 4px;border-bottom:1.5px solid var(--brown)}
+.qlist h4 small{font-family:var(--f-mono);font-weight:600;font-size:11px;color:var(--brown);margin-left:6px}
+.qlist label{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--b30);font-size:14px;line-height:1.45;color:var(--brown);cursor:pointer}
+.qlist label input{margin-top:3px;width:16px;height:16px;flex:none;accent-color:var(--overprint)}
+.qlist label:has(input:not(:checked)) span{opacity:.5}
+.qlist label.on{color:var(--overprint);font-weight:700;border-left:3px solid var(--overprint);padding-left:8px}
+.qlist small{display:block;font-family:var(--f-mono);font-size:11px;opacity:.7;margin-top:2px;font-weight:500}
+.qnow{border:1.5px solid var(--brown);padding:10px 12px;margin-top:10px;font-size:14px;line-height:1.45;color:var(--overprint);font-weight:700}
+.qnow span{display:block;font-family:var(--f-mono);font-size:11px;font-weight:600;color:var(--brown);margin-bottom:4px}
+.qnow small{display:block;font-family:var(--f-mono);font-size:11px;font-weight:500;color:var(--brown);margin-top:3px}
 .brkfloat{position:fixed;right:16px;bottom:16px;z-index:40;display:flex;gap:6px;align-items:center;background:var(--paper);border:1.5px solid var(--brown);padding:8px 10px}
 a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .btn{font-family:var(--f-sans);font-weight:700;font-size:14px;border:1.5px solid var(--brown);background:transparent;color:var(--brown);padding:8px 14px;cursor:pointer;white-space:nowrap}
@@ -283,8 +290,20 @@ const MODES=['notes','talk','kw','auc','end'];
 // 숫자: 2026년 1~11월 독후감 제출폼 219편 본문 글자 수(공백 포함), 12-02 다시 셈
 const END={label:'2026 기획자의 독서',foot:'올해 우리가 쓴 문장 (총 219편, 399,301자)'};
 const QUOTE_SEC=8;          // 한 문장이 맨 앞에 머무는 시간(초)
+// 빔에 나갈 문장 = 진행판에서 체크한 것 (S.qpick 에 고친 것만 담고, 없으면 quotes.js 의 on 값)
+const qKey=q=>q.name+'|'+q.text.slice(0,30);
+const qOn=q=>{const o=S.qpick||{},k=qKey(q);return k in o?!!o[k]:q.on!==false};
+// 순서는 문장마다 고정된 무작위 값으로 섞는다 — 시드가 문장 자체라 빔·미리보기·모아보기가 같은 순서이고,
+// 체크를 하나 바꿔도 나머지 순서는 그대로. 같은 사람이 연달아 나오지 않게 한 번 더 고른다.
+const qRank=q=>{let h=2166136261;for(const c of qKey(q))h=Math.imul(h^c.charCodeAt(0),16777619);h^=h>>>13;h=Math.imul(h,0x5bd1e995);return (h^h>>>15)>>>0};
+let playMemo={sig:null,list:[]};
+function playList(){
+  const sel=QUOTES.filter(qOn),sig=sel.map(qKey).join('\n');if(sig===playMemo.sig)return playMemo.list;
+  const pool=sel.slice().sort((a,b)=>qRank(a)-qRank(b)),out=[];
+  while(pool.length){const prev=out.length?out[out.length-1].name:null;let j=pool.findIndex(q=>q.name!==prev);if(j<0)j=0;out.push(pool.splice(j,1)[0])}
+  playMemo={sig,list:out};return out}
 // 지금 맨 앞 문장 번호 — 시작 시각(S.end.t0)에서 계산하니 빔·미리보기·모아보기가 같은 줄을 보여 준다
-const endIdx=()=>{const e=S.end||{};if(!QUOTES.length)return 0;return (e.t0==null?0:Math.floor((now()-e.t0)/1000/QUOTE_SEC))%QUOTES.length};
+const endIdx=()=>{const e=S.end||{},n=playList().length;if(!n)return 0;return (e.t0==null?0:Math.floor((now()-e.t0)/1000/QUOTE_SEC))%n};
 // 쉬는 시간: 어느 순서에서 쉬느냐에 따라 기본 길이·안내·다음 순서가 다르다 (시간표 기준)
 const BREAKS={
   notes:{min:15,title:'식사 · 물건 구경',sub:'19:15 물건 등록 마감',next:'02 나의 키워드'},
@@ -475,12 +494,12 @@ function tick(){
 let endShown=null;
 function paintEnd(){
   if(S.mode!=='end')return;
-  if(!QUOTES.length){$('endLines').innerHTML='';return}
-  const i=endIdx(),key=i+'|'+S.theme;if(key===endShown)return;
+  const L=playList();if(!L.length){$('endLines').innerHTML='';endShown=null;return}
+  const i=endIdx(),key=i+'|'+S.theme+'|'+qKey(L[i]);if(key===endShown)return;
   const box=$('endLines'),before={};box.querySelectorAll('.eq').forEach(el=>before[el.dataset.j]=el.getBoundingClientRect().top);
-  const N=QUOTES.length,BACK=4,show=[];for(let k=Math.min(BACK,N-1);k>=0;k--)show.push((i-k+N)%N);
-  box.innerHTML=show.map((j,n)=>{const q=QUOTES[j],age=show.length-1-n;
-    return `<div class="eq${age===0?' cur':''}${endShown!=null&&age===0?' new':''}" data-j="${j}" style="opacity:${[1,.42,.26,.16,.1][age]}"><p>${esc(q.text)}</p><small>${q.m}월 · ${esc(q.book)} · ${esc(q.name)}</small></div>`}).join('');
+  const N=L.length,BACK=4,show=[];for(let k=Math.min(BACK,N-1);k>=0;k--)show.push((i-k+N)%N);
+  box.innerHTML=show.map((j,n)=>{const q=L[j],age=show.length-1-n;
+    return `<div class="eq${age===0?' cur':''}${endShown!=null&&age===0?' new':''}" data-j="${esc(qKey(q))}" style="opacity:${[1,.42,.26,.16,.1][age]}"><p>${esc(q.text)}</p><small>${q.m}월 · ${esc(q.book)} · ${esc(q.name)}</small></div>`}).join('');
   // 남아 있는 줄은 원래 자리에서 새 자리로 미끄러지게
   // 위로 밀려 잘리는 줄은 아예 숨김 (윗줄 제목 밑에 반쯤 걸려 보이지 않게)
   const top=box.getBoundingClientRect().top;
@@ -605,12 +624,26 @@ const nextNote=()=>S.talk.t0==null?0:S.kw.t0sec==null?1:S.auc.t0sec==null?2:3;
 function toNote(i){S.mode='notes';S.notes.open=i;commit()}
 
 /* 마무리 */
-function renderEnd(){const i=endIdx();
-  $('P-end').innerHTML=`<div class="l">${miniHTML()}</div><div class="r"><div class="lbl">마무리 · 독후감 문장 ${QUOTES.length}개 · ${QUOTE_SEC}초마다</div>
-    <div class="qlist">${QUOTES.map((q,j)=>`<div class="${j===i?'on':''}"><span>${String(j+1).padStart(2,'0')}</span>${esc(q.text)}<small>${q.m}월 · ${esc(q.book)} · ${esc(q.name)}</small></div>`).join('')||'<div class="hint">아직 문장이 없어요 (data/quotes.js)</div>'}</div>
+// 사람별로 묶어 체크칸 목록 — 체크한 문장만 빔에 섞여 나간다. 사람 순서는 키워드 발표 순서
+function renderEnd(){
+  const old=$('P-end').querySelector('.qlist'),keep=old?old.scrollTop:0;
+  const order=KEYWORDS.map(k=>k.name),by={};QUOTES.forEach(q=>(by[q.name]=by[q.name]||[]).push(q));
+  const names=Object.keys(by).sort((a,b)=>(order.indexOf(a)+1||99)-(order.indexOf(b)+1||99));
+  const nOn=playList().length;
+  $('P-end').innerHTML=`<div class="l">${miniHTML()}</div><div class="r"><div class="lbl">마무리 · 빔에 나갈 문장 <b id="qOnN">${nOn}</b> / 후보 ${QUOTES.length} · ${QUOTE_SEC}초마다 섞여서</div>
+    <div class="qnow" id="qNow"></div>
+    <div class="qlist">${names.map(n=>{const qs=by[n].slice().sort((a,b)=>a.m-b.m);
+      return `<h4>${esc(n)} <small>${qs.filter(qOn).length} / ${qs.length}</small></h4>`+qs.map(q=>`<label data-k="${esc(qKey(q))}"><input type="checkbox" ${qOn(q)?'checked':''}><span>${esc(q.text)}<small>${q.m}월 · ${esc(q.book)}</small></span></label>`).join('')}).join('')||'<div class="hint">아직 문장이 없어요 (data/quotes.js)</div>'}</div>
     <div class="row"><button class="btn" data-q="restart">처음부터</button><button class="btn main" data-q="next">다음 문장<span class="key">→</span></button></div></div>`;
-  const on=$('P-end').querySelector('.qlist .on');if(on)on.scrollIntoView({block:'nearest'})}
+  $('P-end').querySelector('.qlist').scrollTop=keep;endCur=-1;markEndCur()}
+// 8초마다 목록 전체를 다시 그리면 체크하다가 스크롤이 튀니, 지금 줄 표시만 바꾼다
 let endCur=-1;
+function markEndCur(){const L=playList(),i=endIdx();if(i===endCur&&$('qNow').dataset.n==L.length)return;endCur=i;
+  const q=L[i],k=q?qKey(q):'';$('qNow').dataset.n=L.length;
+  $('qNow').innerHTML=q?`<span>지금 빔</span>${esc(q.text)}<small>${q.m}월 · ${esc(q.book)} · ${esc(q.name)}</small>`:'<span>지금 빔</span>체크한 문장이 없어요';
+  $('P-end').querySelectorAll('.qlist label').forEach(l=>l.classList.toggle('on',l.dataset.k===k))}
+$('P-end').addEventListener('change',e=>{const l=e.target.closest('label[data-k]');if(!l)return;
+  S.qpick=S.qpick||{};S.qpick[l.dataset.k]=e.target.checked;commit()});
 // 다음 문장: 시작 시각을 앞으로 당겨 바로 넘김
 function endNext(){const e=S.end;if(e.t0==null)e.t0=now();const into=((now()-e.t0)/1000)%QUOTE_SEC;e.t0-=(QUOTE_SEC-into)*1000;commit()}
 $('P-end').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
@@ -912,7 +945,7 @@ setInterval(()=>{
     const rem=remainOf(t0,ALLOT[id]);r.querySelector('.t').textContent=fmt(rem);r.querySelector('.t').className='t'+(rem<300?' over':'');r.querySelector('.track i').style.width=Math.max(0,Math.min(1,rem/ALLOT[id]))*100+'%'});
   if(S.mode==='kw')tickKw();
   if(S.mode==='auc')tickAuc();
-  if(S.mode==='end'&&endIdx()!==endCur){endCur=endIdx();renderEnd()}
+  if(S.mode==='end'&&$('qNow'))markEndCur();
   tickBrkC();
 },250);
 function onKey(e){
