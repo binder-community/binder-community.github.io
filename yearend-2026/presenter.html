@@ -862,9 +862,11 @@ document.addEventListener('click',e=>{
     const text=$('fbText').value.trim();if(!text){$('fbText').focus();return}
     const b=$('fbSend');b.disabled=true;$('fbErr').textContent='';
     try{
-      aucConnect();if(!DB)throw new Error(aucErr||'연결 안 됨');
+      // 경매를 연습 저장소(?local)로 열어도 피드백은 늘 서버로 — 그래야 클로드가 읽을 수 있다
+      let fdb;if(AUC_LOCAL)fdb=YearendDB('firebase');else{aucConnect();fdb=DB}
+      if(!fdb)throw new Error(aucErr||'연결 안 됨');
       const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-      await DB.update({['feedback/'+id]:{text,...w,tab:S.mode,notesOpen:S.notes.open??'',theme:S.theme,ua:navigator.userAgent.slice(0,120),ts:DB.TS}});
+      await fdb.update({['feedback/'+id]:{text,...w,tab:S.mode,notesOpen:S.notes.open??'',theme:S.theme,ua:navigator.userAgent.slice(0,120),ts:fdb.TS}});
       fbSet(false);fbBtn.textContent='보냄';setTimeout(()=>fbBtn.textContent='피드백',1800);
     }catch(err){console.warn('피드백 저장 실패',err);$('fbErr').textContent='저장하지 못했어요. 연결을 확인해 주세요.';b.disabled=false}
   };
