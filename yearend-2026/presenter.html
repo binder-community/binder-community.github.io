@@ -482,8 +482,12 @@ function paintEnd(){
   box.innerHTML=show.map((j,n)=>{const q=QUOTES[j],age=show.length-1-n;
     return `<div class="eq${age===0?' cur':''}${endShown!=null&&age===0?' new':''}" data-j="${j}" style="opacity:${[1,.42,.26,.16,.1][age]}"><p>${esc(q.text)}</p><small>${esc(q.book)}</small></div>`}).join('');
   // 남아 있는 줄은 원래 자리에서 새 자리로 미끄러지게
+  // 위로 밀려 잘리는 줄은 아예 숨김 (윗줄 제목 밑에 반쯤 걸려 보이지 않게)
+  const top=box.getBoundingClientRect().top;
+  box.querySelectorAll('.eq').forEach(el=>{if(el.getBoundingClientRect().top<top)el.style.visibility='hidden'});
+  // 남아 있는 줄은 원래 자리에서 새 자리로 미끄러지게 (강제로 한 번 그린 뒤 transition 을 되살림 — 뒤쪽 창에서도 멈추지 않게)
   box.querySelectorAll('.eq').forEach(el=>{const b=before[el.dataset.j];if(b==null)return;const d=b-el.getBoundingClientRect().top;if(!d)return;
-    el.style.transition='none';el.style.transform=`translateY(${d}px)`;requestAnimationFrame(()=>{el.style.transition='';el.style.transform=''})});
+    el.style.transition='none';el.style.transform=`translateY(${d}px)`;void el.offsetHeight;el.style.transition='';el.style.transform=''});
   endShown=key;
 }
 setInterval(()=>{if(S.mode==='kw'||S.mode==='auc')tick();if(S.mode==='end')paintEnd();tickBrk()},250);
