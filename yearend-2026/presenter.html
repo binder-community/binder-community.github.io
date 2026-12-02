@@ -323,7 +323,15 @@ let playMemo={sig:null,list:[]};
 function playList(){
   const sel=QUOTES.filter(qOn),sig=sel.map(qKey).join('\n');if(sig===playMemo.sig)return playMemo.list;
   const pool=sel.slice().sort((a,b)=>qRank(a)-qRank(b)),out=[];
-  while(pool.length){const prev=out.length?out[out.length-1].name:null;let j=pool.findIndex(q=>q.name!==prev);if(j<0)j=0;out.push(pool.splice(j,1)[0])}
+  // 한 사람의 문장이 한 바퀴 안에 고르게 흩어지게: 사람마다 k개를 0~1 사이에 1/k 간격으로 놓고(시작점은 사람마다 해시로 다르게),
+  // 조금씩 흔든 뒤 그 자리 순서대로 줄 세운다. 그다음 바로 앞과 같은 사람·같은 달이면 가까운 뒤 문장과 자리를 바꾼다
+  const R=x=>qRank(x)/4294967296,by={};pool.forEach(q=>(by[q.name]=by[q.name]||[]).push(q));
+  const pos=new Map();Object.values(by).forEach(a=>{const k=a.length,off=R({name:a[0].name,text:'#'});a.forEach((q,i)=>pos.set(q,((i+off+(R(q)-.5)*.5)/k+1)%1))});
+  out.push(...pool.sort((a,b)=>pos.get(a)-pos.get(b)));
+  // 빔에는 세 줄이 같이 보이니까, 두 칸 앞까지 같은 사람·같은 달이 없게 (맨 끝은 다시 맨 앞으로 이어지니 그것도 같이 본다)
+  const n=out.length,hit=(q,p)=>p&&p!==q&&(p.name===q.name||p.m===q.m),bad=(q,i)=>hit(q,out[(i-1+n)%n])||hit(q,out[(i-2+n)%n]);
+  for(let i=0;i<n;i++){if(!bad(out[i],i))continue;
+    for(let d=1;d<8&&i+d<n;d++){if(!bad(out[i+d],i)){out.splice(i,0,out.splice(i+d,1)[0]);break}}}
   playMemo={sig,list:out};return out}
 // 지금 맨 앞 문장 번호 — 시작 시각(S.end.t0)에서 계산하니 빔·미리보기·모아보기가 같은 줄을 보여 준다
 const endIdx=()=>{const e=S.end||{},n=playList().length;if(!n)return 0;return (e.t0==null?0:Math.floor((now()-e.t0)/1000/QUOTE_SEC))%n};
