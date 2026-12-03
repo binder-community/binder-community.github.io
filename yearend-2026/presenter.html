@@ -70,7 +70,7 @@ body.screen{background:var(--desk);overflow:hidden;display:grid;place-items:cent
 .lay-kw{padding:var(--mt) var(--mx) var(--mb);display:flex;flex-direction:column}
 .kw-top{display:flex;justify-content:space-between;align-items:baseline}
 .kw-name{font-weight:700;font-size:3.4cqw;letter-spacing:-.03em;line-height:1}   /* 이름은 오른쪽 위, 키워드만 아래에 크게 */
-.kw-word{font-weight:900;font-size:9cqw;line-height:1.1;letter-spacing:-.045em;margin-top:auto;white-space:nowrap}   /* 한 줄에 다 들어가게: 넘치면 tick()에서 줄임 */
+.kw-word{font-weight:900;font-size:9cqw;line-height:1.1;letter-spacing:-.045em;margin-top:auto;margin-bottom:3cqw;white-space:nowrap}   /* 한 줄에 다 들어가게: 넘치면 tick()에서 줄임. 큰 글자라 아래 여백(--mb)만으론 바닥에 붙어 보여 3cqw 더 띄움 (12-03) */
 .kw-foot{display:flex;align-items:center;gap:2cqw;margin-top:3cqw}
 .kw-clock{font-family:var(--f-mono);font-weight:600;font-size:4.2cqw;letter-spacing:-.04em;line-height:1}
 .kw-clock.over{color:var(--red)}
