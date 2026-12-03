@@ -13,9 +13,10 @@
 //   joins/{iid}/{mid}  true   소개 중에 '참여하기'를 누른 사람
 //   live/{iid}       {price, leader, ts}   올려 부르기 현재값. ts 뒤 HAMMER_MS 동안 아무도 안 올리면 낙찰
 //   results/{iid}    {winner, price}
+//   wants/{iid}/{mid}  true   경매가 끝난 뒤(phase done) 유찰 물건 중 갖고 싶다고 고른 사람 (혼자면 그 사람 것, 여럿이면 가위바위보)
 (function(){
   const ROOT='yearend2026';
-  const HAMMER_MS=5000;                               // 마지막으로 올린 뒤 이만큼 지나면 낙찰
+  const HAMMER_MS=10000;                                                             // 마지막으로 올린 뒤 이만큼 지나면 낙찰
   const CONFIG={apiKey:"AIzaSyCopTRxRtoLSSB6atb2zoOg5D6WgZBdd_w",
     databaseURL:"https://bookclub-event-2026-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"bookclub-event-2026"};
   const TS={'.sv':'timestamp'};                      // 서버 시각 자리표시 (파이어베이스와 같은 모양)
@@ -69,6 +70,8 @@
       }
       if((m=p.match(/^joins\/([^/]+)\/([^/]+)$/)))
         return m[2]===me&&st.phase==='describe'&&st.item===m[1]&&tree.items?.[m[1]]?.owner!==me&&(v===null||(v===true&&remain(me)>=1));
+      if((m=p.match(/^wants\/([^/]+)\/([^/]+)$/)))
+        return m[2]===me&&st.phase==='done'&&!!tree.results?.[m[1]]&&!tree.results[m[1]].winner&&tree.items?.[m[1]]?.owner!==me&&(v===null||v===true);
       if((m=p.match(/^live\/([^/]+)$/))){
         const cur=at(tree,p)||{};
         return !!v&&st.phase==='live'&&st.item===m[1]&&tree.joins?.[m[1]]?.[me]===true&&v.leader===me&&cur.leader!==me

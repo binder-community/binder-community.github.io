@@ -122,6 +122,7 @@ body.screen{background:var(--desk);overflow:hidden;display:grid;place-items:cent
 .share span{font-family:var(--f-mono);font-size:calc(var(--b)*.5);opacity:.7}
 .share b{font-weight:900;font-size:var(--b);line-height:1.25;letter-spacing:-.03em;word-break:keep-all}
 .share small{grid-column:2;font-weight:700;font-size:calc(var(--b)*.6);opacity:.8;margin-top:calc(var(--b)*.15)}
+.share small.want{color:var(--red);opacity:1}   /* 폰에서 고른 사람: 1명이면 '○○ 님께', 여럿이면 가위바위보 */
 /* 경매 숫자 줄: 왼쪽 [참여 · 지금 최고 · 낙찰] | 오른쪽 [남은 시간] — 두 칸이 같은 글자 크기·같은 높이 */
 .b-now{display:grid;grid-template-columns:1fr auto;align-items:end;gap:2cqw;margin-top:auto;padding-top:1.4cqw;border-top:.08cqw solid currentColor}
 .b-lbl{font-family:var(--f-mono);font-weight:600;font-size:1.1cqw;letter-spacing:.14em;opacity:.7}
@@ -513,7 +514,7 @@ function render(){
   const ov=$('ovl');
   if(S.mode==='auc'&&S.auc.share){
     const u=(S.auc.view||{}).unsold||[];
-    ov.classList.toggle('many',u.length>24);ov.innerHTML=`<div class="lbl">03 · 아나바다</div><h2>남은 물건 모아보기</h2><div class="a-owner">다시 한 번 얻은 기회</div><div class="share" style="${shareGrid(u.length)}">${u.map(t=>`<div><span>${String(t.no).padStart(2,'0')}</span><b>${esc(t.title)}</b><small>${esc(t.owner)}</small></div>`).join('')}</div>`;ov.hidden=false;fitShare();
+    ov.classList.toggle('many',u.length>24);ov.innerHTML=`<div class="lbl">03 · 아나바다</div><h2>남은 물건 모아보기</h2><div class="a-owner">다시 한 번 얻은 기회</div><div class="share" style="${shareGrid(u.length)}">${u.map(t=>{const w=t.want||[];return `<div><span>${String(t.no).padStart(2,'0')}</span><b>${esc(t.title)}</b><small>${esc(t.owner)}</small>${w.length?`<small class="want">${w.length===1?esc(w[0])+' 님께':'가위바위보 · '+w.map(esc).join(' ')}</small>`:''}</div>`}).join('')}</div>`;ov.hidden=false;fitShare();
   }else if(S.mode==='auc'&&S.auc.board){
     const r=Object.entries((S.auc.view||{}).pts||{}).sort((a,b)=>b[1]-a[1]);
     ov.classList.remove('many');ov.innerHTML=`<div class="lbl">03 · 아나바다</div><h2>현재 남은 포인트</h2><div class="rank">${r.map(([n,p],i)=>`<div><span>${String(i+1).padStart(2,'0')}</span><span>${esc(n)}</span><b>${p}</b></div>`).join('')}</div>`;ov.hidden=false;
@@ -560,10 +561,10 @@ function tick(){
       body=`<div class="b-now">${cell('참여',`<div class="b-val">${(v.joins||[]).length}<span>명</span></div>`)}${cell('소개',`<div class="b-val">${fmt(left)}</div>`,'r')}</div>
         <div class="b-bar"><i style="width:${left/DESC_SEC*100}%"></i></div><div class="b-people">${people}</div>`;
     }else if(a.phase===1){
-      const L=v.live||{price:0,leader:''},left=L.leader?Math.max(0,5000-(srv()-L.ts)):null;
+      const L=v.live||{price:0,leader:''},left=L.leader?Math.max(0,HAMMER_WAIT()-(srv()-L.ts)):null;
       body=`<div class="b-now">${cell('지금 최고',`<div class="b-val red">${L.price}<span>점</span><span class="b-who">${esc(L.leader)}</span></div>`)}
         ${cell('낙찰까지',`<div class="b-val ${left!=null&&left<=2000?'red':''}">${left==null?'–':Math.ceil(left/1000)}<span>초</span></div>`,'r')}</div>
-        <div class="b-bar ${left!=null&&left<=2000?'low':''}"><i style="width:${left==null?0:left/50}%"></i></div><div class="b-people">${people}</div>`;
+        <div class="b-bar ${left!=null&&left<=2000?'low':''}"><i style="width:${left==null?0:left/HAMMER_WAIT()*100}%"></i></div><div class="b-people">${people}</div>`;
     }else{
       const r=v.result;
       if(r&&r.pass)body=`<span class="stamp pass">유찰</span>`;
@@ -777,7 +778,7 @@ async function eventStart(){
   if(!DB||!aucAdmin){alert('먼저 03 경매 탭에서 진행자 키로 들어가 주세요. 물건·입찰 기록을 지우려면 필요해요.');return}
   try{
     const mem=(await DB.get('members'))||{},ded=((await DB.get('reg'))||{}).deducted||{};
-    const up={items:null,photos:null,joins:null,live:null,results:null,state:{phase:'idle',item:'',endsAt:0},reg:{closed:false}};
+    const up={items:null,photos:null,joins:null,live:null,results:null,wants:null,state:{phase:'idle',item:'',endsAt:0},reg:{closed:false}};
     Object.entries(mem).forEach(([mid,m])=>{const base=(m.points||0)+(ded[mid]?10:0);up['members/'+mid+'/points']=base;up['members/'+mid+'/remaining']=base});
     await DB.update(up);
   }catch(e){alert('파이어베이스 기록을 지우지 못했어요: '+(e.code||e.message)+'\n진행판은 그대로 두었어요.');return}
@@ -883,10 +884,12 @@ function tickKw(){const k=S.kw,c=$('kwClock');if(!c)return;c.textContent=k.cur<0
 
 /* 03 경매 — 폰과 같은 데이터(파이어베이스, ?local 이면 이 컴퓨터 연습 저장소)를 읽고 쓴다
    등록: 폰에서 각자 올림 → 19:15 '등록 마감'(물건 없는 사람 기본 10점 빠짐, 출품 순서 섞기)
-   물건마다: 소개 30초(폰에서 '참여하기') → 올려 부르기(1점씩, 마지막으로 올린 뒤 5초 동안 없으면 낙찰) → 공개 */
+   물건마다: 소개 30초(폰에서 '참여하기') → 올려 부르기(1점씩, 마지막으로 올린 뒤 10초 동안 없으면 낙찰) → 공개 */
 const AUC_LOCAL=/[?&]local\b/.test(location.search);
 let DB=null,aucAdmin=false,aucErr='';
-const C={items:{},members:{},results:{},reg:{},joins:{},live:null,photo:''};   // 데이터 사본
+// 빔 창은 데이터에 직접 붙지 않으니(진행자 화면이 넘겨줌) 낙찰 대기 시간을 따로 알아야 함 — phone/db.js HAMMER_MS 와 같은 값
+function HAMMER_WAIT(){try{return DB?DB.HAMMER_MS:10000}catch(e){return 10000}}   // DB 가 아직 선언 전이어도 안전하게
+const C={items:{},members:{},results:{},reg:{},joins:{},live:null,photo:'',wants:{}};   // 데이터 사본
 let offCur=[],watchedItem=null,lastBids={},finalizing=false;
 const PH=['describe','live','reveal'];
 const allItems=()=>Object.entries(C.items).filter(([,v])=>v).map(([iid,v])=>Object.assign({iid},v));
@@ -924,6 +927,7 @@ function aucConnect(){
   DB.on('members',v=>{C.members=v||{};aucSync()});
   DB.on('results',v=>{C.results=v||{};aucSync()});
   DB.on('reg',v=>{C.reg=v||{};aucSync()});
+  DB.on('wants',v=>{C.wants=v||{};aucSync()});   // 경매 끝 뒤 남은 물건 나눔: 폰에서 고른 사람
 }
 function watchCur(iid){
   if(iid===watchedItem)return;
@@ -948,7 +952,7 @@ function aucSync(){
     live:L?{price:L.price||0,leader:L.leader?nameOf(L.leader):'',ts:L.ts||0}:null,
     result:r?(r.winner?{winner:nameOf(r.winner),price:r.price}:{pass:true}):null,
     pts:Object.fromEntries(Object.values(C.members).map(m=>[m.name,m.remaining])),
-    unsold:list.map((t,i)=>({no:i+1,title:t.title,owner:nameOf(t.owner),r:C.results[t.iid]})).filter(t=>t.r&&!t.r.winner).map(({no,title,owner})=>({no,title,owner})),
+    unsold:list.map((t,i)=>({no:i+1,title:t.title,owner:nameOf(t.owner),r:C.results[t.iid],want:Object.keys(C.wants[t.iid]||{}).filter(mid=>C.wants[t.iid][mid]).map(nameOf)})).filter(t=>t.r&&!t.r.winner).map(({no,title,owner,want})=>({no,title,owner,want})),
     reg:{closed:!!C.reg.closed,count:allItems().length,people:owners.size}};
   commit(true);
 }
@@ -1109,7 +1113,7 @@ function tickAuc(){
   if(a.phase===1){
     const L=C.live||{},left=L.leader?Math.max(0,DB.HAMMER_MS-(DB.now()-L.ts)):null;
     if(t)t.textContent=left==null?'–':Math.ceil(left/1000)+'초';
-    // 마지막으로 올린 뒤 5초(+여유 0.3초)가 지나면 자동 낙찰
+    // 마지막으로 올린 뒤 10초(+여유 0.3초)가 지나면 자동 낙찰
     if(aucAdmin&&L.leader&&DB.now()>L.ts+DB.HAMMER_MS+300&&!finalizing)aucHammer().then(aucSync).catch(e=>{aucErr='낙찰을 기록하지 못했어요: '+(e.code||e.message);render()});
   }
 }
