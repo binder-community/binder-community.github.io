@@ -97,6 +97,9 @@ h1 em b{color:var(--red);font-weight:600}
 .crowd b{font-family:var(--f-mono);font-weight:600;font-size:36px;line-height:1;letter-spacing:-.04em;color:var(--overprint)}
 .crowd b small{font-family:var(--f-sans);font-size:16px;font-weight:700;letter-spacing:0;margin-left:3px;color:var(--brown)}
 .crowd + .submit{margin-top:0}
+/* 소개 중: 내 점수·참여 수는 빼고(점수는 위 배지, 참여 수는 빔에 나옴) 안내 한 줄 + 버튼 (12-04) */
+.joinhint{margin-top:auto;font-size:15px;line-height:1.5;color:var(--brown);word-break:keep-all}
+.joinhint + .submit{margin-top:12px}
 .now{display:flex;align-items:baseline;gap:6px;margin-top:4px}
 .now b{font-family:var(--f-mono);font-weight:600;font-size:88px;line-height:.95;letter-spacing:-.05em;color:var(--red)}
 .now span{font-weight:700;font-size:22px;color:var(--brown)}
@@ -353,7 +356,8 @@ function drawAuc(){
   if(state.phase==='break')h=`<h1>쉬는 시간</h1>`;
   else if(state.phase==='describe'){
     if(mine)h=`<h1><em>${no}</em>${esc(t.title)}</h1>${photo('내 물건')}`;
-    else h=`<h1><em>${no}</em>${esc(t.title)}</h1>${photo(given((members[t.owner]||{}).name)+' 님의 물건')}${crowd}
+    else h=`<h1><em>${no}</em>${esc(t.title)}</h1>${photo(given((members[t.owner]||{}).name)+' 님의 물건')}
+      <p class="joinhint">소개를 듣는 동안 아나바다에 참여하고 싶다면 버튼을 눌러주세요.</p>
       <button class="submit ${joined?'':'fill'}" id="join" ${!joined&&(m.remaining??0)<1?'disabled':''}>${joined?'참여 취소':'참여하기'}</button>`;
   }
   else if(state.phase==='live'){
