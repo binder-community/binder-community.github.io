@@ -59,6 +59,20 @@ body.screen{background:var(--desk);overflow:hidden;display:grid;place-items:cent
 .eq.cur p{font-weight:900;font-size:calc(3.2cqw*var(--k,1));line-height:1.38}
 .eq.cur small{font-size:1.2cqw}
 .eq.new{animation:npIn 1.2s both}
+.end-intro{position:absolute;inset:0;z-index:2;background:var(--desk) var(--grain);color:var(--ink);padding:var(--mt) var(--mx) var(--mb);display:grid;grid-template-columns:34cqw 1fr;grid-template-rows:auto 1fr;column-gap:5.4cqw}
+.end-intro .ei-top{grid-column:1/-1;display:flex;justify-content:space-between;font-family:var(--f-mono);font-weight:600;font-size:1.1cqw;letter-spacing:.14em;opacity:.7}
+.end-intro .ei-col{align-self:end;animation:npIn 1.2s .2s both}
+.end-intro h3{margin:0 0 2cqw;font-weight:900;font-size:3.6cqw;letter-spacing:-.04em;line-height:1.15}
+.end-intro table{border-collapse:collapse;width:100%;font-family:var(--f-mono);font-weight:600;font-size:1.35cqw;letter-spacing:.06em}
+.end-intro td{border-top:.08cqw solid currentColor;padding:.75cqw 0;vertical-align:top}
+.end-intro td:first-child{width:9cqw;opacity:.7}
+.end-intro td:last-child{text-align:right}
+.end-intro td.names{font-family:var(--f-sans,inherit);font-weight:500;letter-spacing:0;text-align:left;line-height:1.6;word-break:keep-all}
+.end-intro .ei-after{align-self:stretch;display:flex;flex-direction:column;justify-content:flex-end;border-left:.08cqw solid currentColor;padding-left:3.4cqw;margin-top:2cqw}
+.end-intro .ei-after small{font-family:var(--f-mono);font-weight:600;font-size:1.1cqw;letter-spacing:.14em;opacity:.7;margin-bottom:1.6cqw;animation:npIn 1s 1s both}
+.end-intro .ei-after p{margin:0 0 1.5cqw;font-weight:700;font-size:2cqw;line-height:1.6;letter-spacing:-.02em;word-break:keep-all}
+.end-intro .ei-after p:nth-of-type(1){animation:npIn 1.2s 1.4s both}
+.end-intro .ei-after p:nth-of-type(2){animation:npIn 1.2s 2.4s both;color:var(--red);font-weight:900}
 .end-foot{display:flex;justify-content:space-between;align-items:baseline;border-top:.08cqw solid currentColor;padding-top:1.2cqw;font-family:var(--f-mono);font-weight:600;font-size:1.3cqw;letter-spacing:.06em}
 .lay-talk{background:#000;display:grid;place-items:center}
 .lay-talk img{width:100%;height:100%;object-fit:contain;display:block}
@@ -315,7 +329,11 @@ const KW_SEC=180, DESC_SEC=30, BID_SEC=30;
 const MODES=['notes','talk','kw','auc','end'];
 // 마무리: 경매까지 끝난 뒤 빔에 남겨 두는 마지막 화면 (숫자는 data/event.json 의 stats)
 // 숫자: 2026년 1~11월 독후감 제출폼 219편 본문 글자 수(공백 포함), 12-02 다시 셈
-const END={label:'2026 기획자의 독서',foot:'올해 우리가 쓴 문장 (총 219편, 399,301자)'};
+const END={label:'2026 기획자의 독서',foot:'올해 우리가 쓴 문장 (총 219편, 399,301자)',
+  // 마무리 인트로(판권면): 들어갈 때 먼저 뜨고, → 로 문장 화면으로. 문장 수는 독후감 219편을 마침표·줄바꿈 기준으로 센 추정값
+  colophon:[['기간','2026.01 — 11'],['독후감','219편'],['문장','7,673개'],['글자','399,301자']],
+  names:['김도영','배수연','김지아','이주영','임수빈','주훈평','강세리','배윤주','안예지','차지현','김규원','신혜숙','유승선','조은별','송수원','윤소정'],
+  after:['많이 쓰고 많이 지운 한 해였을 겁니다. 내년에는 조금 더 자주 쓰고, 자주 나눌 수 있는 한 해가 되기를 바라요.','올 한 해 기획자의 독서에 함께 해주신 멤버 여러분, 진심으로 고맙습니다.']};
 const QUOTE_SEC=8;          // 한 문장이 맨 앞에 머무는 시간(초)
 // 빔에 나갈 문장 = 진행판에서 체크한 것 (S.qpick 에 고친 것만 담고, 없으면 quotes.js 의 on 값)
 const qKey=q=>q.name+'|'+q.text.slice(0,30);
@@ -410,7 +428,7 @@ document.body.innerHTML=`<div class="stage" id="stage">
   <div class="layer lay-talk" id="L-talk" hidden></div>
   <div class="layer lay-kw" id="L-kw" hidden></div>
   <div class="layer lay-auc" id="L-auc" hidden></div>
-  <div class="layer lay-end" id="L-end" hidden><small>${END.label}</small><div class="end-lines" id="endLines"></div><div class="end-foot"><span>${END.foot}</span></div></div>
+  <div class="layer lay-end" id="L-end" hidden><div class="end-intro" id="endIntro" hidden></div><small>${END.label}</small><div class="end-lines" id="endLines"></div><div class="end-foot"><span>${END.foot}</span></div></div>
   <div class="ovl" id="ovl" hidden></div>
   <div class="ovl brk" id="brk" hidden></div>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="worn" x="-10%" y="-10%" width="120%" height="120%">
@@ -592,8 +610,16 @@ function qBreaks(q,box){const k=qKey(q)+'|'+box.clientWidth;if(qBrkCache[k])retu
   if(one<=avail*1.18){t.remove();out.k=one>avail?Math.floor(avail/one*1000)/1000:1;return qBrkCache[k]=out}
   sg.forEach((x,i)=>{if(i&&x.getBoundingClientRect().top>sg[i-1].getBoundingClientRect().top+2)out.push(i)});t.remove();return qBrkCache[k]=out}
 let endShown=null;
+let endIntroOn=false;
 function paintEnd(){
   if(S.mode!=='end')return;
+  // 인트로(판권면)는 켜질 때 한 번만 그린다 — 다시 그리면 글이 나타나는 움직임이 처음부터 다시 돌아서
+  const intro=!!(S.end&&S.end.intro),ei=$('endIntro');
+  if(intro!==endIntroOn){endIntroOn=intro;ei.hidden=!intro;
+    ei.innerHTML=intro?`<div class="ei-top"><span>${END.label}</span><span>판권</span></div>
+      <div class="ei-col"><h3>2026<br>기획자의 독서</h3><table>${END.colophon.map(([k,v])=>`<tr><td>${k}</td><td>${v}</td></tr>`).join('')}<tr><td>함께 쓴 사람</td><td class="names">${END.names.join(' ')}</td></tr></table></div>
+      <div class="ei-after"><small>후기</small>${END.after.map(t=>`<p>${esc(t)}</p>`).join('')}</div>`:''}
+  if(intro)return;
   const L=playList();if(!L.length){$('endLines').innerHTML='';endShown=null;return}
   const i=endIdx(),key=i+'|'+S.theme+'|'+qKey(L[i]);if(key===endShown)return;
   const box=$('endLines'),before={};box.querySelectorAll('.eq').forEach(el=>before[el.dataset.j]=el.getBoundingClientRect().top);
@@ -658,10 +684,10 @@ function commit(sys){S.rev=now()+Math.random();if(!sys)S.urev=S.rev;localStorage
   try{MINI.querySelector('iframe').contentWindow.postMessage({type:'state',S},'*')}catch(e){}
   render()}
 function setMode(m){
-  S.mode=m;
+  const prev=S.mode;S.mode=m;
   // 탭만 눌러서는 시계가 가지 않게: 01 발표만 지금 순서일 때 들어가면 시작. 02·03은 앞 순서의 '프로그램 완료'로 시작 시각이 정해짐
   if(m==='talk'&&S.talk.t0==null&&S.prog.cur===0)S.talk.t0=now();
-  if(m==='end'){S.end=S.end||{t0:null};if(S.end.t0==null)S.end.t0=now()}
+  if(m==='end'){S.end=S.end||{t0:null};if(prev!=='end')S.end.intro=true;if(!S.end.intro&&S.end.t0==null)S.end.t0=now()}   // 다른 탭에서 들어오면 판권면 인트로부터
   commit();
 }
 // '전체'는 진행판에서만 보는 칸 — 빔 화면은 그대로 두고, 다른 탭을 누르면 닫힌다
@@ -760,20 +786,25 @@ function renderEnd(){
     <div class="qnow" id="qNow"></div>
     <div class="qlist">${names.map(n=>{const qs=by[n].slice().sort((a,b)=>a.m-b.m);
       return `<h4>${esc(n)} <small>(${qs.filter(qOn).length}개)</small></h4>`+qs.map(q=>`<label data-k="${esc(qKey(q))}"><input type="checkbox" ${qOn(q)?'checked':''}><span>${esc(q.text)}<small>${q.m}월 · ${esc(q.book)}</small></span></label>`).join('')}).join('')||'<div class="hint">아직 문장이 없어요 (data/quotes.js)</div>'}</div>
-    <div class="row"><button class="btn" data-q="restart">처음부터</button><button class="btn main" data-q="next">다음 문장<span class="key">→</span></button></div></div>`;
+    <div class="row"><button class="btn" data-q="intro">인트로 다시</button><button class="btn" data-q="restart">문장 처음부터</button><button class="btn main" data-q="next">${S.end&&S.end.intro?'문장 시작':'다음 문장'}<span class="key">→</span></button></div></div>`;
   $('P-end').querySelector('.qlist').scrollTop=keep;endCur=-1;markEndCur()}
 // 8초마다 목록 전체를 다시 그리면 체크하다가 스크롤이 튀니, 지금 줄 표시만 바꾼다
 let endCur=-1;
-function markEndCur(){const L=playList(),i=endIdx();if(i===endCur&&$('qNow').dataset.n==L.length)return;endCur=i;
+function markEndCur(){
+  if(S.end&&S.end.intro){if($('qNow').dataset.n==='intro')return;$('qNow').dataset.n='intro';endCur=-1;
+    $('qNow').innerHTML='<span>지금 빔</span>인트로 (판권면)<small>→ 를 누르면 올해의 문장이 첫 줄부터 흘러요</small>';$('P-end').querySelectorAll('.qlist label.on').forEach(l=>l.classList.remove('on'));return}
+  const L=playList(),i=endIdx();if(i===endCur&&$('qNow').dataset.n==L.length)return;endCur=i;
   const q=L[i],k=q?qKey(q):'';$('qNow').dataset.n=L.length;
   $('qNow').innerHTML=q?`<span>지금 빔</span>${esc(q.text)}<small>${q.m}월 · ${esc(q.book)} · ${esc(q.name)}</small>`:'<span>지금 빔</span>체크한 문장이 없어요';
   $('P-end').querySelectorAll('.qlist label').forEach(l=>l.classList.toggle('on',l.dataset.k===k))}
 $('P-end').addEventListener('change',e=>{const l=e.target.closest('label[data-k]');if(!l)return;
   S.qpick=S.qpick||{};S.qpick[l.dataset.k]=e.target.checked;commit()});
 // 다음 문장: 시작 시각을 앞으로 당겨 바로 넘김
-function endNext(){const e=S.end;if(e.t0==null)e.t0=now();const into=((now()-e.t0)/1000)%QUOTE_SEC;e.t0-=(QUOTE_SEC-into)*1000;commit()}
+function endNext(){const e=S.end;if(e.intro){e.intro=false;e.t0=now();commit();return}   // 인트로에서 → 는 문장 첫 줄부터 시작
+  if(e.t0==null)e.t0=now();const into=((now()-e.t0)/1000)%QUOTE_SEC;e.t0-=(QUOTE_SEC-into)*1000;commit()}
 $('P-end').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.q==='restart'){S.end.t0=now();commit()}
+  if(b.dataset.q==='restart'){S.end.intro=false;S.end.t0=now();commit()}
+  if(b.dataset.q==='intro'){S.end.intro=true;commit()}
   if(b.dataset.q==='next')endNext()});
 
 /* 01 발표 */
