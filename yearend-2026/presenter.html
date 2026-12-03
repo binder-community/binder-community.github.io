@@ -1121,7 +1121,7 @@ function onKey(e){
   else if(S.mode==='end'){if(k==='ArrowRight'){e.preventDefault();endNext()}}
 }
 addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,textarea'))return;onKey(e)});
-commit();
+commit(true);   // 열 때 한 번 저장 — 사람이 누른 게 아니라서 urev 는 그대로(안 그러면 새 컴퓨터가 열자마자 '가장 최근'이 되어 서버 상태를 덮음)
 
 /* ═══ 피드백 ═══
    '피드백'을 켜고 화면을 누르면, 누른 자리의 글자·위치·진행 상태를 메모와 함께 서버 feedback/ 에 남긴다.
