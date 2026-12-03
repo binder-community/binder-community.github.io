@@ -151,6 +151,10 @@ body.screen{background:var(--desk);overflow:hidden;display:grid;place-items:cent
 .rank div span:first-child{font-family:var(--f-mono);font-size:1.2cqw;opacity:.7;align-self:center}
 .rank div b{font-family:var(--f-mono);text-align:right}
 .ovl.brk{z-index:30}
+.bk-title{font-weight:900;font-size:3cqw;letter-spacing:-.03em;margin-top:2cqw}
+.bk-sub{font-weight:700;font-size:1.6cqw;margin-top:.6cqw;opacity:.85}
+.bk-clock{font-size:17cqw;letter-spacing:-.06em;line-height:.9;margin-top:auto}
+.bk-next{margin-top:2.6cqw;font-weight:700;font-size:2.2cqw;line-height:1;letter-spacing:-.02em;opacity:.55;padding-right:26cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:-.16cqw}   /* 글자 바닥선 = 오른쪽 QR 아래끝 */
 .shint{position:absolute;inset:auto 2cqw 1.6cqw auto;z-index:40;font-family:var(--f-mono);font-size:1.1cqw;letter-spacing:.06em;opacity:.75;transition:opacity .6s;text-align:right}
 
 /* ═════════════ 진행자 화면 ═════════════ */
@@ -528,7 +532,10 @@ function render(){
   paintNotes();syncNotes();tick();
   const b=$('brk');b.hidden=!S.brk;
   if(S.brk){const d=BREAKS[S.brk.from]||BREAKS.auc;
-    b.innerHTML=`<div class="lbl">쉬는 시간</div><h2 style="margin-top:auto">${esc(d.title)}</h2>${d.sub?`<div class="a-owner">${esc(d.sub)}</div>`:''}<div class="a-clock" id="brkClock"></div><div class="a-owner" style="margin-top:1.4cqw;opacity:.75">${(()=>{const nx=S.brk.from==='auc'&&(S.auc.view||{}).next;return nx?`다음 물건 : ${String(nx.no).padStart(2,'0')} ${esc(nx.title)} · ${esc(nx.owner)}`:`다음 순서 : ${esc(d.next)}`})()}</div>`;tickBrk()}
+    // 쉬는 시간 (12-04 시안 C): 남은 시간을 크게, '다음은?'은 한 줄로 흐리게. 마지막 줄 아래끝을 오른쪽 아래 QR 아래끝과 맞춤
+    const nx=S.brk.from==='auc'&&(S.auc.view||{}).next;
+    const next=nx?`${String(nx.no).padStart(2,'0')} ${esc(nx.title)} · ${esc(nx.owner)} 님의 물건`:esc(d.next);
+    b.innerHTML=`<div class="lbl">쉬는 시간</div><div class="bk-title">${esc(d.title)}</div>${d.sub?`<div class="bk-sub">${esc(d.sub)}</div>`:''}<div class="a-clock bk-clock" id="brkClock"></div><div class="bk-next">다음은? ${next}</div>`;tickBrk()}
 }
 // 8개까지 2칸, 18개까지 3칸, 그 넘으면 4칸. 줄이 많아지면 글자를 줄여서 목록 높이가 화면의 절반 남짓(약 28cqw)을 넘지 않게
 // 시작 크기만 정하고, 실제로 넘치는지는 fitShare()가 그려 보고 줄인다

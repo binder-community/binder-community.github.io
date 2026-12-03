@@ -488,6 +488,12 @@ if(DEMO){
   }
   // 진행판과 같은 방식: 물건 없는 사람은 기본 10점 빼고, 같은 사람 물건이 연달아 나오지 않게 사람별로 돌아가며 섞음
   async function closeReg(){
+    // 직접 등록하지 않고 마감으로 넘어가도, 내 물건이 있다고 치고 채워 넣음 (마감 뒤 화면·내 물건 차례를 볼 수 있게)
+    if(!Object.values(items).some(t=>t&&t.owner===me.id)){
+      const mineSeed=SEED_ITEMS.filter(([o])=>o===me.id),pick=mineSeed.length?mineSeed:[[me.id,'시집 두 권',''],[me.id,'마스킹테이프 묶음','7개']],up={};
+      pick.slice(0,3).forEach(([,title,desc],k)=>{up['items/'+me.id+'_'+(k+1)]={owner:me.id,title,desc,pos:'50% 50%'};up['photos/'+me.id+'_'+(k+1)]=samplePhoto(k+7)});
+      await DB.update(up);
+    }
     const by={};Object.entries(items).filter(([,t])=>t).sort((a,b)=>a[0]<b[0]?-1:1).forEach(([iid,t])=>(by[t.owner]=by[t.owner]||[]).push(iid));
     const seq=[],owners=shuffle(Object.keys(by));
     for(let r=0;r<3;r++)shuffle(owners.slice()).forEach(o=>{if(by[o][r])seq.push({iid:by[o][r],o})});
@@ -541,8 +547,13 @@ if(DEMO){
     await new Promise(r=>setTimeout(r,200));
     const its=(await DB.get('items'))||{},mem=(await DB.get('members'))||{},res=(await DB.get('results'))||{},up={};
     const left={};Object.entries(mem).forEach(([mid,m])=>left[mid]=m.remaining??0);
+    let mineWon=Object.values(res).filter(r=>r&&r.winner===me.id).length;
     Object.keys(its).filter(iid=>its[iid].order&&!res[iid]).forEach(iid=>{
-      const price=rand(1,8),who=shuffle(Object.keys(left).filter(mid=>mid!==its[iid].owner&&mid!==me.id&&left[mid]>=price))[0];
+      const price=rand(1,8);
+      // 데모라서 나도 남은 물건 중 두어 개는 받게 (마지막 화면에 '내가 받은 물건'이 보이게)
+      const meToo=its[iid].owner!==me.id&&mineWon<2&&left[me.id]>=price;
+      const who=meToo?me.id:shuffle(Object.keys(left).filter(mid=>mid!==its[iid].owner&&mid!==me.id&&left[mid]>=price))[0];
+      if(meToo){mineWon++;left[me.id]-=price;up['results/'+iid]={winner:me.id,price};return}
       if(!who||Math.random()<.25){up['results/'+iid]={winner:null,price:0};return}   // 넷 중 하나는 유찰로 남겨서 나눔 화면도 보이게
       left[who]-=price;up['results/'+iid]={winner:who,price};
     });
