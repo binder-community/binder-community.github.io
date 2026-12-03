@@ -76,14 +76,18 @@ body.screen{background:var(--desk);overflow:hidden;display:grid;place-items:cent
 .kw-clock.over{color:var(--red)}
 .kw-bar{flex:1;height:.4cqw;background:color-mix(in srgb,var(--ink) 18%,transparent);position:relative}
 .kw-bar i{position:absolute;left:0;top:0;bottom:0;background:var(--ink)}
-.kw-idle{margin:auto;text-align:center;font-weight:900;font-size:5cqw;letter-spacing:-.04em}
+.kwa-h{font-weight:900;font-size:5cqw;letter-spacing:-.04em;line-height:1.05;margin-top:1.4cqw}
+.kwa{margin-top:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:3cqw;border-top:.1cqw solid currentColor}
+.kwa div{padding:1.3cqw 0 1.1cqw;border-bottom:.08cqw solid color-mix(in srgb,var(--ink) 30%,transparent);min-width:0}
+.kwa small{display:block;font-weight:700;font-size:1.3cqw;opacity:.75}
+.kwa b{display:block;font-weight:900;font-size:2.8cqw;line-height:1.15;letter-spacing:-.04em;white-space:nowrap;margin-top:.3cqw}
 /* 경매 */
 /* 경매: 맨 위 작은 글씨 한 줄 → 아래에 사진 | 글자. 사진 위·아래 끝 = 물건 이름 윗줄 · 참여자 줄 아랫줄 */
 .lay-auc{padding:var(--mt) var(--mx) var(--mb);display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:2.2cqw 4cqw}
 .lay-auc>.a-no{grid-column:1/-1}
 .a-photo{height:100%;aspect-ratio:4/5;border:.1cqw solid var(--ink);background:repeating-linear-gradient(45deg,color-mix(in srgb,var(--ink) 10%,transparent) 0 .8cqw,transparent .8cqw 1.6cqw) center/cover;display:grid;place-items:center;font-family:var(--f-mono);font-size:1cqw}
 .a-main{display:flex;flex-direction:column;min-width:0;position:relative}
-.a-name{font-weight:900;font-size:6cqw;line-height:1.05;letter-spacing:-.045em;margin-top:-.9cqw}   /* 글자 윗선을 사진 윗선에 맞춤 */
+.a-name{font-weight:900;font-size:6cqw;line-height:1.05;letter-spacing:-.045em;margin-top:-.9cqw;word-break:keep-all;text-wrap:balance}   /* 글자 윗선을 사진 윗선에 맞춤 */
 .a-owner{font-weight:700;font-size:1.8cqw;margin-top:1.2cqw}
 .a-phase{margin-top:auto;font-family:var(--f-mono);font-weight:600;font-size:1.3cqw;letter-spacing:.14em;display:flex;gap:1.6cqw;border-bottom:.08cqw solid currentColor;padding-bottom:.8cqw}
 .a-phase span{opacity:.4}.a-phase span.on{opacity:1;box-shadow:inset 0 -.25cqw 0 currentColor}
@@ -91,6 +95,8 @@ body.screen{background:var(--desk);overflow:hidden;display:grid;place-items:cent
 .a-price{font-weight:900;font-size:13cqw;line-height:.9;letter-spacing:-.05em;color:var(--red);margin-top:1cqw}
 .a-win{font-weight:900;font-size:3.4cqw;letter-spacing:-.03em;margin-top:1cqw}
 .stamp{position:absolute;right:0;bottom:3.6cqw;font-weight:900;font-size:5.6cqw;line-height:1;color:var(--red);border:.55cqw solid var(--red);padding:.7cqw 1.6cqw .9cqw;transform:rotate(-8deg);letter-spacing:.08em;mix-blend-mode:multiply;filter:url(#worn);opacity:.9}
+.stamp.pass{color:var(--blue,#0078BF);border-color:var(--blue,#0078BF)}
+.stage[data-theme=dark] .stamp{mix-blend-mode:normal}   /* 어두운 바탕에 곱하기로 찍으면 잉크가 거의 검게 묻혀서 */
 .stamp.pop{animation:stamp .5s both}
 @keyframes stamp{0%{transform:rotate(-13deg) scale(2.6);opacity:0;animation-timing-function:cubic-bezier(.6,0,1,.6)}
   45%{transform:rotate(-8deg) scale(.93);opacity:.9;animation-timing-function:ease-out}
@@ -98,7 +104,8 @@ body.screen{background:var(--desk);overflow:hidden;display:grid;place-items:cent
 /* 자유 나눔 (유찰 물건) */
 /* 남은 물건 수에 따라 칸 수(--cols)·줄 수(--rows)·글자 크기(--b)를 정해서 몇 개가 나와도 아래 여백이 남게 — shareGrid() */
 .share{margin-top:2.4cqw;display:grid;grid-template-columns:repeat(var(--cols,2),minmax(0,1fr));grid-template-rows:repeat(var(--rows,1),auto);grid-auto-flow:column;column-gap:4cqw;border-top:.1cqw solid currentColor;align-content:start}
-.share div{display:grid;grid-template-columns:calc(var(--b)*1.7) minmax(0,1fr);align-items:baseline;padding:calc(var(--b)*.4) 0;border-bottom:.08cqw solid color-mix(in srgb,var(--ink) 30%,transparent)}
+.share div{display:grid;grid-template-columns:calc(var(--b)*1.7) minmax(0,1fr);align-items:baseline;align-content:start;padding:calc(var(--b)*.4) 0;border-bottom:.08cqw solid color-mix(in srgb,var(--ink) 30%,transparent)}
+.ovl.many h2{font-size:3.4cqw}   /* 남은 물건이 25개 넘으면 제목을 줄여 목록 자리를 넓힘 */
 .share span{font-family:var(--f-mono);font-size:calc(var(--b)*.5);opacity:.7}
 .share b{font-weight:900;font-size:var(--b);line-height:1.25;letter-spacing:-.03em;word-break:keep-all}
 .share small{grid-column:2;font-weight:700;font-size:calc(var(--b)*.6);opacity:.8;margin-top:calc(var(--b)*.15)}
@@ -471,6 +478,7 @@ function render(){
   const th=THEMES[S.theme];
   document.body.style.setProperty('--desk',th.desk);
   stage.style.setProperty('--desk',th.desk);stage.style.setProperty('--ink',inkOn(th.desk));
+  stage.style.setProperty('--blue',S.theme==='dark'?'#5AA9E6':'#0078BF');stage.dataset.theme=S.theme;   // 유찰 도장: 리소 Blue 잉크 (다크에선 밝게 해야 보임)
   MODES.forEach(m=>$('L-'+m).hidden=S.mode!==m);
   if(S.mode==='end'){endShown=null;paintEnd()}
   // 발표
@@ -483,10 +491,10 @@ function render(){
   const ov=$('ovl');
   if(S.mode==='auc'&&S.auc.share){
     const u=(S.auc.view||{}).unsold||[];
-    ov.innerHTML=`<div class="lbl">03 · 아나바다</div><h2>남은 물건 모아보기</h2><div class="a-owner">다시 한 번 얻은 기회</div><div class="share" style="${shareGrid(u.length)}">${u.map(t=>`<div><span>${String(t.no).padStart(2,'0')}</span><b>${esc(t.title)}</b><small>${esc(t.owner)}</small></div>`).join('')}</div>`;ov.hidden=false;
+    ov.classList.toggle('many',u.length>24);ov.innerHTML=`<div class="lbl">03 · 아나바다</div><h2>남은 물건 모아보기</h2><div class="a-owner">다시 한 번 얻은 기회</div><div class="share" style="${shareGrid(u.length)}">${u.map(t=>`<div><span>${String(t.no).padStart(2,'0')}</span><b>${esc(t.title)}</b><small>${esc(t.owner)}</small></div>`).join('')}</div>`;ov.hidden=false;fitShare();
   }else if(S.mode==='auc'&&S.auc.board){
     const r=Object.entries((S.auc.view||{}).pts||{}).sort((a,b)=>b[1]-a[1]);
-    ov.innerHTML=`<div class="lbl">03 · 아나바다</div><h2>현재 남은 포인트</h2><div class="rank">${r.map(([n,p],i)=>`<div><span>${String(i+1).padStart(2,'0')}</span><span>${esc(n)}</span><b>${p}</b></div>`).join('')}</div>`;ov.hidden=false;
+    ov.classList.remove('many');ov.innerHTML=`<div class="lbl">03 · 아나바다</div><h2>현재 남은 포인트</h2><div class="rank">${r.map(([n,p],i)=>`<div><span>${String(i+1).padStart(2,'0')}</span><span>${esc(n)}</span><b>${p}</b></div>`).join('')}</div>`;ov.hidden=false;
   }else ov.hidden=true;
   const rg=(S.auc.view||{}).reg,regOpen=rg&&!rg.closed;
   $('regbox').hidden=!(S.brk||regOpen&&S.mode==='notes'&&shownOpen==null&&S.notes.open==null);
@@ -500,12 +508,19 @@ function render(){
     b.innerHTML=`<div class="lbl">쉬는 시간</div><h2 style="margin-top:auto">${esc(d.title)}</h2>${d.sub?`<div class="a-owner">${esc(d.sub)}</div>`:''}<div class="a-clock" id="brkClock"></div><div class="a-owner" style="margin-top:1.4cqw;opacity:.75">다음 순서 : ${esc(d.next)}</div>`;tickBrk()}
 }
 // 8개까지 2칸, 18개까지 3칸, 그 넘으면 4칸. 줄이 많아지면 글자를 줄여서 목록 높이가 화면의 절반 남짓(약 28cqw)을 넘지 않게
-function shareGrid(n){const cols=n<=8?2:n<=18?3:4,rows=Math.max(1,Math.ceil(n/cols)),b=Math.min(2.4,28/(rows*2.75));return `--cols:${cols};--rows:${rows};--b:${b.toFixed(2)}cqw`}
+// 시작 크기만 정하고, 실제로 넘치는지는 fitShare()가 그려 보고 줄인다
+function shareGrid(n){const cols=n<=8?2:n<=18?3:4,rows=Math.max(1,Math.ceil(n/cols)),b=2.4;return `--cols:${cols};--rows:${rows};--b:${b.toFixed(2)}cqw`}
+// 01·02·03 표지는 모두 같은 꼴: 위에 작은 번호, 아래 왼쪽에 큰 제목 (01 발표의 글자 장표와 같은 .tslide)
+const coverHTML=(no,title)=>`<div class="tslide"><small>${no}</small><h2>${title}</h2></div>`;
+// 키워드 발표가 다 끝나면: 16명 키워드를 발표 순서대로 한 장에
+const kwAllHTML=()=>`<div class="kw-top"><span class="kw-no">02 · 나의 키워드</span></div><h2 class="kwa-h">우리의 키워드</h2><div class="kwa">${KEYWORDS.map(q=>`<div><small>${esc(q.name)}</small><b>${esc(q.keyword||'')}</b></div>`).join('')}</div>`;
+function fitKwAll(){$('L-kw').querySelectorAll('.kwa b').forEach(b=>{b.style.fontSize='';if(b.scrollWidth>b.clientWidth){const px=parseFloat(getComputedStyle(b).fontSize)*b.clientWidth/b.scrollWidth*.97;b.style.fontSize=px/($('stage').clientWidth/100)+'cqw'}})}
 function tickBrk(){const c=$('brkClock');if(!c||!S.brk)return;const r=S.brk.sec-(now()-S.brk.t0)/1000;c.textContent=r>0?fmt(r):'곧 시작해요';c.style.fontSize=r>0?'':'5cqw'}
 function tick(){
   if(S.mode==='kw'){
     const k=S.kw,p=KEYWORDS[k.cur];
-    if(!p){$('L-kw').innerHTML=`<div class="kw-idle">02 · 나의 키워드</div>`;}
+    if(k.all){const html=kwAllHTML();if($('L-kw').innerHTML!==html){$('L-kw').innerHTML=html;fitKwAll()}}
+    else if(!p){$('L-kw').innerHTML=coverHTML('02','나의 키워드');}
     else{
       // 키워드는 사람마다 시간 제한이 없어서 빔에는 타이머를 띄우지 않는다
       const html=`<div class="kw-top"><span class="kw-no">${String(k.cur+1).padStart(2,'0')} / ${KEYWORDS.length}</span><span class="kw-name">${esc(p.name)}</span></div><div class="kw-word">${esc(p.keyword||'')}</div>`;
@@ -514,7 +529,7 @@ function tick(){
   }
   if(S.mode==='auc'){
     const a=S.auc,v=a.view||{},c=v.cur;
-    if(!c||a.idle){$('L-auc').innerHTML=`<div class="a-main" style="grid-column:1/-1"><div class="a-name" style="margin:auto 0">03 · 아나바다 포인트 경매</div></div>`;return}
+    if(!c||a.idle){$('L-auc').innerHTML=coverHTML('03','아나바다 포인트 경매');return}
     const srv=()=>now()+(v.skew||0),people=(v.joins||[]).map(j=>`<span class="${j.lead?'on':''}">${esc(j.name)}${a.phase===1&&j.bid?' '+j.bid:''}</span>`).join('');
     let body='';
     const cell=(lbl,val,cls='')=>`<div class="b-cell ${cls}"><div class="b-lbl">${lbl}</div>${val}</div>`;
@@ -531,13 +546,19 @@ function tick(){
       const r=v.result,key=a.i+'w';
       if(lastStampKey!==key){lastStampKey=key;lastStampAt=now()}
       const pop=now()-lastStampAt<700?'pop':'';
-      if(r&&r.pass)body=`<span class="stamp ${pop}">유찰</span>`;
+      if(r&&r.pass)body=`<span class="stamp pass ${pop}">유찰</span>`;
       else if(r)body=`<div class="b-now">${cell('낙찰',`<div class="b-val red">${r.price}<span>점</span><span class="b-who">${esc(r.winner)}</span></div>`)}</div><div class="b-people"></div><span class="stamp ${pop}">낙찰</span>`;
     }
     const html=`<div class="a-no">${String(c.no).padStart(2,'0')} / ${v.n} · 아나바다 포인트 경매</div><div class="a-photo" ${c.photo?`style="background-image:url('${c.photo}');background-position:${c.pos||'50% 50%'}"`:''}>${c.photo?'':'물건 사진'}</div><div class="a-main"><div class="a-name">${esc(c.title||'')}</div><div class="a-owner">${esc(given(c.owner))} 님의 물건</div>${body}</div>`;
-    if($('L-auc').innerHTML!==html)$('L-auc').innerHTML=html;
+    if($('L-auc').innerHTML!==html){$('L-auc').innerHTML=html;fitAucName()}
   }
 }
+// 물건 이름은 20자까지 받으니, 두 줄을 넘으면 두 줄에 들어갈 때까지 글자를 줄인다 (아래 숫자·입찰자 칸이 밀려 잘리지 않게)
+function fitAucName(){const e=$('L-auc').querySelector('.a-name');if(!e)return;e.style.fontSize='';let fs=6;
+  const two=()=>parseFloat(getComputedStyle(e).fontSize)*1.05*2+2;while(e.getBoundingClientRect().height>two()&&fs>3.6){fs-=.3;e.style.fontSize=fs+'cqw'}}
+// 남은 물건 목록: 실제로 그려 보고 아래 여백(--mb) 안에 다 들어갈 때까지 글자(--b)를 줄인다 (긴 이름이 여러 줄로 접히는 경우까지)
+function fitShare(){const sh=document.querySelector('#ovl .share');if(!sh)return;const st=$('stage').getBoundingClientRect(),cq=st.width/100,lim=st.bottom-4*cq;
+  let b=parseFloat(sh.style.getPropertyValue('--b'));for(let k=0;k<40&&sh.getBoundingClientRect().bottom>lim&&b>.9;k++){b*=.95;sh.style.setProperty('--b',b.toFixed(3)+'cqw')}}
 // 키워드가 길면(예: 재정의 (Redefine)) 한 줄에 들어가는 크기까지 줄인다 — 화면 크기와 같이 움직이게 cqw 로
 function fitKw(){const w=$('L-kw').querySelector('.kw-word');if(!w)return;w.style.fontSize='';
   if(w.scrollWidth>w.clientWidth){const px=parseFloat(getComputedStyle(w).fontSize)*w.clientWidth/w.scrollWidth*.97;w.style.fontSize=px/(stage.clientWidth/100)+'cqw'}}
@@ -753,18 +774,19 @@ function renderKw(){
     <div class="onair">${miniHTML()}
       <div><div class="who">${p?String(k.cur+1).padStart(2,'0')+' · '+esc(p.name):'아직 아무도 안 켰어요'}</div><div class="word">${p?esc(p.keyword||''):''}</div></div>
       <div><div class="lbl">지금 사람이 말한 시간 (제한 없음, 빔에는 안 나가요)</div><div class="clock" id="kwClock"></div></div>
-      <div class="row"><button class="btn main" data-a="next">${k.cur<0&&!Object.keys(k.log).length?'첫 사람 켜기':'다음 사람'}<span class="key">→</span></button></div>
+      <div class="row"><button class="btn main" data-a="next">${k.cur<0&&!Object.keys(k.log).length?'첫 사람 켜기':KEYWORDS.every((_,i)=>k.log[i]!=null||i===k.cur)&&!k.all?'모두 모아 보기':'다음 사람'}<span class="key">→</span></button><button class="btn ${k.all?'main':''}" data-a="all">${k.all?'모아 보기 닫기':'키워드 모아 보기'}</button></div>
       <div class="row"><button class="btn" data-a="clearOne" ${p?'':'disabled'}>이 사람 기록 지우기</button><button class="btn" data-a="reset">전체 기록 지우기</button></div>
       <div class="hint">목록의 줄을 누르면 그 사람을 바로 켜요. '끝'으로 잘못 넘어간 사람도 다시 누르면 다시 켜져요. 사람마다 시간 제한은 없어요.</div></div>`;
   tickKw();
 }
 function kwFinishCur(){const k=S.kw;if(k.cur>=0&&k.log[k.cur]==null&&k.t0!=null)k.log[k.cur]=Math.round(kwSecs(k))}
-function kwOn(i){const k=S.kw;if(i===k.cur)return;kwFinishCur();k.cur=i;delete k.log[i];k.t0=now();k.pausedAt=null;k.paused=0;k.extra=0;if(k.t0sec==null)k.t0sec=now();commit()}
-function kwNext(){const k=S.kw;let i=k.cur+1;while(i<KEYWORDS.length&&k.log[i]!=null)i++;if(i<KEYWORDS.length)kwOn(i);else{kwFinishCur();commit()}}
+function kwOn(i){const k=S.kw;if(i===k.cur){if(k.all){k.all=false;commit()}return}k.all=false;kwFinishCur();k.cur=i;delete k.log[i];k.t0=now();k.pausedAt=null;k.paused=0;k.extra=0;if(k.t0sec==null)k.t0sec=now();commit()}
+function kwNext(){const k=S.kw;let i=k.cur+1;while(i<KEYWORDS.length&&k.log[i]!=null)i++;if(i<KEYWORDS.length)kwOn(i);else{kwFinishCur();k.all=true;commit()}}   // 마지막 사람 다음은 '모두 모아 보기'
 function kwPause(){const k=S.kw;if(k.cur<0)return;if(k.pausedAt){k.paused+=now()-k.pausedAt;k.pausedAt=null}else k.pausedAt=now();commit()}
 $('P-kw').addEventListener('click',e=>{const r=e.target.closest('.kwrow');if(r){kwOn(+r.dataset.i);return}
   const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;
   if(a==='next')kwNext();
+  if(a==='all'){S.kw.all=!S.kw.all;commit()}
   // 잘못 눌렀을 때: 지금 켜진 사람만 '대기'로 되돌리고 아무도 안 켜진 상태로
   if(a==='clearOne'&&S.kw.cur>=0&&confirm(`${KEYWORDS[S.kw.cur].name} 님 기록을 지우고 대기로 되돌릴까요?`)){const k=S.kw;delete k.log[k.cur];k.cur=-1;k.t0=null;k.pausedAt=null;k.paused=0;commit()}
   if(a==='reset'&&confirm('16명 키워드 발표 기록을 모두 지울까요? (끝 표시·말한 시간·남은 시간)')){S.kw={cur:-1,t0:null,pausedAt:null,paused:0,extra:0,log:{},t0sec:null};commit()}
@@ -924,6 +946,8 @@ function renderAuc(){
   const pts=Object.entries(C.members).sort((x,y)=>y[1].remaining-x[1].remaining);
   const ids=joinedIds(cur),L=C.live||{};
   const won={};Object.values(C.results).forEach(r=>{if(r.winner)won[r.winner]=(won[r.winner]||0)+1});
+  // 물건 목록은 다시 그릴 때마다 맨 위로 튀지 않게 스크롤 자리를 지키고, 지금 물건이 바뀌면 그 줄이 보이게 내린다 (48개까지 나오니까)
+  const oldList=$('P-auc').querySelector('.items'),oldTop=oldList?oldList.scrollTop:0;
   $('P-auc').innerHTML=`<div class="auctop"><span class="lbl" style="white-space:nowrap">03 · 경매 — 완료 ${Object.keys(C.results).length} / ${list.length}${AUC_LOCAL?' · 연습':''}</span><div style="flex:1">${remainHTML('auc','남은 시간 · 배정 100분 (휴식 포함)',a.t0sec,ALLOT.auc)}</div>
       ${started?'':'<button class="btn" data-a="reopen">마감 취소</button>'}<button class="btn ${a.board?'main':''}" data-a="board">남은 포인트 ${a.board?'닫기':'띄우기'}</button><button class="btn ${a.share?'main':''}" data-a="share">남은 물건 ${a.share?'닫기':'띄우기'}</button></div>
     <div class="items">${list.map((t,i)=>{const r=C.results[t.iid],c=i===a.i?'now':r&&!r.winner?'pass':'';
@@ -942,6 +966,8 @@ function renderAuc(){
       <p class="hint" style="color:var(--red)">${esc(aucErr)}</p>
     </div>
     <div class="pts">${miniHTML()}<div class="lbl" style="padding:14px 0 6px">남은 점수</div>${pts.map(([mid,m])=>`<div class="pt ${mid===cur.owner?'no':''} ${m.name===a.chg?'chg':''}"><span>${esc(m.name)}${mid===cur.owner?' <small>(자기 물건)</small>':''}${won[mid]?` <small>낙찰 ${won[mid]}</small>`:''}</span><b>${m.remaining}</b></div>`).join('')}</div>`;
+  const nl=$('P-auc').querySelector('.items');if(nl){nl.scrollTop=oldTop;if(a.i!==renderAuc.lastI){const c=nl.querySelector('.it.now');if(c)c.scrollIntoView({block:'nearest'})}}
+  renderAuc.lastI=a.i;
   tickAuc();
 }
 $('P-auc').addEventListener('click',async e=>{const row=e.target.closest('.it');const a=S.auc;aucErr='';
