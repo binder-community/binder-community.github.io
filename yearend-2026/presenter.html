@@ -896,7 +896,7 @@ function renderAuc(){
   const a=S.auc,list=order(),cur=list[a.i],res=cur&&C.results[cur.iid];
   if(!aucAdmin){
     $('P-auc').innerHTML=`<div style="grid-column:1/-1;padding:40px;max-width:560px">
-      <div class="lbl">03 · 경매 — ${AUC_LOCAL?'연습 저장소(이 컴퓨터)':'파이어베이스'}</div>
+      <div class="lbl">03 · 경매${AUC_LOCAL?' — 연습 저장소(이 컴퓨터)':''}</div>
       <h2 style="font-weight:900;font-size:28px;margin:10px 0 6px">진행자 키를 넣어 주세요</h2>
       <p class="hint">${AUC_LOCAL?'연습 저장소의 키는 admin 이에요.':'키는 private/codes.md 맨 위에 있어요.'}</p>
       <div class="row" style="margin-top:16px"><input id="adminKey" type="password" style="font:inherit;font-size:18px;padding:10px;border:1.5px solid var(--brown);background:transparent;flex:1" placeholder="진행자 키"><button class="btn main" data-a="admin">확인</button></div>
