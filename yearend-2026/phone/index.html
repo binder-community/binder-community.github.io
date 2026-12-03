@@ -75,7 +75,7 @@ h1 em b{color:var(--red);font-weight:600}
 .polar .d{font-size:12px;line-height:1.4;margin-top:2px;color:var(--brown);overflow-wrap:anywhere}
 .polar .acts{margin-top:6px;display:flex;gap:12px}
 .polar .acts button{font-size:13px;color:var(--brown);text-decoration:underline;text-underline-offset:3px}
-.big-polar{align-self:center;width:260px;max-width:100%;margin-bottom:22px;background:var(--card);border:1px solid var(--brown);padding:10px 10px 12px}
+.big-polar{align-self:center;width:260px;max-width:100%;margin-top:auto;margin-bottom:22px;background:var(--card);border:1px solid var(--brown);padding:10px 10px 12px}
 .big-polar .p{aspect-ratio:4/5;background:var(--b12) center/cover no-repeat}
 .big-polar figcaption{margin-top:10px;text-align:center;font-weight:700;font-size:16px;color:var(--brown)}
 
@@ -257,7 +257,7 @@ function newEdit(){const iid=freeSlot();return iid?{iid,title:'',desc:'',pos:'50
 function drawForm(){
   const e=edit;if(!e){edit=null;shown='';paint();return}
   const has=!!e.photo,canCancel=myItems().length>0;
-  $('main').innerHTML=`<h1><em>등록 마감 ${DEADLINE}</em>경매에 낼 물건을<br>올려 주세요.</h1>
+  $('main').innerHTML=`<h1><em>등록 마감 ${DEADLINE}</em>아나바다에 낼 물건을<br>올려 주세요.</h1>
     <div class="attach ${has?'has':''}" id="attach" role="button" tabindex="0">
       <div class="thumb"><div class="ph" id="thumb" style="${bg(e.photo,e.pos)}">${has?'':'+'}</div></div>
       <div class="l">${has?'사진 바꾸기':'사진 찍기'}</div></div>
@@ -366,9 +366,9 @@ function drawAuc(){
   }
   else if(state.phase==='live'){
     const L=live||{price:0,leader:''},lead=L.leader?members[L.leader]?.name||'':'';
-    // 영수증 모양: 모든 줄이 같은 글자, '지금 최고'만 크게 (12-04 시안 D)
+    // 영수증 모양: 모든 줄이 같은 글자, '현재 점수'만 크게 (12-04 시안 D)
     h=`<h1><em>${no}</em>${esc(t.title)}</h1>
-      <div class="rcpt"><div class="top"><span>지금 최고</span><b>${L.price||0}점</b></div>
+      <div class="rcpt"><div class="top"><span>현재 점수</span><b>${L.price||0}점</b></div>
         <div><span>부른 사람</span><b>${esc(lead||'–')}${L.leader===me.id?' (나)':''}</b></div>
         <div><span>내가 부른 점수</span><b>${myBids[iid]!=null?myBids[iid]+'점':'–'}</b></div>
         <div><span>내 점수</span><b>${m.remaining??'–'}점</b></div></div>
@@ -428,7 +428,7 @@ function drawDone(){
     const note=!w.length?'':w.length===1?(mine?'나만 골랐어요 · 내 거예요':'1명이 골랐어요'):`${w.length}명이 골랐어요 · 가위바위보`;
     return `<div class="sh ${mine?'on':''}"><div><b>${esc(t.title)}</b><small>${own?'내 물건':esc(given((members[t.owner]||{}).name))+' 님의 물건'}${note?' · '+note:''}</small></div>
       ${own?'':`<button data-want="${esc(iid)}">${mine?'골랐어요':'고르기'}</button>`}</div>`};
-  $('main').innerHTML=`<h1><em>경매 끝</em>내가 받은 물건들</h1>
+  $('main').innerHTML=`<h1><em>아나바다 끝</em>내가 받은 물건들</h1>
     ${won.length?`<div class="won">${won.map(([iid,r])=>`<div><span>${esc((items[iid]||{}).title)}</span><span>${r.price}점</span></div>`).join('')}</div>`:'<p class="none">낙찰받은 물건이 없어요.</p>'}
     ${left.length?`<div class="share"><span class="lbl">남은 물건 나눔</span><p>갖고 싶은 물건을 골라 주세요. 혼자 고르면 바로 내 것, 여럿이 고르면 가위바위보로 정해요.</p>
       <div id="shareList">${left.map(row).join('')}</div></div>`:''}`;

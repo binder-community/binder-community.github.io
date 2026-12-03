@@ -562,7 +562,7 @@ function tick(){
         <div class="b-bar"><i style="width:${left/DESC_SEC*100}%"></i></div><div class="b-people">${people}</div>`;
     }else if(a.phase===1){
       const L=v.live||{price:0,leader:''},left=L.leader?Math.max(0,HAMMER_WAIT()-(srv()-L.ts)):null;
-      body=`<div class="b-now">${cell('지금 최고',`<div class="b-val red">${L.price}<span>점</span><span class="b-who">${esc(L.leader)}</span></div>`)}
+      body=`<div class="b-now">${cell('현재 점수',`<div class="b-val red">${L.price}<span>점</span><span class="b-who">${esc(L.leader)}</span></div>`)}
         ${cell('낙찰까지',`<div class="b-val ${left!=null&&left<=2000?'red':''}">${left==null?'–':Math.ceil(left/1000)}<span>초</span></div>`,'r')}</div>
         <div class="b-bar ${left!=null&&left<=2000?'low':''}"><i style="width:${left==null?0:left/HAMMER_WAIT()*100}%"></i></div><div class="b-people">${people}</div>`;
     }else{
@@ -1076,7 +1076,7 @@ function renderAuc(){
       <div class="bcards">
         <div class="bcard"><div class="lbl">참여</div><b>${ids.length}<small>명</small></b><span class="who"></span></div>
         ${a.phase===0?'<div class="bcard"><div class="lbl">소개</div><b id="aucT">–</b><span class="who"></span></div>':''}
-        ${a.phase===1?`<div class="bcard hot"><div class="lbl">지금 최고</div><b>${L.price||0}<small>점</small></b><span class="who">${esc(L.leader?nameOf(L.leader):'')}</span></div><div class="bcard"><div class="lbl">낙찰까지</div><b id="aucT">–</b><span class="who"></span></div>`:''}
+        ${a.phase===1?`<div class="bcard hot"><div class="lbl">현재 점수</div><b>${L.price||0}<small>점</small></b><span class="who">${esc(L.leader?nameOf(L.leader):'')}</span></div><div class="bcard"><div class="lbl">낙찰까지</div><b id="aucT">–</b><span class="who"></span></div>`:''}
         ${res?`<div class="bcard hot"><div class="lbl">결과</div><b>${res.winner?res.price+'<small>점</small>':'유찰'}</b><span class="who">${res.winner?esc(nameOf(res.winner)):''}</span></div>`:''}
       </div>
       <div class="lbl">참여한 사람 ${ids.length}명</div>
