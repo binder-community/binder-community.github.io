@@ -30,17 +30,12 @@ h1 em{display:block;font-style:normal;font-family:var(--f-mono);font-weight:600;
 h1 em b{color:var(--red);font-weight:600}
 .err{color:var(--red);font-weight:700;font-size:14px;margin-top:10px;min-height:1.4em}
 
-/* 이름 · 코드 */
+/* 이름 */
 .names{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--brown)}
 .names button{font-weight:700;font-size:19px;text-align:left;padding:14px 4px;border-bottom:1px solid var(--b30);color:var(--overprint)}
 .names button:nth-child(odd){border-right:1px solid var(--b30)}
 .names button:nth-child(even){padding-left:14px}
 .names button:active{background:var(--b12)}
-.slots{display:flex;gap:12px;position:relative}
-.slot{width:60px;height:72px;border-bottom:2px solid var(--brown);display:grid;place-items:center;font-family:var(--f-mono);font-weight:600;font-size:40px;color:var(--brown)}
-.slot.cur::after{content:"";width:2px;height:38px;background:var(--brown);animation:blink 1s step-end infinite}
-@keyframes blink{50%{opacity:0}}
-.code-in{position:absolute;inset:0;opacity:0;font-size:16px;width:100%}
 .link{font-size:14px;color:var(--brown);text-decoration:underline;text-underline-offset:4px;margin-top:18px;align-self:flex-start}
 #out{align-self:center;margin-top:36px;opacity:.7}
 
@@ -142,7 +137,7 @@ body.demo{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
 <script src="db.js"></script>
 <script>
-/* 데이터: 실제는 파이어베이스, 주소 끝에 ?local 이면 이 컴퓨터 안 연습 저장소 (코드 1234) */
+/* 데이터: 실제는 파이어베이스, 주소 끝에 ?local 이면 이 컴퓨터 안 연습 저장소 */
 const LOCAL=/[?&](local|demo)\b/.test(location.search);
 const DB=YearendDB(LOCAL?'local':'firebase');
 const HAMMER=DB.HAMMER_MS;
@@ -166,7 +161,7 @@ document.addEventListener('visibilitychange',()=>{
 
 /* ═══ 데이터 ═══ */
 const SAVE='yearend2026-phone';
-let me=JSON.parse(localStorage.getItem(SAVE)||'null');      // {id, code}
+let me=JSON.parse(localStorage.getItem(SAVE)||'null');      // {id}
 let loggedIn=false,pick=null;
 let members={},reg={},items={},state={phase:'idle'},results={};
 let joins={},live=null,curPhoto='',watchItem=null,offs=[];
@@ -224,19 +219,14 @@ function drawName(){
 }
 // 폰의 뒤로 가기(스와이프·버튼)로도 이름 고르는 화면으로 돌아가게. 안 하면 페이지 자체를 떠나 버린다
 addEventListener('popstate',()=>{if(!loggedIn&&pick){pick=null;paint()}});
-function drawCode(){
-  $('main').innerHTML=`<h1><em>개인 코드 4자리</em>${esc((members[pick]||{}).name)} 님</h1>
-    <div class="slots" id="slots"><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div>
-      <input class="code-in" id="codeIn" type="tel" inputmode="numeric" autocomplete="one-time-code" maxlength="4" aria-label="개인 코드 4자리"></div>
+function drawCode(){   // 개인 코드는 뺐다(12-03) — 이름을 잘못 누르지 않게 한 번만 확인
+  $('main').innerHTML=`<h1>${esc((members[pick]||{}).name)} 님 맞나요?</h1>
+    <button class="submit fill" id="yes">네, 저예요</button>
     <p class="err" id="codeErr"></p><button class="link" id="back">이름 다시 고르기</button>`;
-  const inp=$('codeIn'),slots=()=>[...$('slots').querySelectorAll('.slot')].forEach((s,i)=>{s.textContent=inp.value[i]||'';s.classList.toggle('cur',i===inp.value.length)});
-  slots();setTimeout(()=>inp.focus(),50);
-  $('slots').onclick=()=>inp.focus();
   $('back').onclick=()=>{if(history.state&&history.state.code)history.back();else{pick=null;paint()}};
-  inp.oninput=async()=>{inp.value=inp.value.replace(/\D/g,'').slice(0,4);slots();$('codeErr').textContent='';
-    if(inp.value.length<4)return;
-    try{await DB.login(pick,inp.value);me={id:pick,code:inp.value};localStorage.setItem(SAVE,JSON.stringify(me));loggedIn=true;watchMyPhotos();paint()}
-    catch(e){$('codeErr').textContent='코드가 맞지 않아요.';inp.value='';slots()}};
+  $('yes').onclick=async()=>{const b=$('yes');b.disabled=true;$('codeErr').textContent='';
+    try{await DB.login(pick);me={id:pick};localStorage.setItem(SAVE,JSON.stringify(me));loggedIn=true;watchMyPhotos();paint()}
+    catch(e){console.warn('들어가기 실패',e);$('codeErr').textContent='들어가지 못했어요. 연결을 확인하고 다시 눌러 주세요.';b.disabled=false}};
 }
 
 /* ═══ 등록 ═══ */
@@ -490,8 +480,8 @@ DB.on('reg',v=>{reg=v||{};if(reg.closed){edit=null;clearDraft()}paint()});
 DB.on('items',v=>{items=v||{};watchMyPhotos();paint()});
 DB.on('results',v=>{results=v||{};paint()});
 DB.on('state',v=>{state=v||{phase:'idle'};watchCurrent();paint()});
-/* 처음 열었을 때: 저장된 사람이 있으면 코드 다시 확인 후 바로 들어감 */
-if(me){DB.login(me.id,me.code).then(()=>{loggedIn=true;watchMyPhotos();paint()}).catch(()=>{localStorage.removeItem(SAVE);me=null;paint()})}
+/* 처음 열었을 때: 저장된 사람이 있으면 그 이름으로 바로 다시 들어감 */
+if(me){DB.login(me.id).then(()=>{loggedIn=true;watchMyPhotos();paint()}).catch(()=>{localStorage.removeItem(SAVE);me=null;paint()})}
 paint();
 </script>
 </body>

@@ -37,7 +37,7 @@
       async update(obj){await ready;await db.ref().update(fix(obj))},
       // fn 이 undefined 를 돌려주면 쓰지 않음(그 사이 값이 바뀌었으면 포기). 썼으면 true
       async txn(p,fn){await ready;const r=await ref(p).transaction(fn,undefined,false);return r.committed},
-      async login(mid,code){const u=await ready;await ref('claims/'+mid).set({uid:u.uid,code})},
+      async login(mid){const u=await ready;await ref('claims/'+mid).set({uid:u.uid})},   // 개인 코드 없이 이름만(12-03)
       async admin(key){const u=await ready;await ref('admins/'+u.uid).set({key})}
     };
   }
@@ -77,7 +77,7 @@
       }
       return false;
     }
-    // 처음 쓰는 연습 저장소면 기본 데이터 (코드는 모두 1234, 진행자 키는 admin)
+    // 처음 쓰는 연습 저장소면 기본 데이터 (진행자 키는 admin)
     if(!tree.members&&window.YE_SEED){tree=JSON.parse(JSON.stringify(window.YE_SEED));save()}
     return {kind:'local',TS,HAMMER_MS,
       now:()=>Date.now(),
@@ -94,13 +94,13 @@
         if(next===undefined)return false;
         if(!allowed(p,next))deny();
         put(tree,p,stamp(next));save();return true},
-      async login(mid,code){await wait();tree=load();if((tree.secrets||{})[mid]!==code)deny();me=mid},
+      async login(mid){await wait();tree=load();if(!(tree.members||{})[mid])deny();me=mid},
       async admin(key){await wait();tree=load();if((tree.secrets||{})._admin!==key)deny();isAdmin=true},
       reset(){localStorage.removeItem(KEY);tree=window.YE_SEED?JSON.parse(JSON.stringify(window.YE_SEED)):{};save()}
     };
   }
 
-  // 연습 저장소 기본값: 16명(event.json 실제 점수), 코드 모두 1234, 진행자 키 admin
+  // 연습 저장소 기본값: 16명(event.json 실제 점수), 진행자 키 admin
   const ids=['doyoung','suyeon','jia','juyoung','subin','hoonpyeong','seri','yunju','yeji','jihyun','kyuwon','hyesook','seungseon','eunbyul','suwon','sojung'];
   const names=['김도영','배수연','김지아','이주영','임수빈','주훈평','강세리','배윤주','안예지','차지현','김규원','신혜숙','유승선','조은별','송수원','윤소정'];
   const pts=[36,33,32,34,31,31,25,25,27,25,22,21,20,22,20,19];
