@@ -40,7 +40,7 @@ figcaption{font-family:var(--f-mono);font-weight:600;font-size:12px;letter-spaci
 const base=()=>({mode:'notes',theme:'light',notes:{open:null},talk:{i:0,t0:null},
   kw:{cur:-1,t0:null,pausedAt:null,paused:0,extra:0,log:{},t0sec:null},
   auc:{i:0,phase:0,describeEnds:0,view:{reg:{closed:false,count:12,people:10}},t0sec:null,chg:null,board:false},
-  brk:null,rev:0,v:2});
+  end:{t0:null},brk:null,prog:{cur:0,done:[]},rev:0,v:2});   // presenter.html fresh() 와 같은 칸
 // 경매 예시: data/auction-mock.js 의 첫 물건과 멤버 점수
 const item=AUC_ITEMS[0],names=AUC_MEMBERS.map(m=>m.name);
 const aucView=extra=>Object.assign({n:AUC_ITEMS.length,skew:0,cur:{no:1,title:item.name,owner:item.owner,photo:'',pos:''},

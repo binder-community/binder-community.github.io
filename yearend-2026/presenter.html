@@ -297,7 +297,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 /* 피드백: 버튼을 켜고 화면 아무 곳이나 누르면 그 자리에 메모 → 서버 feedback/ 에 쌓이고 클로드가 읽어서 고친다 */
 body.fb-on,body.fb-on *{cursor:crosshair!important}
 body.fb-on .fb-pop,body.fb-on .fb-pop *{cursor:auto!important}
-body.fb-on .mini iframe{pointer-events:none!important}   /* 미리보기를 눌러도 빔 화면이 반응하지 않고 피드백 자리로 잡히게 */
+body.fb-on .mini iframe,body.fb-on .p-all iframe{pointer-events:none!important}   /* 미리보기를 눌러도 빔 화면이 반응하지 않고 피드백 자리로 잡히게 */
 #fbBtn[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:var(--paper)}
 .fb-dot{position:fixed;z-index:60;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--red);box-shadow:0 0 0 3px var(--paper);pointer-events:none}
 .fb-pop{position:fixed;z-index:61;width:320px;background:var(--paper);border:1.5px solid var(--brown);padding:12px;display:flex;flex-direction:column;gap:8px}
@@ -659,7 +659,8 @@ function paintEnd(){
 setInterval(()=>{if(S.mode==='kw'||S.mode==='auc')tick();if(S.mode==='end')paintEnd();tickBrk()},250);
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.rev!==S.rev){S=s;render()}}catch(e){}}
 addEventListener('storage',e=>{if(e.key===KEY&&ROLE!=='view')load()});
-addEventListener('message',e=>{if(e.data&&e.data.type==='state'&&e.data.S.rev!==S.rev){S=e.data.S;render()}});
+// 받은 상태에 빠진 칸은 기본값으로 채움 — 모아보기가 보내는 상태가 나중에 생긴 칸(예: prog)을 몰라도 그리다 멈추지 않게
+addEventListener('message',e=>{if(e.data&&e.data.type==='state'&&e.data.S.rev!==S.rev){S=Object.assign(fresh(),e.data.S);render()}});
 if(ROLE==='view')parent.postMessage({type:'viewReady'},'*');   // 모아보기 페이지가 이 칸에 보여 줄 상태를 보내 준다
 addEventListener('resize',()=>{if(!busy)paintNotes()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});   // 가려졌다가 다시 보이면 지금 상태로 한 번 맞춤
@@ -1184,6 +1185,18 @@ commit(true);   // 열 때 한 번 저장 — 사람이 누른 게 아니라서 
    빔 미리보기를 누르면 미리보기 안(빔 화면)에서 그 자리의 글자를 찾는다. 키 없이 새로 쓰기만 되고, 읽기·지우기는 진행자만(서버 규칙).
    빔 창에서는 마우스를 움직이면 왼쪽 아래에 '피드백' 버튼이 잠깐 나온다. */
 function fbWhere(e){
+  // 전체(모아보기): 누른 칸의 묶음·이름과, 그 칸 화면 안에서 누른 글자까지 적음
+  const AF=$('P-all').querySelector('iframe');
+  const ar=AF?AF.getBoundingClientRect():null;
+  if(allOpen&&ar&&e.clientX>=ar.left&&e.clientX<=ar.right&&e.clientY>=ar.top&&e.clientY<=ar.bottom){   // 피드백 중엔 iframe 이 클릭을 안 받아서, 누른 자리로 판단
+    let el=null,fig=null,x='',y='',inner=null;
+    try{el=AF.contentDocument.elementFromPoint(e.clientX-ar.left,e.clientY-ar.top);fig=el&&el.closest('figure');
+      if(fig){const fr=fig.querySelector('.frame').getBoundingClientRect(),fx=(e.clientX-ar.left-fr.left)/fr.width,fy=(e.clientY-ar.top-fr.top)/fr.height;
+        if(fx>=0&&fx<=1&&fy>=0&&fy<=1){x=+fx.toFixed(3);y=+fy.toFixed(3);inner=fig.querySelector('iframe').contentDocument.elementFromPoint(fx*1280,fy*720)}}
+    }catch(err){console.warn('피드백: 전체 페이지 안을 못 읽음',err)}
+    const sec=el&&el.closest('section'),name=[sec&&sec.querySelector('h2')?.textContent,fig&&fig.querySelector('figcaption')?.textContent].filter(Boolean).join(' · ');
+    return {area:'전체',x,y,at:[name,inner?fbText(inner):''].filter(Boolean).join(' · ')||(el?fbText(el):''),path:inner?fbPath(inner):el?fbPath(el):''};
+  }
   const r=MINI.getBoundingClientRect();
   if(MINI.style.display!=='none'&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){
     const x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;let el=null;
