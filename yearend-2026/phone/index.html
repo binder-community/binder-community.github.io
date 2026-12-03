@@ -4,9 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#EFE4D0">
-<title>2026 연말세션 · 기획자의 독서</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<title>2026 기획자의 독서 연말 세션</title>
+<link rel="stylesheet" href="../assets/fonts.css">
 <style>
 /* 배치는 쿼터다이어리 업로드 페이지를 따르고 색·글꼴은 행사 것(진저브레드). 둥근 모서리·그림자 없음 */
 :root{
@@ -133,7 +132,7 @@ body.demo{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 </style>
 </head>
 <body>
-<div class="top"><span class="lbl" id="ttl">2026 연말세션</span><span class="badge" id="badge" hidden></span></div>
+<div class="top"><span class="lbl" id="ttl">2026 기획자의 독서 연말 세션</span><span class="badge" id="badge" hidden></span></div>
 <main id="main"></main>
 <button class="link" id="out" hidden>이름 다시 고르기</button>
 <input type="file" id="file" accept="image/*" hidden>
@@ -156,7 +155,7 @@ let online=true;
 // 처음 열 때나 잠깐 끊길 때 바로 '끊김'을 띄우면 놀라니까, 한동안은 '확인 중'으로 두고 그래도 안 붙을 때만 '끊김'
 // 연결 상태를 글로 알리면 놀라니까, 안 붙어 있는 동안 제목 옆에 작은 동그라미만 돌린다
 DB.onConnected(ok=>{online=ok;
-  if(LOCAL)return $('ttl').textContent='2026 연말세션 · 연습';
+  if(LOCAL)return $('ttl').textContent='2026 기획자의 독서 연말 세션 · 연습';
   $('ttl').classList.toggle('linking',!ok);
 });
 // 폰이 잠기거나 다른 앱에 갔다 오면 브라우저가 연결을 끊고, 파이어베이스는 재연결을 한참 미룬다 → 돌아오는 순간 바로 다시 붙인다
@@ -371,7 +370,7 @@ function drawAuc(){
       <div class="lbl">지금 최고</div><div class="now"><b>${L.price||0}</b><span>점</span></div>
       <div class="leader">${esc(lead)}${L.leader===me.id?' <small>(나)</small>':''}</div>
       <div class="timer" id="timer" ${L.leader?'':'hidden'}><span class="tl">낙찰까지</span><b id="tLeft"></b><div class="bar"><i id="tBar"></i></div></div>
-      ${crowd}${joined?'<button class="submit fill big" id="raise">1점 올리기</button>':''}`;
+      ${crowd}${joined?'<button class="submit fill big" id="raise">1점 올리기</button><p class="err" id="raiseMsg"></p>':''}`;
   }
   else if(state.phase==='reveal'){
     const r=results[iid];
@@ -386,15 +385,25 @@ function drawAuc(){
   if($('raise'))$('raise').onclick=raise;
   tick();
 }
+// 동시에 눌러도: 서버가 한 줄로 세워 하나씩 처리(트랜잭션)해서 먼저 도착한 한 사람만 올라가고, 나머지는 '누가 먼저 올렸는지'를 본다.
+// 한 번 올린 사람은 COOL_MS 동안 다시 못 올림 — 손 빠른 사람이 연달아 독차지하지 않게 (폰에서만 막음)
+const COOL_MS=2000;
+let coolUntil=0,raiseMsg='',raiseMsgAt=0;
 async function raise(){
+  if(DB.now()<coolUntil)return;
   const iid=state.item,seen=live||{price:0,leader:''},btn=$('raise');btn.disabled=true;
+  let ok=false,failed=false;
   try{
     // 본 값에서 1점만 올림. 그 사이 다른 사람이 먼저 올렸으면 쓰지 않음(두 칸 뛰지 않게)
-    await DB.txn('live/'+iid,cur=>{cur=cur||{price:0,leader:''};
+    ok=await DB.txn('live/'+iid,cur=>{cur=cur||{price:0,leader:''};
       if(cur.price!==seen.price||cur.leader!==seen.leader||cur.leader===me.id)return;
       if(cur.price+1>(members[me.id]||{}).remaining)return;
       return {price:cur.price+1,leader:me.id,ts:DB.now()}});
-  }catch(e){}
+  }catch(e){failed=true;console.warn('1점 올리기 실패',e)}
+  if(ok){coolUntil=DB.now()+COOL_MS;raiseMsg=''}
+  else if(failed){raiseMsg='올리지 못했어요. 다시 눌러 주세요.';raiseMsgAt=DB.now()}
+  else{try{const L=(await DB.get('live/'+iid))||{};
+    if(L.leader&&L.leader!==me.id){raiseMsg=`${given((members[L.leader]||{}).name)} 님이 먼저 올렸어요 (${L.price}점)`;raiseMsgAt=DB.now()}}catch(e){console.warn('최고값 다시 읽기 실패',e)}}
   tick();
 }
 function tick(){
@@ -402,7 +411,10 @@ function tick(){
   const L=live||{},t=$('timer'),btn=$('raise'),m=members[me.id]||{};
   const left=L.leader?Math.max(0,HAMMER-(DB.now()-L.ts)):HAMMER;
   if(t&&L.leader){t.hidden=false;$('tLeft').textContent=Math.ceil(left/1000)+'초';$('tBar').style.width=(left/HAMMER*100)+'%';t.classList.toggle('low',left<=2000)}
-  if(btn)btn.disabled=L.leader===me.id||(L.price||0)+1>(m.remaining??0)||(L.leader&&left<=0);
+  const cool=coolUntil-DB.now();
+  if(btn){btn.disabled=L.leader===me.id||(L.price||0)+1>(m.remaining??0)||(L.leader&&left<=0)||cool>0;
+    btn.textContent=cool>0&&L.leader!==me.id?`${Math.ceil(cool/1000)}초 뒤에 다시`:'1점 올리기'}
+  const rm=$('raiseMsg');if(rm)rm.textContent=raiseMsg&&DB.now()-raiseMsgAt<3000?raiseMsg:'';
 }
 setInterval(tick,100);
 

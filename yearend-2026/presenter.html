@@ -3,9 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>진행판 · 2026 연말 세션</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Noto+Sans+KR:wght@500;700;900&display=swap">
+<title>진행판 · 2026 기획자의 독서 연말 세션</title>
+<link rel="stylesheet" href="assets/fonts.css">
 <style>
 :root{
   --paper:#EFE4D0; --brown:#6B4226; --red:#C8352E; --overprint:#540E07;
@@ -173,6 +172,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .btn{font-family:var(--f-sans);font-weight:700;font-size:14px;border:1.5px solid var(--brown);background:transparent;color:var(--brown);padding:8px 14px;cursor:pointer;white-space:nowrap}
 .btn.main{background:var(--brown);color:var(--paper)}
 .btn.hot{background:var(--red);border-color:var(--red);color:var(--paper)}
+.evstart{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-top:18px;padding-top:14px;border-top:1px solid var(--b30)}
 .btn:disabled{opacity:.35;cursor:default}
 .key{font-family:var(--f-mono);font-size:11px;border:1px solid currentColor;padding:0 4px;margin-left:6px;opacity:.8}
 .conn{font-family:var(--f-mono);font-size:12px;letter-spacing:.06em;display:flex;align-items:center;gap:6px}
@@ -358,8 +358,10 @@ const fresh=()=>({mode:'notes',theme:'light',notes:{open:null},
   auc:{i:0,phase:0,describeEnds:0,view:{},t0sec:null,chg:null,board:false},
   end:{t0:null},
   brk:null,                                              // {t0, sec, from} 쉬는 시간
+  prog:{cur:0,done:[]},                                  // 지금 순서(0 발표·1 키워드·2 경매·3 끝) — '프로그램 완료' 버튼으로만 넘어감
   rev:0,v:2});
 let S=(()=>{try{const s=JSON.parse(localStorage.getItem(KEY));return s&&s.auc&&s.v===2?s:fresh()}catch(e){return fresh()}})();
+if(!S.prog)S.prog={cur:0,done:[]};
 const now=()=>Date.now();
 const fmt=sec=>{const neg=sec<0,a=Math.abs(Math.round(sec)),m=Math.floor(a/60),s=a%60;return (neg?'+':'')+m+':'+String(s).padStart(2,'0')};
 const given=n=>String(n||'').length>2?String(n).slice(1):String(n||'');   // 김지아 → 지아
@@ -367,7 +369,10 @@ const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const kwSecs=k=>{if(k.t0==null)return 0;const end=k.pausedAt??now();return (end-k.t0-k.paused)/1000};
 // 01 발표 장표 한 장: 그림(src) · 책 표지(books) · 글자(title)
 const booksHTML=(sl,i)=>`<div class="bks"><small>${String(i+1).padStart(2,'0')} / ${String(TALK_SLIDES.length).padStart(2,'0')}</small><h2>${esc(sl.title||'')}</h2><ol>${sl.books.map(b=>`<li class="bk"><b>${b.m}월</b><img src="slides/talk/${esc(b.src)}" alt="${esc(b.t)}"></li>`).join('')}</ol></div>`;
-const remainOf=(t0,allot)=>t0==null?allot:allot-(now()-t0)/1000;
+const remainOf=(t0,allot)=>t0==null?allot:Math.min(allot,allot-(now()-t0)/1000);   // 아직 시작 전(시작 시각이 앞으로)이면 배정 시간 그대로
+// 순서와 그 사이 쉬는 시간(초): 발표 끝 → 15분 식사 → 키워드, 키워드 끝 → 10분 예고·사진 → 경매
+const PROGS=['talk','kw','auc'],PROG_NAME=['01 발표','02 나의 키워드','03 아나바다 포인트 경매'],GAP=[15*60,10*60];
+const progT0=id=>id==='talk'?S.talk.t0:id==='kw'?S.kw.t0sec:S.auc.t0sec;
 // 발표 다음 순서(02 키워드)가 시작하는 시각 — 오늘 날짜의 이 시각까지 남은 시간을 보여준다
 const NEXT_AT=ITEMS[1].tm.split(' ')[0];
 const untilNext=()=>{const [h,m]=NEXT_AT.split(':').map(Number),t=new Date();t.setHours(h,m,0,0);return (t-now())/1000};
@@ -502,12 +507,12 @@ function render(){
   $('regbox').hidden=!(S.brk||regOpen&&S.mode==='notes'&&shownOpen==null&&S.notes.open==null);
   $('rbL').textContent=regOpen?'물건 등록':'물건 보기';
   $('rbN').innerHTML=rg?`${rg.count}<small>개</small>`:'';
-  const curProg=S.end&&S.end.t0!=null?-1:S.auc.t0sec!=null?2:S.kw.t0sec!=null?1:0;
+  const curProg=S.prog.cur<3?S.prog.cur:-1;              // 빨간 점은 '프로그램 완료'를 눌러야만 다음으로
   notes.forEach(n=>n.el.classList.toggle('cur',n.i===curProg));
   paintNotes();syncNotes();tick();
   const b=$('brk');b.hidden=!S.brk;
   if(S.brk){const d=BREAKS[S.brk.from]||BREAKS.auc;
-    b.innerHTML=`<div class="lbl">쉬는 시간</div><h2 style="margin-top:auto">${esc(d.title)}</h2>${d.sub?`<div class="a-owner">${esc(d.sub)}</div>`:''}<div class="a-clock" id="brkClock"></div><div class="a-owner" style="margin-top:1.4cqw;opacity:.75">다음 순서 : ${esc(d.next)}</div>`;tickBrk()}
+    b.innerHTML=`<div class="lbl">쉬는 시간</div><h2 style="margin-top:auto">${esc(d.title)}</h2>${d.sub?`<div class="a-owner">${esc(d.sub)}</div>`:''}<div class="a-clock" id="brkClock"></div><div class="a-owner" style="margin-top:1.4cqw;opacity:.75">${(()=>{const nx=S.brk.from==='auc'&&(S.auc.view||{}).next;return nx?`다음 물건 : ${String(nx.no).padStart(2,'0')} ${esc(nx.title)} · ${esc(nx.owner)}`:`다음 순서 : ${esc(d.next)}`})()}</div>`;tickBrk()}
 }
 // 8개까지 2칸, 18개까지 3칸, 그 넘으면 4칸. 줄이 많아지면 글자를 줄여서 목록 높이가 화면의 절반 남짓(약 28cqw)을 넘지 않게
 // 시작 크기만 정하고, 실제로 넘치는지는 fitShare()가 그려 보고 줄인다
@@ -559,8 +564,24 @@ function tick(){
 function fitAucName(){const e=$('L-auc').querySelector('.a-name');if(!e)return;e.style.fontSize='';let fs=6;
   const two=()=>parseFloat(getComputedStyle(e).fontSize)*1.05*2+2;while(e.getBoundingClientRect().height>two()&&fs>3.6){fs-=.3;e.style.fontSize=fs+'cqw'}}
 // 남은 물건 목록: 실제로 그려 보고 아래 여백(--mb) 안에 다 들어갈 때까지 글자(--b)를 줄인다 (긴 이름이 여러 줄로 접히는 경우까지)
+// 글자는 SHARE_MIN 밑으로 줄이지 않는다(TV 1920px에서 물건 이름 30px). 그래도 넘치면 목록 칸을 화면 안으로 자르고 천천히 위로 올린다
+const SHARE_MIN=30/19.2;   // cqw
+let shareScroll={pos:0,pause:0,raf:0};
 function fitShare(){const sh=document.querySelector('#ovl .share');if(!sh)return;const st=$('stage').getBoundingClientRect(),cq=st.width/100,lim=st.bottom-4*cq;
-  let b=parseFloat(sh.style.getPropertyValue('--b'));for(let k=0;k<40&&sh.getBoundingClientRect().bottom>lim&&b>.9;k++){b*=.95;sh.style.setProperty('--b',b.toFixed(3)+'cqw')}}
+  let b=parseFloat(sh.style.getPropertyValue('--b'));
+  for(let k=0;k<40&&sh.getBoundingClientRect().bottom>lim&&b>SHARE_MIN;k++){b=Math.max(SHARE_MIN,b*.95);sh.style.setProperty('--b',b.toFixed(3)+'cqw')}
+  cancelAnimationFrame(shareScroll.raf);
+  if(sh.getBoundingClientRect().bottom<=lim+1){shareScroll.pos=0;return}
+  sh.style.maxHeight=(lim-sh.getBoundingClientRect().top)+'px';sh.style.overflow='hidden';
+  sh.scrollTop=shareScroll.pos;let last=performance.now();
+  const step=t=>{if(!sh.isConnected)return;const dt=(t-last)/1000;last=t;const max=sh.scrollHeight-sh.clientHeight;
+    if(t>=shareScroll.pause){
+      if(shareScroll.pos>=max){shareScroll.pos=0;shareScroll.pause=t+3000}      // 끝까지 보여 주면 3초 쉬고 맨 위로
+      else{shareScroll.pos=Math.min(max,shareScroll.pos+cq*1.3*dt);if(shareScroll.pos>=max)shareScroll.pause=t+3000}
+      sh.scrollTop=shareScroll.pos}
+    shareScroll.raf=requestAnimationFrame(step)};
+  if(!shareScroll.pause)shareScroll.pause=performance.now()+3000;     // 처음엔 맨 위에서 3초 멈췄다가 내려감
+  shareScroll.raf=requestAnimationFrame(step)}
 // 키워드가 길면(예: 재정의 (Redefine)) 한 줄에 들어가는 크기까지 줄인다 — 화면 크기와 같이 움직이게 cqw 로
 function fitKw(){const w=$('L-kw').querySelector('.kw-word');if(!w)return;w.style.fontSize='';
   if(w.scrollWidth>w.clientWidth){const px=parseFloat(getComputedStyle(w).fontSize)*w.clientWidth/w.scrollWidth*.97;w.style.fontSize=px/(stage.clientWidth/100)+'cqw'}}
@@ -637,15 +658,15 @@ document.body.innerHTML=`<div class="ctop">
 const $=id=>document.getElementById(id);
 let scr=null,lastPing=0;
 
-function commit(){S.rev=now()+Math.random();localStorage.setItem(KEY,JSON.stringify(S));
+// sys=true 는 데이터가 바뀌어서 화면용 사본만 고친 경우(사람이 누른 게 아님) — 다른 컴퓨터와 견줄 때 쓰는 urev 는 그대로 둔다
+function commit(sys){S.rev=now()+Math.random();if(!sys)S.urev=S.rev;localStorage.setItem(KEY,JSON.stringify(S));cloudPush();
   try{if(scr&&!scr.closed)scr.postMessage({type:'state',S},'*')}catch(e){}
   try{MINI.querySelector('iframe').contentWindow.postMessage({type:'state',S},'*')}catch(e){}
   render()}
 function setMode(m){
   S.mode=m;
-  if(m==='talk'&&S.talk.t0==null)S.talk.t0=now();
-  if(m==='kw'&&S.kw.t0sec==null)S.kw.t0sec=now();
-  if(m==='auc'&&S.auc.t0sec==null)S.auc.t0sec=now();
+  // 탭만 눌러서는 시계가 가지 않게: 01 발표만 지금 순서일 때 들어가면 시작. 02·03은 앞 순서의 '프로그램 완료'로 시작 시각이 정해짐
+  if(m==='talk'&&S.talk.t0==null&&S.prog.cur===0)S.talk.t0=now();
   if(m==='end'){S.end=S.end||{t0:null};if(S.end.t0==null)S.end.t0=now()}
   commit();
 }
@@ -675,7 +696,16 @@ addEventListener('message',e=>{if(!e.data)return;
 setInterval(()=>{const ok=now()-Math.max(lastPing,+localStorage.getItem(KEY+'-ping')||0)<4000;$('conn').className='conn'+(ok?' ok':'');$('conn').lastChild.textContent=ok?'빔 연결됨':'빔 창 없음'},1000);
 
 const remainHTML=(id,label,t0,allot)=>{const r=remainOf(t0,allot),w=Math.max(0,Math.min(1,r/allot));
-  return `<div class="remain"><span class="lbl">${label}</span><div class="track"><i style="width:${w*100}%"></i></div><span class="t ${r<0?'over':r<300?'over':''}">${fmt(r)}</span><button class="re" data-re="${id}">시간 다시 시작</button></div>`};
+  const isCur=PROGS.indexOf(id)===S.prog.cur;
+  return `<div class="remain"><span class="lbl">${label}</span><div class="track"><i style="width:${w*100}%"></i></div><span class="t ${r<0?'over':r<300?'over':''}">${fmt(r)}</span><button class="re" data-re="${id}">시간 다시 시작</button>${isCur?`<button class="btn main" data-done="${id}">프로그램 완료</button>`:''}</div>`};
+// 프로그램 완료: 누른 시각이 실제로 끝난 시각. 다음 순서는 그때부터 사이 쉬는 시간이 지난 뒤 시작한 걸로 치고, 남은 시간도 거기서부터 셈
+function progDone(id){const i=PROGS.indexOf(id);if(i!==S.prog.cur)return;
+  if(!confirm(`${PROG_NAME[i]}을(를) 여기서 끝내고 다음 순서로 넘길까요?\n(빔의 빨간 점도 다음으로 넘어가요)`))return;
+  const t=now();S.prog.done[i]=t;S.prog.cur=i+1;
+  if(i===0)S.kw.t0sec=t+GAP[0]*1000;
+  if(i===1)S.auc.t0sec=t+GAP[1]*1000;
+  commit()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-done]');if(b)progDone(b.dataset.done)});
 // 빔 미리보기: 다시 그릴 때마다 새로 만들면 매번 새로 불러오므로, 하나만 만들어 두고 자리(.mini-slot) 위로 옮겨 놓는다
 const miniHTML=()=>`<div class="mini mini-slot"></div>`;
 const MINI=document.createElement('div');MINI.className='mini';MINI.style.cssText='position:fixed;z-index:5;display:none';
@@ -697,15 +727,33 @@ function renderNotes(){
     <div class="r"><div class="lbl">메인</div>
       ${o==null?''
         :`<div style="font-weight:900;font-size:22px">${it.no} ${it.ttl}</div><div class="hint">펼쳐진 화면을 누르면 다시 접혀요 (Esc).</div><button class="btn main" data-go="${o}" style="padding:14px">${['01 발표','02 키워드','03 경매'][o]} 시작<span class="key">→</span></button>`}
-      <div class="hint" style="margin-top:auto">빔 창: 위 '빔 화면 열기' → 빔 쪽으로 옮김 → 빔 창을 한 번 누르고 F (전체 화면).</div></div>`;
+      <div class="hint" style="margin-top:auto">빔 창: 위 '빔 화면 열기' → 빔 쪽으로 옮김 → 빔 창을 한 번 누르고 F (전체 화면).</div>
+      <div class="evstart">${S.started?`<span class="lbl">실제 행사 시작함 · ${new Date(S.started).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false})}</span>`
+        :`<span class="lbl">17:00 세팅 때, 등록 QR 열기 전에 한 번</span><button class="btn hot" data-start="1">실제 행사 시작</button><div class="hint">리허설 기록을 지워요. 멤버·포인트·마무리 문장 선택은 그대로예요.</div>`}</div></div>`;
 }
 $('P-notes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.open!=null){S.notes.open=+b.dataset.open;commit()}
   if(b.dataset.close!=null){S.notes.open=null;commit()}
-  if(b.dataset.go!=null)setMode(['talk','kw','auc'][+b.dataset.go])});
+  if(b.dataset.go!=null)setMode(['talk','kw','auc'][+b.dataset.go]);
+  if(b.dataset.start)eventStart()});
+// 실제 행사 시작: 리허설 흔적을 지운다. 시각으로 자동으로 지우면 일찍 온 사람이 올린 진짜 물건까지 지울 수 있어서 버튼으로만
+//  지움 — 진행판 상태(빨간 점·키워드 진행·경매 기록·쉬는 시간), 파이어베이스의 물건·사진·참여·입찰·결과, 등록 마감(마감 때 뺀 10점은 돌려줌)
+//  남김 — 멤버 명단·포인트, 마무리 문장 선택, 화면 밝기, 폰 로그인
+async function eventStart(){
+  if(!confirm('리허설 기록을 모두 지우고 실제 행사를 시작할까요?\n\n지우는 것: 빨간 점·키워드 진행·경매 기록, 등록된 물건·사진·입찰·결과\n남기는 것: 멤버 명단·포인트·마무리 문장 선택\n\n되돌릴 수 없어요.'))return;
+  if(!DB||!aucAdmin){alert('먼저 03 경매 탭에서 진행자 키로 들어가 주세요. 물건·입찰 기록을 지우려면 필요해요.');return}
+  try{
+    const mem=(await DB.get('members'))||{},ded=((await DB.get('reg'))||{}).deducted||{};
+    const up={items:null,photos:null,joins:null,live:null,results:null,state:{phase:'idle',item:'',endsAt:0},reg:{closed:false}};
+    Object.entries(mem).forEach(([mid,m])=>{const base=(m.points||0)+(ded[mid]?10:0);up['members/'+mid+'/points']=base;up['members/'+mid+'/remaining']=base});
+    await DB.update(up);
+  }catch(e){alert('파이어베이스 기록을 지우지 못했어요: '+(e.code||e.message)+'\n진행판은 그대로 두었어요.');return}
+  S=Object.assign(fresh(),{theme:S.theme,qpick:S.qpick,started:now()});
+  commit();
+}
 
 // 아직 시작 안 한 첫 순서 (01 발표 → 02 키워드 → 03 경매), 다 시작했으면 3
-const nextNote=()=>S.talk.t0==null?0:S.kw.t0sec==null?1:S.auc.t0sec==null?2:3;
+const nextNote=()=>Math.min(3,S.prog.cur);
 function toNote(i){S.mode='notes';S.notes.open=i;commit()}
 
 /* 마무리 */
@@ -752,7 +800,7 @@ $('P-talk').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 /* 02 키워드 */
 function kwStats(){
   const k=S.kw,n=KEYWORDS.length,done=Object.keys(k.log).length;
-  const used=k.t0sec==null?0:(now()-k.t0sec)/1000;
+  const used=k.t0sec==null?0:Math.max(0,(now()-k.t0sec)/1000);
   const left=ALLOT.kw-used;
   // 사람마다 제한은 없으니, 지금까지 끝난 사람들의 평균 시간으로 앞으로를 가늠 (아직 없으면 3분)
   const logs=Object.values(k.log),avg=logs.length?logs.reduce((a,b)=>a+b,0)/logs.length:KW_SEC;
@@ -782,7 +830,7 @@ function renderKw(){
   tickKw();
 }
 function kwFinishCur(){const k=S.kw;if(k.cur>=0&&k.log[k.cur]==null&&k.t0!=null)k.log[k.cur]=Math.round(kwSecs(k))}
-function kwOn(i){const k=S.kw;if(i===k.cur){if(k.all){k.all=false;commit()}return}k.all=false;kwFinishCur();k.cur=i;delete k.log[i];k.t0=now();k.pausedAt=null;k.paused=0;k.extra=0;if(k.t0sec==null)k.t0sec=now();commit()}
+function kwOn(i){const k=S.kw;if(i===k.cur){if(k.all){k.all=false;commit()}return}k.all=false;kwFinishCur();k.cur=i;delete k.log[i];k.t0=now();k.pausedAt=null;k.paused=0;k.extra=0;if(k.t0sec==null||k.t0sec>now())k.t0sec=now();commit()}
 function kwNext(){const k=S.kw;let i=k.cur+1;while(i<KEYWORDS.length&&k.log[i]!=null)i++;if(i<KEYWORDS.length)kwOn(i);else{kwFinishCur();k.all=true;commit()}}   // 마지막 사람 다음은 '모두 모아 보기'
 function kwPause(){const k=S.kw;if(k.cur<0)return;if(k.pausedAt){k.paused+=now()-k.pausedAt;k.pausedAt=null}else k.pausedAt=now();commit()}
 $('P-kw').addEventListener('click',e=>{const r=e.target.closest('.kwrow');if(r){kwOn(+r.dataset.i);return}
@@ -807,6 +855,30 @@ const allItems=()=>Object.entries(C.items).filter(([,v])=>v).map(([iid,v])=>Obje
 const order=()=>allItems().filter(t=>t.order).sort((x,y)=>x.order-y.order);
 const nameOf=mid=>(C.members[mid]||{}).name||mid||'';
 const joinedIds=cur=>cur?Object.keys(C.joins).filter(mid=>C.joins[mid]&&mid!==cur.owner&&((C.members[mid]||{}).remaining||0)>=1):[];
+/* 진행판 상태를 파이어베이스(presenter)에도 둔다 — 다른 컴퓨터에서 열어도 이어지게.
+   브라우저 저장은 그대로라 와이파이가 끊겨도 이 컴퓨터는 문제없음. 진행자 키로 들어간 뒤에만 오가고,
+   들어가면 먼저 한 번 받아서, 사람이 마지막으로 손댄 시각(urev)이 더 최근인 쪽을 쓴다. 받기 전에는 올리지 않음(새 컴퓨터의 빈 상태가 덮지 않게).
+   물건 사진이 든 화면용 사본(auc.view)은 데이터에서 다시 만들 수 있어서 빼고 올린다. */
+var cloudReady=false,cloudTimer=0;   // var: commit() 이 이 줄보다 먼저 불려도 오류 없이 그냥 건너뛰게
+function cloudPush(){
+  if(!cloudReady||AUC_LOCAL||!DB||!aucAdmin)return;
+  clearTimeout(cloudTimer);
+  cloudTimer=setTimeout(()=>{const o=JSON.parse(JSON.stringify(S));if(o.auc)o.auc.view={};
+    DB.update({presenter:{s:JSON.stringify(o),urev:S.urev||0,at:DB.TS}}).catch(e=>console.warn('진행판 상태를 파이어베이스에 못 올렸어요(브라우저에는 저장됨)',e))},800);
+}
+async function cloudPull(){
+  if(AUC_LOCAL||!DB)return;
+  try{
+    const r=await DB.get('presenter');
+    if(r&&r.s&&(r.urev||0)>(S.urev||0)){
+      const view=S.auc&&S.auc.view,o=JSON.parse(r.s);if(o.auc)o.auc.view=view||{};if(!o.prog)o.prog={cur:0,done:[]};
+      S=o;localStorage.setItem(KEY,JSON.stringify(S));
+      try{if(scr&&!scr.closed)scr.postMessage({type:'state',S},'*')}catch(e){}
+      aucSync();
+    }
+  }catch(e){console.warn('파이어베이스의 진행판 상태를 못 받았어요(이 컴퓨터 것으로 계속)',e)}
+  cloudReady=true;cloudPush();
+}
 function aucConnect(){
   if(DB)return;
   try{DB=YearendDB(AUC_LOCAL?'local':'firebase')}catch(e){aucErr='데이터에 연결하지 못했어요: '+e.message;return}
@@ -832,13 +904,15 @@ function aucSync(){
   const owners=new Set(allItems().map(t=>t.owner));
   a.view={n:list.length,skew:DB.now()-Date.now(),
     cur:cur?{iid:cur.iid,no:a.i+1,title:cur.title,owner:nameOf(cur.owner),photo:C.photo,pos:cur.pos||''}:null,
+    // 쉬는 시간에 빔에 띄울 다음 물건: 지금 물건이 이미 끝났으면(공개 단계) 그다음 것
+    next:(n=>n?{no:list.indexOf(n)+1,title:n.title,owner:nameOf(n.owner)}:null)(cur&&(a.phase===2||C.results[cur.iid])?list[a.i+1]:cur),
     joins:joinedIds(cur).map(mid=>({name:nameOf(mid),bid:lastBids[mid]||0,lead:!!(L&&L.leader===mid)})),
     live:L?{price:L.price||0,leader:L.leader?nameOf(L.leader):'',ts:L.ts||0}:null,
     result:r?(r.winner?{winner:nameOf(r.winner),price:r.price}:{pass:true}):null,
     pts:Object.fromEntries(Object.values(C.members).map(m=>[m.name,m.remaining])),
     unsold:list.map((t,i)=>({no:i+1,title:t.title,owner:nameOf(t.owner),r:C.results[t.iid]})).filter(t=>t.r&&!t.r.winner).map(({no,title,owner})=>({no,title,owner})),
     reg:{closed:!!C.reg.closed,count:allItems().length,people:owners.size}};
-  commit();
+  commit(true);
 }
 async function aucState(){                               // 폰이 보는 단계 기록
   const cur=order()[S.auc.i];if(!cur)return;
@@ -876,6 +950,7 @@ async function aucUndo(){                                // 결과 되돌리기:
 async function aucGo(){
   const a=S.auc,list=order();if(!list.length)return;
   try{
+    if(a.t0sec==null||a.t0sec>now())a.t0sec=now();   // 예정보다 일찍 시작하면 그때부터 셈
     if(a.idle){a.idle=false;await aucState()}          // 마감 뒤 첫 물건: 소개부터 시작
     else if(a.phase===0)await aucStart();
     else if(a.phase===1)await aucHammer();
@@ -976,7 +1051,7 @@ $('P-auc').addEventListener('click',async e=>{const row=e.target.closest('.it');
   try{
     if(row){const i=+row.dataset.i,list=order();if(i!==a.i||a.idle){a.idle=false;a.i=i;a.phase=C.results[list[i].iid]?2:0;a.chg=null;if(a.phase===2)await DB.update({state:{phase:'reveal',item:list[i].iid,endsAt:0}});else await aucState();aucSync()}return}
     const b=e.target.closest('button');if(!b)return;const k=b.dataset.a;
-    if(k==='admin'){try{await DB.admin($('adminKey').value.trim());aucAdmin=true;sessionStorage.setItem('ye-admin',$('adminKey').value.trim())}catch(err){aucErr='키가 맞지 않거나 연결이 안 돼요.'}render();return}
+    if(k==='admin'){try{await DB.admin($('adminKey').value.trim());aucAdmin=true;sessionStorage.setItem('ye-admin',$('adminKey').value.trim());await cloudPull()}catch(err){aucErr='키가 맞지 않거나 연결이 안 돼요.'}render();return}
     if(k==='seed'){await aucSeed();return}
     if(k==='close'){const none=Object.keys(C.members).filter(mid=>!allItems().some(t=>t.owner===mid)).map(nameOf);
       if(confirm('등록을 마감할까요?'+(none.length?`\n물건이 없어 기본 10점이 빠지는 사람: ${none.join(', ')}`:''))){await regClose();await DB.update({state:{phase:'idle',item:'',endsAt:0}});S.auc.idle=true;S.auc.describeEnds=0;aucSync()}return}
@@ -989,7 +1064,7 @@ $('P-auc').addEventListener('click',async e=>{const row=e.target.closest('.it');
     if(b.dataset.re){a.t0sec=now();commit()}
   }catch(err){aucErr='기록하지 못했어요: '+(err.code||err.message);render()}});
 // 새로고침해도 진행자 키를 다시 묻지 않게 (탭을 닫으면 지워짐)
-(async()=>{aucConnect();const k=sessionStorage.getItem('ye-admin');if(!k||!DB)return;try{await DB.admin(k);aucAdmin=true;render()}catch(e){}})();
+(async()=>{aucConnect();const k=sessionStorage.getItem('ye-admin');if(!k||!DB)return;try{await DB.admin(k);aucAdmin=true;await cloudPull();render()}catch(e){}})();
 function tickAuc(){
   const a=S.auc,t=$('aucT');
   if(a.phase===0&&t)t.textContent=a.describeEnds?fmt(Math.max(0,(a.describeEnds-now())/1000)):'–';
@@ -1034,7 +1109,7 @@ function render(){
 setInterval(()=>{
   const nl=$('nextLeft');if(nl){const r=untilNext();nl.textContent='남은 시간 '+(r>=0?fmt(r):'0:00');nl.style.color=r<300?'var(--red)':''}
   const c=$('clock');if(c){const d=new Date();c.textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
-  document.querySelectorAll('.remain').forEach(r=>{const id=r.querySelector('.re').dataset.re;const t0=id==='talk'?S.talk.t0:id==='kw'?S.kw.t0sec:S.auc.t0sec;
+  document.querySelectorAll('.remain').forEach(r=>{const id=r.querySelector('.re').dataset.re;const t0=progT0(id);
     const rem=remainOf(t0,ALLOT[id]);r.querySelector('.t').textContent=fmt(rem);r.querySelector('.t').className='t'+(rem<300?' over':'');r.querySelector('.track i').style.width=Math.max(0,Math.min(1,rem/ALLOT[id]))*100+'%'});
   if(S.mode==='kw')tickKw();
   if(S.mode==='auc')tickAuc();
