@@ -697,7 +697,7 @@ setInterval(()=>{const ok=now()-Math.max(lastPing,+localStorage.getItem(KEY+'-pi
 
 const remainHTML=(id,label,t0,allot)=>{const r=remainOf(t0,allot),w=Math.max(0,Math.min(1,r/allot));
   const isCur=PROGS.indexOf(id)===S.prog.cur;
-  return `<div class="remain"><span class="lbl">${label}</span><div class="track"><i style="width:${w*100}%"></i></div><span class="t ${r<0?'over':r<300?'over':''}">${fmt(r)}</span><button class="re" data-re="${id}">시간 다시 시작</button>${isCur?`<button class="btn main" data-done="${id}">프로그램 완료</button>`:''}</div>`};
+  return `<div class="remain"><span class="lbl">${label}</span><div class="track"><i style="width:${w*100}%"></i></div><span class="t ${r<300?'over':''}">${r>=0?fmt(r):'0:00'}</span><button class="re" data-re="${id}">시간 다시 시작</button>${isCur?`<button class="btn main" data-done="${id}">프로그램 완료</button>`:''}</div>`};
 // 프로그램 완료: 누른 시각이 실제로 끝난 시각. 다음 순서는 그때부터 사이 쉬는 시간이 지난 뒤 시작한 걸로 치고, 남은 시간도 거기서부터 셈
 function progDone(id){const i=PROGS.indexOf(id);if(i!==S.prog.cur)return;
   if(!confirm(`${PROG_NAME[i]}을(를) 여기서 끝내고 다음 순서로 넘길까요?\n(빔의 빨간 점도 다음으로 넘어가요)`))return;
@@ -1110,7 +1110,8 @@ setInterval(()=>{
   const nl=$('nextLeft');if(nl){const r=untilNext();nl.textContent='남은 시간 '+(r>=0?fmt(r):'0:00');nl.style.color=r<300?'var(--red)':''}
   const c=$('clock');if(c){const d=new Date();c.textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
   document.querySelectorAll('.remain').forEach(r=>{const id=r.querySelector('.re').dataset.re;const t0=progT0(id);
-    const rem=remainOf(t0,ALLOT[id]);r.querySelector('.t').textContent=fmt(rem);r.querySelector('.t').className='t'+(rem<300?' over':'');r.querySelector('.track i').style.width=Math.max(0,Math.min(1,rem/ALLOT[id]))*100+'%'});
+    const rem=remainOf(t0,ALLOT[id]);r.querySelector('.t').textContent=rem>=0?fmt(rem):'0:00';   // 넘긴 시간(+분)은 세지 않음 — 화면이 산만해서
+    r.querySelector('.t').className='t'+(rem<300?' over':'');r.querySelector('.track i').style.width=Math.max(0,Math.min(1,rem/ALLOT[id]))*100+'%'});
   if(S.mode==='kw')tickKw();
   if(S.mode==='auc')tickAuc();
   if(S.mode==='end'&&$('qNow'))markEndCur();
