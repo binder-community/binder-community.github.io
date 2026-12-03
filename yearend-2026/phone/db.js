@@ -42,8 +42,7 @@
     };
   }
 
-  function localDB(){
-    const KEY='yearend2026-localdb';
+  function localDB(KEY='yearend2026-localdb'){
     const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}};
     let tree=load();
     const subs=new Set();
@@ -108,9 +107,10 @@
     members:Object.fromEntries(ids.map((id,i)=>[id,{name:names[i],points:pts[i],remaining:pts[i]}])),
     secrets:Object.assign(Object.fromEntries(ids.map(id=>[id,'1234'])),{_admin:'admin'})};
 
-  // ?local 이 붙으면 연습 저장소, 아니면 파이어베이스 (안 되면 연습 저장소로)
+  // ?local 이면 연습 저장소, ?demo 면 데모 저장소, 아니면 파이어베이스 (안 되면 연습 저장소로)
   window.YearendDB=function(mode){
     if(mode==='local')return localDB();
+    if(mode==='demo')return localDB('yearend2026-demodb');   // 데모는 따로 담아서, 예전 연습 기록과 섞이지 않게
     try{return firebaseDB()}catch(e){console.warn('파이어베이스 연결 실패 → 연습 저장소',e);return localDB()}
   };
 })();

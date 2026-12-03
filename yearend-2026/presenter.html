@@ -493,6 +493,7 @@ async function syncNotes(){
   if(pendingSync){pendingSync=false;syncNotes()}
 }
 let lastTalk=-1,lastStampKey='',lastStampAt=0;
+const STAMP_MS=500;   // .stamp.pop 움직임 길이와 같게
 function render(){
   const th=THEMES[S.theme];
   document.body.style.setProperty('--desk',th.desk);
@@ -548,7 +549,7 @@ function tick(){
   }
   if(S.mode==='auc'){
     const a=S.auc,v=a.view||{},c=v.cur;
-    if(!c||a.idle){$('L-auc').innerHTML=coverHTML('03','아나바다 포인트 경매');return}
+    if(!c||a.idle){$('L-auc').innerHTML=coverHTML('03','아나바다 포인트 경매');delete $('L-auc').dataset.html;return}
     const srv=()=>now()+(v.skew||0),people=(v.joins||[]).map(j=>`<span class="${j.lead?'on':''}">${esc(j.name)}${a.phase===1&&j.bid?' '+j.bid:''}</span>`).join('');
     let body='';
     const cell=(lbl,val,cls='')=>`<div class="b-cell ${cls}"><div class="b-lbl">${lbl}</div>${val}</div>`;
@@ -562,15 +563,24 @@ function tick(){
         ${cell('낙찰까지',`<div class="b-val ${left!=null&&left<=2000?'red':''}">${left==null?'–':Math.ceil(left/1000)}<span>초</span></div>`,'r')}</div>
         <div class="b-bar ${left!=null&&left<=2000?'low':''}"><i style="width:${left==null?0:left/50}%"></i></div><div class="b-people">${people}</div>`;
     }else{
-      const r=v.result,key=a.i+'w';
-      if(lastStampKey!==key){lastStampKey=key;lastStampAt=now()}
-      const pop=now()-lastStampAt<700?'pop':'';
-      if(r&&r.pass)body=`<span class="stamp pass ${pop}">유찰</span>`;
-      else if(r)body=`<div class="b-now">${cell('낙찰',`<div class="b-val red">${r.price}<span>점</span><span class="b-who">${esc(r.winner)}</span></div>`)}</div><div class="b-people"></div><span class="stamp ${pop}">낙찰</span>`;
+      const r=v.result;
+      if(r&&r.pass)body=`<span class="stamp pass">유찰</span>`;
+      else if(r)body=`<div class="b-now">${cell('낙찰',`<div class="b-val red">${r.price}<span>점</span><span class="b-who">${esc(r.winner)}</span></div>`)}</div><div class="b-people"></div><span class="stamp">낙찰</span>`;
     }
     const html=`<div class="a-no">${String(c.no).padStart(2,'0')} / ${v.n} · 아나바다 포인트 경매</div><div class="a-photo" ${c.photo?`style="background-image:url('${c.photo}');background-position:${c.pos||'50% 50%'}"`:''}>${c.photo?'':'물건 사진'}</div><div class="a-main"><div class="a-name">${esc(c.title||'')}</div><div class="a-owner">${esc(given(c.owner))} 님의 물건</div>${body}</div>`;
-    if($('L-auc').innerHTML!==html){$('L-auc').innerHTML=html;fitAucName()}
+    // 그린 글을 따로 기억해 두고 비교한다. 화면의 innerHTML 과 비교하면, 글자 크기 맞춤·도장 움직임이 붙인 속성 때문에 늘 달라 보여서
+    // 매번 다시 그려지고(도장이 여러 번 찍히던 까닭), 그때마다 움직임이 처음부터 다시 시작됨
+    if($('L-auc').dataset.html!==html){$('L-auc').innerHTML=html;$('L-auc').dataset.html=html;fitAucName()}
+    stampOnce($('L-auc').querySelector('.stamp'),a.i+'w');
   }
+}
+// 도장은 물건마다 한 번만 쾅. 찍히는 사이에 화면이 다시 그려져도 처음부터 다시 찍지 않고, 하던 움직임을 이어 간다(지난 시간만큼 앞당겨 시작)
+function stampOnce(el,key){
+  if(!el||el.classList.contains('pop'))return;
+  if(lastStampKey!==key){lastStampKey=key;lastStampAt=now()}
+  const gone=now()-lastStampAt;
+  if(gone>=STAMP_MS)return;
+  el.style.animationDelay=-gone+'ms';el.classList.add('pop');
 }
 // 물건 이름은 20자까지 받으니, 두 줄을 넘으면 두 줄에 들어갈 때까지 글자를 줄인다 (아래 숫자·입찰자 칸이 밀려 잘리지 않게)
 function fitAucName(){const e=$('L-auc').querySelector('.a-name');if(!e)return;e.style.fontSize='';let fs=6;

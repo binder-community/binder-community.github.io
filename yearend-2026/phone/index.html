@@ -139,7 +139,8 @@ body.demo{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 <script>
 /* 데이터: 실제는 파이어베이스, 주소 끝에 ?local 이면 이 컴퓨터 안 연습 저장소 */
 const LOCAL=/[?&](local|demo)\b/.test(location.search);
-const DB=YearendDB(LOCAL?'local':'firebase');
+const DEMO=/[?&]demo\b/.test(location.search);
+const DB=YearendDB(DEMO?'demo':LOCAL?'local':'firebase');
 const HAMMER=DB.HAMMER_MS;
 const DEADLINE='19:15';
 const $=id=>document.getElementById(id);
@@ -416,62 +417,142 @@ function drawDone(){
 }
 
 /* ═══ 데모 (주소 끝 ?demo) ═══
-   이 폰 안 연습 저장소에서만 돈다. 진행자가 하는 일(마감·소개·경매 시작·낙찰·다음 물건)을 아래 버튼 하나로 넘긴다.
-   혼자서도 경매를 겪어 볼 수 있게: 마감 때 다른 사람 샘플 물건 2개를 넣고, 지아 님이 늘 참여해서 몇 번 따라 올린다. */
-const DEMO=/[?&]demo\b/.test(location.search);
+   이 폰 안 데모 저장소에서만 돈다(서버는 안 건드림). 진행자가 하는 일(마감·소개·경매 시작·다음 물건)은 아래 '다음 단계' 버튼으로 넘긴다.
+   혼자서도 실제 행사처럼 겪어 볼 수 있게: 들어가면 나 말고 15명의 물건이 이미 올라와 있고,
+   소개 때 다른 멤버 몇 명이 참여해서 서로(그리고 나와) 1점씩 올려 부른다. 5초 동안 아무도 안 올리면 진행판처럼 저절로 낙찰. */
 if(DEMO){
-  const SAMPLES=[['doyoung_1','도영 님의 샘플 물건','#C8352E'],['suyeon_1','수연 님의 샘플 물건','#6B4226']];
-  const BOT='jia';
-  let botBids=0,botLimit=2,busy=false;
+  // [주인, 물건 이름, 한 줄 소개] — 예시 물건. 실제 멤버가 낸 물건이 아님
+  const SEED_ITEMS=[
+    ['doyoung','필름 카메라','필름 한 롤 끼워 둠'],['doyoung','올해 읽은 소설 세 권','밑줄 조금 있어요'],['doyoung','원두 200g','중배전, 12월에 볶음'],
+    ['suyeon','손뜨개 목도리','회색, 한 번 둘렀어요'],['suyeon','리소 엽서 묶음','12장'],
+    ['jia','머그컵 두 개',''],['jia','독서대','접으면 얇아져요'],['jia','책갈피 세트','금속 책갈피 5개'],
+    ['juyoung','텀블러','새것'],['juyoung','문고판 세트','고전 네 권'],
+    ['subin','향초','무화과 향'],['subin','2027 다이어리','주간 일정형'],['subin','가죽 북커버','문고판 크기'],
+    ['hoonpyeong','보드게임','2–4명, 30분'],['hoonpyeong','블루투스 스피커',''],
+    ['seri','그림책 두 권','겨울 그림책'],['seri','에코백','책 열 권 들어가요'],
+    ['yunju','드립백 커피 10개',''],['yunju','만년필','잉크 카트리지 포함'],
+    ['yeji','시집 두 권',''],['yeji','마스킹테이프 묶음','7개'],
+    ['jihyun','와인잔 한 쌍',''],['jihyun','퍼즐 1000피스','한 번 맞춰 봄, 조각 다 있음'],
+    ['kyuwon','무선 키보드','블루투스, 맥·폰 다 됨'],['kyuwon','산문집 세 권',''],['kyuwon','수첩','줄 없는 것'],
+    ['hyesook','손수건','면 100%'],['hyesook','차 티백 세트','네 가지 맛'],
+    ['seungseon','탁상 달력 2027',''],['seungseon','작은 화분','물은 2주에 한 번'],
+    ['eunbyul','필사 노트','두꺼운 종이'],['eunbyul','핸드크림',''],
+    ['suwon','독서등','집게형, 충전식'],['suwon','레코드판','재즈 한 장'],
+    ['sojung','무릎 담요',''],['sojung','에세이 두 권',''],['sojung','연필 한 다스','4B'],
+  ];
+  const INKS=['#C8352E','#2F5DA8','#6B4226','#3E7D5A','#D9A21B','#7A4B8C'];
+  const BOT_COOL=2000;
+  let busy=false,seeding=false,botCap=0,nextBotAt=0,lastTs=null;
+  const botCool={};
   document.body.classList.add('demo');
   const bar=document.createElement('div');bar.className='demo-bar';
-  bar.innerHTML='<button id="demoReset">처음부터</button><button class="go" id="demoNext">다음 단계</button>';
+  bar.innerHTML='<button id="demoReset">처음부터</button><button class="go" id="demoNext">다음 단계</button><button id="demoEnd">끝으로</button>';
   document.body.appendChild(bar);
-  const samplePhoto=color=>{const c=document.createElement('canvas');c.width=400;c.height=500;const g=c.getContext('2d');
-    g.fillStyle='#F7F0E2';g.fillRect(0,0,400,500);g.fillStyle=color;g.fillRect(60,80,280,340);return c.toDataURL('image/jpeg',.8)};
+  const rand=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+  const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+  // 사진 대신: 종이색 바탕에 잉크 색 도형 하나 (물건마다 색·모양이 달라 구분됨)
+  const samplePhoto=k=>{const c=document.createElement('canvas');c.width=360;c.height=450;const g=c.getContext('2d');
+    g.fillStyle='#F7F0E2';g.fillRect(0,0,360,450);g.fillStyle=INKS[k%INKS.length];
+    if(k%3===0)g.fillRect(60,80,240,290);else if(k%3===1){g.beginPath();g.arc(180,225,120,0,7);g.fill()}else g.fillRect(40,150,280,150);
+    return c.toDataURL('image/jpeg',.7)};
   const order=()=>Object.entries(items).filter(([,t])=>t&&t.order).sort((a,b)=>a[1].order-b[1].order).map(([iid])=>iid);
+  // 들어가면 나 말고 모두의 물건을 채움 (내 이름 칸은 비워 둬서 직접 등록해 볼 수 있게)
+  async function seed(){
+    const up={},count={};
+    SEED_ITEMS.forEach(([owner,title,desc],k)=>{if(owner===me.id)return;count[owner]=(count[owner]||0)+1;
+      const iid=owner+'_'+count[owner];if(items[iid])return;
+      up['items/'+iid]={owner,title,desc,pos:'50% 50%'};up['photos/'+iid]=samplePhoto(k)});
+    up['demo/seeded']=true;
+    await DB.admin('admin');await DB.update(up);
+  }
+  // 진행판과 같은 방식: 물건 없는 사람은 기본 10점 빼고, 같은 사람 물건이 연달아 나오지 않게 사람별로 돌아가며 섞음
   async function closeReg(){
-    const up={};
-    SAMPLES.forEach(([iid,title,color])=>{if(!items[iid]){up['items/'+iid]={owner:iid.split('_')[0],title,desc:'',pos:'50% 50%'};up['photos/'+iid]=samplePhoto(color)}});
-    // 내 물건과 샘플을 번갈아 세움
-    const mine=myItems().map(([iid])=>iid),others=SAMPLES.map(s=>s[0]),seq=[];
-    for(let i=0;i<Math.max(mine.length,others.length);i++){if(others[i])seq.push(others[i]);if(mine[i])seq.push(mine[i])}
-    seq.forEach((iid,i)=>up['items/'+iid+'/order']=i+1);
-    up.reg={closed:true,at:DB.TS,deducted:{}};
+    const by={};Object.entries(items).filter(([,t])=>t).sort((a,b)=>a[0]<b[0]?-1:1).forEach(([iid,t])=>(by[t.owner]=by[t.owner]||[]).push(iid));
+    const seq=[],owners=shuffle(Object.keys(by));
+    for(let r=0;r<3;r++)shuffle(owners.slice()).forEach(o=>{if(by[o][r])seq.push({iid:by[o][r],o})});
+    for(let i=1;i<seq.length;i++)if(seq[i].o===seq[i-1].o){
+      const j=seq.findIndex((s,k)=>k>i&&s.o!==seq[i-1].o&&(!seq[i+1]||seq[i+1].o!==s.o||k===i+1));
+      if(j>0)[seq[i],seq[j]]=[seq[j],seq[i]];
+    }
+    const up={},ded={};
+    seq.forEach((s,i)=>up['items/'+s.iid+'/order']=i+1);
+    Object.entries(members).forEach(([mid,m])=>{if(!by[mid]){ded[mid]=true;up['members/'+mid+'/points']=m.points-10;up['members/'+mid+'/remaining']=Math.max(0,m.remaining-10)}});
+    up.reg={closed:true,at:DB.TS,deducted:ded};
     await DB.update(up);
   }
-  async function startItem(iid){botBids=0;botLimit=1+Math.floor(Math.random()*3);
-    await DB.update({['joins/'+iid+'/'+BOT]:items[iid].owner===BOT?null:true,state:{phase:'describe',item:iid,endsAt:DB.now()+30000}})}
+  // 소개 시작: 나 말고 3~8명이 참여. 이 물건은 몇 점까지 오를지 정해 둠
+  async function startItem(iid){
+    const owner=items[iid].owner,pool=shuffle(Object.keys(members).filter(mid=>mid!==owner&&mid!==me.id&&(members[mid].remaining??0)>=1));
+    const up={state:{phase:'describe',item:iid,endsAt:DB.now()+30000}};
+    pool.slice(0,rand(3,8)).forEach(mid=>up['joins/'+iid+'/'+mid]=true);
+    botCap=rand(2,12);lastTs=null;
+    await DB.update(up);
+  }
+  async function hammer(iid){
+    const L=(await DB.get('live/'+iid))||{},up={state:{phase:'reveal',item:iid,endsAt:0}};
+    if(L.leader){up['results/'+iid]={winner:L.leader,price:L.price};up['members/'+L.leader+'/remaining']=members[L.leader].remaining-L.price}
+    else up['results/'+iid]={winner:null,price:0};
+    await DB.update(up);
+  }
   async function next(){
     if(reg.closed!==true)return closeReg();
     const list=order(),iid=state.item,i=list.indexOf(iid);
     if(state.phase==='idle'||!iid)return startItem(list[0]);
     if(state.phase==='describe'){
       const ids=Object.keys(joins).filter(mid=>joins[mid]&&mid!==items[iid].owner);
-      if(ids.length<2){const up={state:{phase:'reveal',item:iid,endsAt:0}};
+      if(ids.length<2){const up={state:{phase:'reveal',item:iid,endsAt:0}};      // 참여 1명이면 1점에 바로, 0명이면 유찰
         if(ids.length===1){up['results/'+iid]={winner:ids[0],price:1};up['members/'+ids[0]+'/remaining']=members[ids[0]].remaining-1;up['live/'+iid]={price:1,leader:ids[0],ts:DB.now()}}
         else up['results/'+iid]={winner:null,price:0};
         return DB.update(up)}
       return DB.update({['live/'+iid]:{price:0,leader:'',ts:DB.now()},state:{phase:'live',item:iid,endsAt:0}});
     }
-    if(state.phase==='live'){const L=(await DB.get('live/'+iid))||{},up={state:{phase:'reveal',item:iid,endsAt:0}};
-      if(L.leader){up['results/'+iid]={winner:L.leader,price:L.price};up['members/'+L.leader+'/remaining']=members[L.leader].remaining-L.price}
-      else up['results/'+iid]={winner:null,price:0};
-      return DB.update(up)}
+    if(state.phase==='live')return hammer(iid);
     if(state.phase==='reveal'){if(i<list.length-1)return startItem(list[i+1]);return DB.update({state:{phase:'done',item:'',endsAt:0}})}
   }
-  // 지아 님이 따라 올림: 내가 1등이 된 뒤 1.5초쯤 지나면, 정해 둔 횟수만큼
+  // 남은 물건을 한꺼번에 끝냄 (마지막 화면까지 빨리 보려고). 남은 물건은 다른 멤버들이 1~8점에 나눠 가짐
+  async function finish(){
+    if(reg.closed!==true)await closeReg();
+    await new Promise(r=>setTimeout(r,200));
+    const its=(await DB.get('items'))||{},mem=(await DB.get('members'))||{},res=(await DB.get('results'))||{},up={};
+    const left={};Object.entries(mem).forEach(([mid,m])=>left[mid]=m.remaining??0);
+    Object.keys(its).filter(iid=>its[iid].order&&!res[iid]).forEach(iid=>{
+      const price=rand(1,8),who=shuffle(Object.keys(left).filter(mid=>mid!==its[iid].owner&&mid!==me.id&&left[mid]>=price))[0];
+      if(!who){up['results/'+iid]={winner:null,price:0};return}
+      left[who]-=price;up['results/'+iid]={winner:who,price};
+    });
+    Object.entries(left).forEach(([mid,v])=>{if(v!==(mem[mid].remaining??0))up['members/'+mid+'/remaining']=v});
+    up.state={phase:'done',item:'',endsAt:0};
+    await DB.update(up);
+  }
+  // 다른 멤버들의 1점 올리기: 값이 바뀔 때마다 0.8~2.6초 뒤 참여한 사람 중 하나가 올림. 정해 둔 점수에 닿으면 멈춤 → 5초 뒤 낙찰
   setInterval(async()=>{
-    if(busy||state.phase!=='live'||!live||live.leader!==me?.id||botBids>=botLimit||DB.now()-live.ts<1500)return;
-    busy=true;botBids++;
-    try{await DB.txn('live/'+state.item,cur=>cur&&cur.leader===me.id?{price:cur.price+1,leader:BOT,ts:DB.now()}:undefined)}
-    catch(err){console.warn('데모 자동 입찰 실패',err)}finally{busy=false}
-  },300);
-  $('demoNext').onclick=async()=>{const b=$('demoNext');b.disabled=true;
-    try{await DB.admin('admin');await next()}catch(err){console.warn('데모 단계 넘기기 실패',err)}finally{b.disabled=false}};
-  $('demoReset').onclick=()=>{DB.reset();localStorage.removeItem(draftKey());location.reload()};
+    if(busy||state.phase!=='live'||!live)return;
+    const iid=state.item,L=live,t=DB.now();
+    if(L.ts!==lastTs){lastTs=L.ts;nextBotAt=t+rand(800,2600)}
+    busy=true;
+    try{
+      if(L.leader&&t>L.ts+HAMMER+300){await DB.admin('admin');await hammer(iid);return}
+      if(t<nextBotAt||(L.price||0)>=botCap)return;
+      const who=shuffle(Object.keys(joins).filter(mid=>joins[mid]&&mid!==me.id&&mid!==L.leader&&(botCool[mid]||0)<t&&(members[mid]?.remaining??0)>=(L.price||0)+1))[0];
+      if(!who)return;
+      await DB.admin('admin');
+      const ok=await DB.txn('live/'+iid,cur=>cur&&cur.price===L.price&&cur.leader===L.leader?{price:cur.price+1,leader:who,ts:DB.now()}:undefined);
+      if(ok)botCool[who]=DB.now()+BOT_COOL;
+    }catch(err){console.warn('데모 다른 멤버 입찰 실패',err)}finally{busy=false}
+  },250);
+  // 들어가면(등록 받는 중일 때 한 번) 다른 사람 물건 채우기
+  setInterval(async()=>{
+    if(seeding||!loggedIn||!me||reg.closed)return;
+    if((await DB.get('demo/seeded'))===true)return;
+    seeding=true;try{await seed()}catch(err){console.warn('데모 물건 채우기 실패',err)}finally{seeding=false}
+  },400);
+  const run=(id,fn)=>$(id).onclick=async()=>{const b=$(id);b.disabled=true;
+    try{await DB.admin('admin');await fn()}catch(err){console.warn('데모 단계 넘기기 실패',err)}finally{b.disabled=false}};
+  run('demoNext',next);
+  run('demoEnd',()=>confirm('남은 물건을 모두 끝내고 마지막 화면으로 갈까요?')?finish():null);
+  $('demoReset').onclick=()=>{DB.reset();Object.keys(localStorage).filter(k=>k.startsWith(SAVE+'-draft-')).forEach(k=>localStorage.removeItem(k));location.reload()};
   // 첫 화면·마지막 화면에선 버튼 줄을 감춤
-  setInterval(()=>{bar.hidden=!loggedIn;$('demoNext').disabled=state.phase==='done'},300);
+  setInterval(()=>{bar.hidden=!loggedIn;$('demoNext').disabled=$('demoEnd').disabled=state.phase==='done'},300);
 }
 
 /* 데이터 구독은 맨 끝에서 (연습 저장소는 구독하자마자 바로 그리므로, 위의 함수·상수가 다 준비된 뒤에) */
