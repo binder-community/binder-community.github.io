@@ -766,7 +766,7 @@ function renderEnd(){
   $('P-end').innerHTML=`<div class="l">${miniHTML()}</div><div class="r"><div class="lbl">마무리 · 빔에 나갈 문장 <b id="qOnN">${nOn}</b> / 후보 ${QUOTES.length} · ${QUOTE_SEC}초마다 섞여서</div>
     <div class="qnow" id="qNow"></div>
     <div class="qlist">${names.map(n=>{const qs=by[n].slice().sort((a,b)=>a.m-b.m);
-      return `<h4>${esc(n)} <small>빔에 ${qs.filter(qOn).length}개 · 후보 ${qs.length}개</small></h4>`+qs.map(q=>`<label data-k="${esc(qKey(q))}"><input type="checkbox" ${qOn(q)?'checked':''}><span>${esc(q.text)}<small>${q.m}월 · ${esc(q.book)}</small></span></label>`).join('')}).join('')||'<div class="hint">아직 문장이 없어요 (data/quotes.js)</div>'}</div>
+      return `<h4>${esc(n)} <small>(${qs.filter(qOn).length}개)</small></h4>`+qs.map(q=>`<label data-k="${esc(qKey(q))}"><input type="checkbox" ${qOn(q)?'checked':''}><span>${esc(q.text)}<small>${q.m}월 · ${esc(q.book)}</small></span></label>`).join('')}).join('')||'<div class="hint">아직 문장이 없어요 (data/quotes.js)</div>'}</div>
     <div class="row"><button class="btn" data-q="restart">처음부터</button><button class="btn main" data-q="next">다음 문장<span class="key">→</span></button></div></div>`;
   $('P-end').querySelector('.qlist').scrollTop=keep;endCur=-1;markEndCur()}
 // 8초마다 목록 전체를 다시 그리면 체크하다가 스크롤이 튀니, 지금 줄 표시만 바꾼다
