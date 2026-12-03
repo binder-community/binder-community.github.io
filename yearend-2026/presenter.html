@@ -71,6 +71,8 @@ body.screen{background:var(--desk);overflow:hidden;display:grid;place-items:cent
 .kw-top{display:flex;justify-content:space-between;align-items:baseline}
 .kw-name{font-weight:700;font-size:3.4cqw;letter-spacing:-.03em;line-height:1}   /* 이름은 오른쪽 위, 키워드만 아래에 크게 */
 .kw-word{font-weight:900;font-size:9cqw;line-height:1.1;letter-spacing:-.045em;margin-top:auto;margin-bottom:3cqw;white-space:nowrap}   /* 한 줄에 다 들어가게: 넘치면 tick()에서 줄임. 큰 글자라 아래 여백(--mb)만으론 바닥에 붙어 보여 3cqw 더 띄움 (12-03) */
+.kw-word .hl{background:linear-gradient(transparent 60%,color-mix(in srgb,var(--hl,#FFE800) 62%,transparent) 60% 90%,transparent 90%);padding:0 .06em;margin-left:-.06em}   /* 글자 시작은 여백선에 그대로. 형광펜 줄: 리소 Yellow 반투명, 글자 아래쪽만 (12-03) */
+.stage[data-theme=dark] .kw-word .hl{--hl:#FFE800;background:linear-gradient(transparent 60%,color-mix(in srgb,#FFE800 34%,transparent) 60% 90%,transparent 90%)}
 .kw-foot{display:flex;align-items:center;gap:2cqw;margin-top:3cqw}
 .kw-clock{font-family:var(--f-mono);font-weight:600;font-size:4.2cqw;letter-spacing:-.04em;line-height:1}
 .kw-clock.over{color:var(--red)}
@@ -240,7 +242,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .kwrow.now .st{color:var(--red);font-weight:600}
 .onair{border-left:1px solid var(--b30);padding:18px 22px;display:flex;flex-direction:column;gap:12px;min-height:0;overflow:auto}
 .onair .who{font-weight:900;font-size:22px}
-.onair .word{font-weight:900;font-size:48px;letter-spacing:-.04em;line-height:1.05;color:var(--brown)}
+.onair .word{font-weight:900;font-size:26px;letter-spacing:-.04em;line-height:1.05;color:var(--brown)}
 .onair .clock{font-family:var(--f-mono);font-weight:600;font-size:64px;letter-spacing:-.05em;line-height:1}
 .onair .clock.over{color:var(--red)}
 .cbar{height:6px;background:var(--b12);position:relative}
@@ -523,7 +525,7 @@ function tick(){
     else if(!p){$('L-kw').innerHTML=coverHTML('02','나의 키워드');}
     else{
       // 키워드는 사람마다 시간 제한이 없어서 빔에는 타이머를 띄우지 않는다
-      const html=`<div class="kw-top"><span class="kw-no">${String(k.cur+1).padStart(2,'0')} / ${KEYWORDS.length}</span><span class="kw-name">${esc(p.name)}</span></div><div class="kw-word">${esc(p.keyword||'')}</div>`;
+      const html=`<div class="kw-top"><span class="kw-no">${String(k.cur+1).padStart(2,'0')} / ${KEYWORDS.length}</span><span class="kw-name">${esc(p.name)}</span></div><div class="kw-word"><span class="hl">${esc(p.keyword||'')}</span></div>`;
       if($('L-kw').innerHTML!==html){$('L-kw').innerHTML=html;fitKw()}
     }
   }
