@@ -75,7 +75,7 @@ h1 em b{color:var(--red);font-weight:600}
 .polar .d{font-size:12px;line-height:1.4;margin-top:2px;color:var(--brown);overflow-wrap:anywhere}
 .polar .acts{margin-top:6px;display:flex;gap:12px}
 .polar .acts button{font-size:13px;color:var(--brown);text-decoration:underline;text-underline-offset:3px}
-.big-polar{align-self:center;width:260px;max-width:100%;background:var(--card);border:1px solid var(--brown);padding:10px 10px 12px}
+.big-polar{align-self:center;width:260px;max-width:100%;margin-bottom:22px;background:var(--card);border:1px solid var(--brown);padding:10px 10px 12px}
 .big-polar .p{aspect-ratio:4/5;background:var(--b12) center/cover no-repeat}
 .big-polar figcaption{margin-top:10px;text-align:center;font-weight:700;font-size:16px;color:var(--brown)}
 
@@ -83,15 +83,11 @@ h1 em b{color:var(--red);font-weight:600}
 .pts{display:flex;justify-content:space-between;align-items:flex-end;padding:14px 0;border-top:1px solid var(--b30);border-bottom:1px solid var(--b30);margin-top:22px}
 .pts .n{font-family:var(--f-mono);font-weight:600;font-size:48px;line-height:.9;letter-spacing:-.05em;color:var(--red)}
 .pts .n small{font-family:var(--f-sans);font-size:16px;letter-spacing:0;margin-left:2px;color:var(--brown)}
-.calc{margin-top:14px}
-.calc summary{list-style:none;cursor:pointer;font-weight:700;font-size:15px;color:var(--overprint);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--b30)}
-.calc summary::-webkit-details-marker{display:none}
-.calc summary::after{content:" 보기"}
-.calc[open] summary::after{content:" 접기"}
-.calc dl{margin-top:10px;background:var(--card);border:1px solid var(--b30);padding:10px 14px}
-.calc dl div{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;line-height:1.9;color:var(--overprint)}
-.calc dd{font-family:var(--f-mono);font-weight:600;font-size:14px}
-.calc p{font-size:13px;color:var(--brown);margin-top:8px}
+/* 점수 기준: 화면 맨 아래에 흐리게 — 궁금한 사람만 읽게 (12-04) */
+.calc{margin-top:56px;opacity:.55}
+.calc .lbl{display:block;margin-bottom:6px}
+.calc dl div{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;line-height:1.8;color:var(--brown)}
+.calc dd{font-family:var(--f-mono);font-weight:600;font-size:12px}
 
 /* 경매 */
 .crowd{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;padding:12px 0;border-top:1px solid var(--b30);margin-bottom:14px}
@@ -208,7 +204,7 @@ function paint(){
   // 배지: 등록 중엔 올린 개수, 그 뒤엔 남은 점수 (이름은 넣지 않음)
   const b=$('badge'),m=me&&members[me.id];
   b.hidden=!loggedIn||!m;
-  $('out').hidden=!loggedIn;
+  $('out').hidden=!loggedIn||!(v==='form'||v==='list');   // 마감 뒤부터는 이름 바꾸기 없음 (12-04)
   if(!b.hidden)b.textContent=v==='form'||v==='list'?`올린 물건 ${myItems().length}/3`:`남은 점수 ${m.remaining}점`;
   if(v==='form'){if(shown!=='form'){if(!edit)edit=newEdit();drawForm();shown='form'}return}
   shown=v;
@@ -217,7 +213,7 @@ function paint(){
 
 /* ═══ 이름 · 코드 ═══ */
 function drawName(){
-  $('main').innerHTML=`<h1>이름을 눌러주세요.</h1><div class="names" id="names">${Object.entries(members).map(([id,m])=>`<button data-id="${esc(id)}">${esc(m.name)}</button>`).join('')}</div>`;
+  $('main').innerHTML=`<h1>이름을 눌러주세요.</h1><div class="names" id="names">${Object.entries(members).sort((a,b)=>a[1].name.localeCompare(b[1].name,'ko')).map(([id,m])=>`<button data-id="${esc(id)}">${esc(m.name)}</button>`).join('')}</div>`;
   $('names').onclick=e=>{const b=e.target.closest('button');if(!b)return;pick=b.dataset.id;history.pushState({code:1},'');paint()};
 }
 // 폰의 뒤로 가기(스와이프·버튼)로도 이름 고르는 화면으로 돌아가게. 안 하면 페이지 자체를 떠나 버린다
@@ -332,20 +328,17 @@ function drawList(){
 }
 
 /* ═══ 마감 뒤 ~ 경매 전 ═══ */
-const CRITERIA=`<details class="calc"><summary>점수 기준</summary><dl>
+const CRITERIA=`<div class="calc"><span class="lbl">점수 기준</span><dl>
   <div><dt>물건을 가져온 사람</dt><dd>기본 10</dd></div>
   <div><dt>마감 안에 낸 독후감</dt><dd>편당 1</dd></div>
   <div><dt>얼리버드 (마감 24시간 전)</dt><dd>편당 +1</dd></div>
   <div><dt>11편 모두 제출</dt><dd>+2</dd></div>
-  <div><dt>모든 회차 출석</dt><dd>+3</dd></div></dl>
-  <p>2026년 1–11월 기준 · 중간 합류는 1년 기준으로 환산</p></details>`;
+  <div><dt>모든 회차 출석</dt><dd>+3</dd></div></dl></div>`;
 function drawClosed(){
   const list=myItems(),m=members[me.id]||{};
-  const open=$('main').querySelector('details.calc')?.open;
   $('main').innerHTML=`<h1><em><b>등록 마감</b></em>내가 올린 물건들</h1>
     ${list.length?`<div class="mine">${list.map(([iid,t])=>polar(iid,t,false)).join('')}</div>`:''}
     <div class="pts"><span class="lbl">내 점수</span><span class="n">${m.remaining??'–'}<small>점</small></span></div>${CRITERIA}`;
-  if(open)$('main').querySelector('details.calc').open=true;
 }
 
 /* ═══ 경매 ═══ */
@@ -361,7 +354,7 @@ function drawAuc(){
   else if(state.phase==='describe'){
     if(mine)h=`<h1><em>${no}</em>${esc(t.title)}</h1>${photo('내 물건')}`;
     else h=`<h1><em>${no}</em>${esc(t.title)}</h1>${photo(given((members[t.owner]||{}).name)+' 님의 물건')}${crowd}
-      <button class="submit big ${joined?'':'fill'}" id="join" ${!joined&&(m.remaining??0)<1?'disabled':''}>${joined?'참여 취소':'참여하기'}</button>`;
+      <button class="submit ${joined?'':'fill'}" id="join" ${!joined&&(m.remaining??0)<1?'disabled':''}>${joined?'참여 취소':'참여하기'}</button>`;
   }
   else if(state.phase==='live'){
     const L=live||{price:0,leader:''},lead=L.leader?members[L.leader]?.name||'':'';
