@@ -69,10 +69,8 @@ body.screen{background:var(--desk);overflow:hidden;display:grid;place-items:cent
 .end-intro td:last-child{text-align:right}
 .end-intro td.names{font-family:var(--f-sans,inherit);font-weight:500;letter-spacing:0;text-align:left;line-height:1.6;word-break:keep-all}
 .end-intro .ei-after{align-self:stretch;display:flex;flex-direction:column;justify-content:flex-end;border-left:.08cqw solid currentColor;padding-left:3.4cqw;margin-top:2cqw}
-.end-intro .ei-after small{font-family:var(--f-mono);font-weight:600;font-size:1.1cqw;letter-spacing:.14em;opacity:.7;margin-bottom:1.6cqw;animation:npIn 1s 1s both}
 .end-intro .ei-after p{margin:0 0 1.5cqw;font-weight:700;font-size:2cqw;line-height:1.6;letter-spacing:-.02em;word-break:keep-all}
-.end-intro .ei-after p:nth-of-type(1){animation:npIn 1.2s 1.4s both}
-.end-intro .ei-after p:nth-of-type(2){animation:npIn 1.2s 2.4s both;color:var(--red);font-weight:900}
+.end-intro .ei-after p{animation:npIn 1.2s 1.4s both;color:var(--red);font-weight:900}
 .end-foot{display:flex;justify-content:space-between;align-items:baseline;border-top:.08cqw solid currentColor;padding-top:1.2cqw;font-family:var(--f-mono);font-weight:600;font-size:1.3cqw;letter-spacing:.06em}
 .lay-talk{background:#000;display:grid;place-items:center}
 .lay-talk img{width:100%;height:100%;object-fit:contain;display:block}
@@ -99,7 +97,7 @@ body.screen{background:var(--desk);overflow:hidden;display:grid;place-items:cent
 /* 경매 */
 /* 경매: 맨 위 작은 글씨 한 줄 → 아래에 사진 | 글자. 사진 위·아래 끝 = 물건 이름 윗줄 · 참여자 줄 아랫줄 */
 .lay-auc{padding:var(--mt) var(--mx) var(--mb);display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:2.2cqw 4cqw}
-.lay-auc>.a-no{grid-column:1/-1}
+.lay-auc>.a-no{grid-column:1/-1;display:flex;gap:2.6em}   /* 번호와 제목 사이는 가운데 점 대신 띄어 둠 */
 .a-photo{height:100%;aspect-ratio:4/5;border:.1cqw solid var(--ink);background:repeating-linear-gradient(45deg,color-mix(in srgb,var(--ink) 10%,transparent) 0 .8cqw,transparent .8cqw 1.6cqw) center/cover;display:grid;place-items:center;font-family:var(--f-mono);font-size:1cqw}
 .a-main{display:flex;flex-direction:column;min-width:0;position:relative}
 .a-name{font-weight:900;font-size:6cqw;line-height:1.05;letter-spacing:-.045em;margin-top:-.9cqw;word-break:keep-all;text-wrap:balance}   /* 글자 윗선을 사진 윗선에 맞춤 */
@@ -131,6 +129,7 @@ body.screen{background:var(--desk);overflow:hidden;display:grid;place-items:cent
 .b-val.red{color:var(--red)}
 .b-val span{font-family:var(--f-sans);font-size:2.4cqw;font-weight:700;letter-spacing:0;margin-left:.4cqw}
 .b-who{font-family:var(--f-sans);font-weight:900;font-size:4.6cqw;letter-spacing:-.04em;margin-left:2.4cqw;color:var(--ink)}
+.b-val .b-who{margin-left:1.8cqw}   /* '.b-val span'(점 글자) 간격이 이름에도 붙어서 점과 이름이 딱 붙어 보이던 것 */
 .b-cell.r{text-align:right}
 .b-bar{height:.4cqw;background:color-mix(in srgb,var(--ink) 15%,transparent);position:relative;margin-top:1.4cqw}
 .b-bar i{position:absolute;left:0;top:0;bottom:0;background:currentColor}
@@ -330,10 +329,11 @@ const MODES=['notes','talk','kw','auc','end'];
 // 마무리: 경매까지 끝난 뒤 빔에 남겨 두는 마지막 화면 (숫자는 data/event.json 의 stats)
 // 숫자: 2026년 1~11월 독후감 제출폼 219편 본문 글자 수(공백 포함), 12-02 다시 셈
 const END={label:'2026 기획자의 독서',foot:'올해 우리가 쓴 문장 (총 219편, 399,301자)',
-  // 마무리 인트로(판권면): 들어갈 때 먼저 뜨고, → 로 문장 화면으로. 문장 수는 독후감 219편을 마침표·줄바꿈 기준으로 센 추정값
-  colophon:[['기간','2026.01 — 11'],['독후감','219편'],['문장','7,673개'],['글자','399,301자']],
-  names:['김도영','배수연','김지아','이주영','임수빈','주훈평','강세리','배윤주','안예지','차지현','김규원','신혜숙','유승선','조은별','송수원','윤소정'],
-  after:['많이 쓰고 많이 지운 한 해였을 겁니다. 내년에는 조금 더 자주 쓰고, 자주 나눌 수 있는 한 해가 되기를 바라요.','올 한 해 기획자의 독서에 함께 해주신 멤버 여러분, 진심으로 고맙습니다.']};
+  // 마무리 인트로: 들어갈 때 먼저 뜨고, → 로 문장 화면으로. 문장 수는 독후감 219편을 마침표·줄바꿈 기준으로 센 추정값
+  colophon:[['독후감','219편'],['문장','7,673개'],['글자','399,301자']],
+  // 함께 쓴 사람: 올해(1~11월) 독후감을 한 편이라도 낸 모든 사람 — 지금은 없는 멤버도 넣음(12-04). 가나다순
+  names:['강세리','김규원','김대건','김도영','김소윤','김연경','김지아','박미완','배수연','배윤주','송수원','신혜숙','안예지','유승선','윤소정','이선희','이주영','이희경','임수빈','전수진','조은별','주훈평','차지현','황인경'],
+  after:['올 한 해 기획자의 독서에 함께 해주신 멤버 여러분, 진심으로 고맙습니다.']};
 const QUOTE_SEC=8;          // 한 문장이 맨 앞에 머무는 시간(초)
 // 빔에 나갈 문장 = 진행판에서 체크한 것 (S.qpick 에 고친 것만 담고, 없으면 quotes.js 의 on 값)
 const qKey=q=>q.name+'|'+q.text.slice(0,30);
@@ -470,12 +470,14 @@ function paintNotes(){
   else npage.style.display='none';
 }
 function animate(n,a,b){return new Promise(done=>{const m=geom(n),t0=performance.now(),span=Math.abs(b-a),dir=Math.sign(b-a);
+  if(document.hidden){draw(n.g,col(n),stateAt(b),m.from,m.to);return done()}   // 가려진 창은 그림이 멈추니 바로 끝 모양으로
   const tick=t=>{const e=Math.min(span,t-t0);draw(n.g,col(n),stateAt(a+dir*e),m.from,m.to);e<span?requestAnimationFrame(tick):done()};requestAnimationFrame(tick)})}
 async function syncNotes(){
   if(busy){pendingSync=true;return}
   const want=S.notes.open;
   if(want===shownOpen)return;
-  if(S.mode!=='notes'||ROLE==='view'){shownOpen=want;paintNotes();return}   // 안 보일 때는 바로 맞춤
+  // 안 보일 때는 바로 맞춤. 창이 다른 창 뒤에 가려져 있어도(브라우저가 움직임을 멈춤) — 안 그러면 접다 만 채로 멈췄다가 나중에 뒤늦게 움직임
+  if(S.mode!=='notes'||ROLE==='view'||document.hidden){shownOpen=want;paintNotes();return}
   busy=true;
   if(shownOpen!=null){                               // 열린 쪽지 먼저 접기
     const n=notes[shownOpen];
@@ -567,7 +569,7 @@ function tick(){
       if(r&&r.pass)body=`<span class="stamp pass">유찰</span>`;
       else if(r)body=`<div class="b-now">${cell('낙찰',`<div class="b-val red">${r.price}<span>점</span><span class="b-who">${esc(r.winner)}</span></div>`)}</div><div class="b-people"></div><span class="stamp">낙찰</span>`;
     }
-    const html=`<div class="a-no">${String(c.no).padStart(2,'0')} / ${v.n} · 아나바다 포인트 경매</div><div class="a-photo" ${c.photo?`style="background-image:url('${c.photo}');background-position:${c.pos||'50% 50%'}"`:''}>${c.photo?'':'물건 사진'}</div><div class="a-main"><div class="a-name">${esc(c.title||'')}</div><div class="a-owner">${esc(given(c.owner))} 님의 물건</div>${body}</div>`;
+    const html=`<div class="a-no"><span>${String(c.no).padStart(2,'0')} / ${v.n}</span><span>아나바다 포인트 경매</span></div><div class="a-photo" ${c.photo?`style="background-image:url('${c.photo}');background-position:${c.pos||'50% 50%'}"`:''}>${c.photo?'':'물건 사진'}</div><div class="a-main"><div class="a-name">${esc(c.title||'')}</div><div class="a-owner">${esc(given(c.owner))} 님의 물건</div>${body}</div>`;
     // 그린 글을 따로 기억해 두고 비교한다. 화면의 innerHTML 과 비교하면, 글자 크기 맞춤·도장 움직임이 붙인 속성 때문에 늘 달라 보여서
     // 매번 다시 그려지고(도장이 여러 번 찍히던 까닭), 그때마다 움직임이 처음부터 다시 시작됨
     if($('L-auc').dataset.html!==html){$('L-auc').innerHTML=html;$('L-auc').dataset.html=html;fitAucName()}
@@ -578,8 +580,9 @@ function tick(){
 function stampOnce(el,key){
   if(!el||el.classList.contains('pop'))return;
   if(lastStampKey!==key){lastStampKey=key;lastStampAt=now()}
+  // 창이 가려져 있으면(진행자 창 뒤, 미리보기) 브라우저가 움직임을 멈춰서 도장이 커다랗고 흐린 첫 장면에 멈춰 버림 → 그땐 움직임 없이 찍힌 모양으로
   const gone=now()-lastStampAt;
-  if(gone>=STAMP_MS)return;
+  if(gone>=STAMP_MS||document.hidden)return;
   el.style.animationDelay=-gone+'ms';el.classList.add('pop');
 }
 // 물건 이름은 20자까지 받으니, 두 줄을 넘으면 두 줄에 들어갈 때까지 글자를 줄인다 (아래 숫자·입찰자 칸이 밀려 잘리지 않게)
@@ -623,12 +626,12 @@ let endShown=null;
 let endIntroOn=false;
 function paintEnd(){
   if(S.mode!=='end')return;
-  // 인트로(판권면)는 켜질 때 한 번만 그린다 — 다시 그리면 글이 나타나는 움직임이 처음부터 다시 돌아서
+  // 인트로는 켜질 때 한 번만 그린다 — 다시 그리면 글이 나타나는 움직임이 처음부터 다시 돌아서
   const intro=!!(S.end&&S.end.intro),ei=$('endIntro');
   if(intro!==endIntroOn){endIntroOn=intro;ei.hidden=!intro;
-    ei.innerHTML=intro?`<div class="ei-top"><span>${END.label}</span><span>판권</span></div>
+    ei.innerHTML=intro?`<div class="ei-top"><span>${END.label}</span></div>
       <div class="ei-col"><h3>2026<br>기획자의 독서</h3><table>${END.colophon.map(([k,v])=>`<tr><td>${k}</td><td>${v}</td></tr>`).join('')}<tr><td>함께 쓴 사람</td><td class="names">${END.names.join(' ')}</td></tr></table></div>
-      <div class="ei-after"><small>후기</small>${END.after.map(t=>`<p>${esc(t)}</p>`).join('')}</div>`:''}
+      <div class="ei-after">${END.after.map(t=>`<p>${esc(t)}</p>`).join('')}</div>`:''}
   if(intro)return;
   const L=playList();if(!L.length){$('endLines').innerHTML='';endShown=null;return}
   const i=endIdx(),key=i+'|'+S.theme+'|'+qKey(L[i]);if(key===endShown)return;
@@ -651,6 +654,7 @@ addEventListener('storage',e=>{if(e.key===KEY&&ROLE!=='view')load()});
 addEventListener('message',e=>{if(e.data&&e.data.type==='state'&&e.data.S.rev!==S.rev){S=e.data.S;render()}});
 if(ROLE==='view')parent.postMessage({type:'viewReady'},'*');   // 모아보기 페이지가 이 칸에 보여 줄 상태를 보내 준다
 addEventListener('resize',()=>{if(!busy)paintNotes()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});   // 가려졌다가 다시 보이면 지금 상태로 한 번 맞춤
 addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,textarea'))return;if(e.key==='f'||e.key==='F'||e.key==='ㄹ'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}
   else if(window.opener)window.opener.postMessage({type:'key',key:e.key},'*')});   // 빔 창에서 누른 키도 진행자 창이 처리
 if(ROLE==='mini'){
@@ -802,7 +806,7 @@ function renderEnd(){
 let endCur=-1;
 function markEndCur(){
   if(S.end&&S.end.intro){if($('qNow').dataset.n==='intro')return;$('qNow').dataset.n='intro';endCur=-1;
-    $('qNow').innerHTML='<span>지금 빔</span>인트로 (판권면)<small>→ 를 누르면 올해의 문장이 첫 줄부터 흘러요</small>';$('P-end').querySelectorAll('.qlist label.on').forEach(l=>l.classList.remove('on'));return}
+    $('qNow').innerHTML='<span>지금 빔</span>인트로<small>→ 를 누르면 올해의 문장이 첫 줄부터 흘러요</small>';$('P-end').querySelectorAll('.qlist label.on').forEach(l=>l.classList.remove('on'));return}
   const L=playList(),i=endIdx();if(i===endCur&&$('qNow').dataset.n==L.length)return;endCur=i;
   const q=L[i],k=q?qKey(q):'';$('qNow').dataset.n=L.length;
   $('qNow').innerHTML=q?`<span>지금 빔</span>${esc(q.text)}<small>${q.m}월 · ${esc(q.book)} · ${esc(q.name)}</small>`:'<span>지금 빔</span>체크한 문장이 없어요';
