@@ -52,7 +52,7 @@ const GROUPS=[
   {id:'notes',title:'메인',items:[
     ['첫 화면',s=>{}],
     ...ITEMS.map((it,i)=>[`${it.no} 펼침`,s=>{s.notes.open=i}])]},
-  {id:'talk',title:'01 발표',items:TALK_SLIDES.map((sl,i)=>[`${String(i+1).padStart(2,'0')} ${sl.title||''}`,s=>{s.mode='talk';s.talk.i=i}])},
+  {id:'talk',title:'01 발표',items:TALK_SLIDES.map((sl,i)=>[`${String(sl.pg||i+1).padStart(2,'0')}${/-(\d)\./.test(sl.src||'')?' · 클릭 '+(+sl.src.match(/-(\d)\./)[1]+1)+' 전':''} ${sl.title||''}`,s=>{s.mode='talk';s.talk.i=i}])},
   {id:'kw',title:'02 나의 키워드',items:[
     ['시작 전',s=>{s.mode='kw'}],
     [`첫 사람 · ${KEYWORDS[0].name}`,s=>{s.mode='kw';s.kw.cur=0}],
