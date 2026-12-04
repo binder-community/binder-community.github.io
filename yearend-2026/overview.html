@@ -73,7 +73,7 @@ const GROUPS=[
     ['롤링 전 안내 문구',s=>{s.mode='end';s.end={intro:true,step:17,t0:null}}],
     ['올해의 문장 (흐르는 중)',s=>{s.mode='end';s.end={t0:Date.now()-8000*3}}]]},
   {id:'brk',title:'쉬는 시간',items:[
-    ['발표 뒤 · 식사',s=>{s.mode='talk';s.brk={t0:Date.now(),sec:15*60,from:'talk'}}],
+    ['발표 뒤',s=>{s.mode='talk';s.brk={t0:Date.now(),sec:15*60,from:'talk'}}],
     ['키워드 뒤',s=>{s.mode='kw';s.brk={t0:Date.now(),sec:10*60,from:'kw'}}],
     ['경매 중',s=>{s.mode='auc';s.auc.view=aucView({});s.brk={t0:Date.now(),sec:5*60,from:'auc'}}]]}
 ];
