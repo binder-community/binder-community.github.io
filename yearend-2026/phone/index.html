@@ -76,6 +76,8 @@ h1 em b{color:var(--red);font-weight:600}
 .polar .acts{margin-top:6px;display:flex;gap:12px}
 .polar .acts button{font-size:13px;color:var(--brown);text-decoration:underline;text-underline-offset:3px}
 .big-polar{align-self:center;width:260px;max-width:100%;margin-top:auto;margin-bottom:22px;background:var(--card);border:1px solid var(--brown);padding:10px 10px 12px}
+/* 내 물건: 아래에 안내·버튼이 없으니 위아래 가운데 */
+.big-polar.solo{margin-bottom:auto}
 .big-polar .p{aspect-ratio:4/5;background:var(--b12) center/cover no-repeat}
 .big-polar figcaption{margin-top:10px;text-align:center;font-weight:700;font-size:16px;color:var(--brown)}
 
@@ -363,7 +365,7 @@ function drawAuc(){
   let h='';
   if(state.phase==='break')h=`<h1>쉬는 시간</h1>`;
   else if(state.phase==='describe'){
-    if(mine)h=`<h1><em>${no}</em>${esc(t.title)}</h1>${photo('내 물건')}`;
+    if(mine)h=`<h1><em>${no}</em>${esc(t.title)}</h1>${photo('내 물건').replace('big-polar','big-polar solo')}`;
     else h=`<h1><em>${no}</em>${esc(t.title)}</h1>${photo(given((members[t.owner]||{}).name)+' 님의 물건')}
       <p class="joinhint">소개를 듣는 동안 아나바다에 참여하고 싶은 분들은<br>아래 버튼을 눌러주세요.</p>
       <button class="submit ${joined?'':'fill'}" id="join" ${!joined&&(m.remaining??0)<1?'disabled':''}>${joined?'참여 취소':'<span class="blink">참여하기</span>'}</button>`;
