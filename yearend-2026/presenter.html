@@ -777,7 +777,7 @@ document.body.innerHTML=`<div class="ctop">
   <button class="btn" id="fbBtn" aria-pressed="false">피드백</button>
   <button class="btn" id="themeBtn">라이트<span class="key">D</span></button>
   <span class="ver" id="cloudSt" title="진행판 상태(메모·체크·진행 단계)를 파이어베이스에 같이 저장하는지 — 켜져 있어야 다른 컴퓨터에서 열어도 같은 상태">저장: 이 컴퓨터만</span>
-  <span class="ver" title="배포 버전 (KST 시각) — 새로고침 뒤 이 숫자가 바뀌었는지로 새 코드 확인">v2126</span>
+  <span class="ver" title="배포 버전 (KST 시각) — 새로고침 뒤 이 숫자가 바뀌었는지로 새 코드 확인">v2128</span>
   <span class="conn" id="conn"><i></i><span>빔 창 없음</span></span>
   <button class="btn main" id="openScreen">빔 화면 열기</button>
 </div>
@@ -799,6 +799,8 @@ function setMode(m){
   const prev=S.mode;S.mode=m;
   // 탭만 눌러서는 시계가 가지 않게: 01 발표만 지금 순서일 때 들어가면 시작. 02·03은 앞 순서의 '프로그램 완료'로 시작 시각이 정해짐
   if(m==='talk'&&S.talk.t0==null&&S.prog.cur===0)S.talk.t0=now();
+  // 다른 탭에서 03으로 들어오면 빔은 03 쪽지(표지)부터 — 띄워 둔 남은 물건·포인트는 닫고, 다 끝난 경매면 표지로 (12-04 피드백). 진행 중인 경매는 그대로
+  if(m==='auc'&&prev!=='auc'){const a=S.auc;a.share=false;a.board=false;if(a.done)a.idle=true}
   if(m==='end'){S.end=S.end||{t0:null};if(prev!=='end'){S.end.intro=true;S.end.step=0}if(!S.end.intro&&S.end.t0==null)S.end.t0=now()}   // 다른 탭에서 들어오면 판권면 인트로부터
   commit();
 }
