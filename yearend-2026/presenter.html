@@ -817,7 +817,7 @@ document.body.innerHTML=`<div class="ctop">
   <button class="btn" id="fbBtn" aria-pressed="false">피드백</button>
   <button class="btn" id="themeBtn">라이트<span class="key">D</span></button>
   <span class="ver" id="cloudSt" title="진행판 상태(메모·체크·진행 단계)를 파이어베이스에 같이 저장하는지 — 켜져 있어야 다른 컴퓨터에서 열어도 같은 상태">저장: 이 컴퓨터만</span>
-  <span class="ver" title="배포 버전 (KST 시각) — 새로고침 뒤 이 숫자가 바뀌었는지로 새 코드 확인">v0153</span>
+  <span class="ver" title="배포 버전 (KST 시각) — 새로고침 뒤 이 숫자가 바뀌었는지로 새 코드 확인">v0155</span>
   <span class="conn" id="conn"><i></i><span>빔 창 없음</span></span>
   <button class="btn main" id="openScreen">빔 화면 열기</button>
 </div>
@@ -910,8 +910,10 @@ function renderNotes(){
       <div class="evstart">${S.started?`<span class="lbl">실제 행사 시작함 · ${new Date(S.started).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false})}</span>`
         :`<span class="lbl">17:00 세팅 때, 등록 QR 열기 전에 한 번</span><button class="btn hot" data-start="1">실제 행사 시작</button><div class="hint">리허설 기록을 지워요. 멤버·포인트·마무리 문장 선택은 그대로예요.</div>`}</div></div>`;
 }
-// 쪽지에서 '시작': 01 발표는 무조건 첫 장부터 (12-05 피드백)
-function goNote(o){if(o===0)S.talk.i=0;setMode(['talk','kw','auc'][o])}
+// 쪽지에서 '시작': 01 발표는 무조건 첫 장부터, 02 키워드는 기록을 다 지운 깨끗한 상태로 (12-05 피드백)
+function goNote(o){if(o===0)S.talk.i=0;
+  if(o===1)S.kw={cur:-1,t0:null,pausedAt:null,paused:0,extra:0,log:{},t0sec:S.kw.t0sec??null};   // 순서 시작 시각(t0sec)만 남김
+  setMode(['talk','kw','auc'][o])}
 function schedHTML(){const st=(S.sched&&S.sched.start)||SCHED_DEF,sc=schedOf(st),nm=['01 발표','02 키워드','03 경매'];
   const opts=['18:10','18:20','18:30','18:40','18:50','19:00'];
   return `<div class="sched"><div class="lbl">시간표 · 01 시작 시각을 누르면 뒤 순서가 같이 바뀌어요</div>
