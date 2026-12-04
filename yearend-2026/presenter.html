@@ -193,8 +193,8 @@ body.screen{background:var(--desk) var(--grain);overflow:hidden;display:grid;pla
 .wel-txt{--k:1;align-self:stretch;min-height:0;overflow:hidden;display:flex;flex-direction:column}
 .lay-wel h2{font-weight:900;font-size:calc(5cqw*var(--k));letter-spacing:-.04em;line-height:1.15;word-break:keep-all}
 .lay-wel ul{list-style:none;margin:auto 0 0;padding:0;border-top:.12cqw solid currentColor}
-.lay-wel li{display:grid;grid-template-columns:4cqw minmax(0,1fr);align-items:baseline;font-weight:700;font-size:calc(2.2cqw*var(--k));line-height:1.45;letter-spacing:-.02em;padding:1.1cqw 0;border-bottom:.08cqw solid color-mix(in srgb,var(--ink) 30%,transparent);word-break:keep-all}
-.lay-wel li span{font-family:var(--f-mono);font-size:1.2cqw;opacity:.7}
+.lay-wel li{display:grid;grid-template-columns:4cqw minmax(0,1fr);align-items:start;font-weight:700;font-size:calc(2.2cqw*var(--k));line-height:1.45;letter-spacing:-.02em;padding:1.1cqw 0;border-bottom:.08cqw solid color-mix(in srgb,var(--ink) 30%,transparent);word-break:keep-all}
+.lay-wel li span{font-family:var(--f-mono);font-size:1.2cqw;opacity:.7;line-height:calc(2.2cqw*var(--k)*1.45)}   /* 번호를 문장 첫 줄의 세로 가운데에 (12-05 피드백: 번호·문장 맞추기) */
 /* 03 물건 등록 전용 빔 화면 (12-05) */
 .ovl.regpg .rg-body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:6cqw}
 .rg-big{font-family:var(--f-mono);font-weight:600;font-size:17cqw;line-height:.85;letter-spacing:-.06em;margin-top:1cqw}
@@ -736,11 +736,15 @@ function paintWel(){const w=welText(),L=$('L-wel');
   const lines=String(w.l||'').split(String.fromCharCode(10)).map(x=>x.trim()).filter(Boolean);
   const html=`<div class="lbl">2026 기획자의 독서 연말 세션 · 12.05 SAT</div>
     <div class="wel-body"><div class="wel-txt"><h2>${esc(w.t||'')}</h2>${lines.length?`<ul>${lines.map((x,i)=>`<li><span>${String(i+1).padStart(2,'0')}</span>${esc(x)}</li>`).join('')}</ul>`:''}</div>
-    <div class="rg-qr"><div class="qr">${$('qr').innerHTML}</div><div class="lbl">물건 등록</div></div></div>`;
+    <div class="rg-qr wel-qr"><div class="qr">${$('qr').innerHTML}</div></div></div>`;
   if(L.dataset.html===html)return;L.innerHTML=html;L.dataset.html=html;
   // 문구가 길어져도 화면 안에 들어오게 글자를 줄임
   const t=L.querySelector('.wel-txt');let k=1;t.style.setProperty('--k',1);
-  while(t.scrollHeight>t.clientHeight+1&&k>.5){k-=.05;t.style.setProperty('--k',k)}}
+  // QR은 왼쪽 안내 표와 같은 높이로 — 위 선·아래 선이 맞게 (12-05 피드백)
+  const q=L.querySelector('.wel-qr .qr'),ul=L.querySelector('.wel-txt ul'),sizeQr=()=>{if(q&&ul)q.style.width=ul.getBoundingClientRect().height+'px'};
+  for(let n=0;n<5;n++)sizeQr();   // QR이 줄면 표가 넓어져 줄 수가 바뀌니, 높이가 맞을 때까지 몇 번 다시 맞춤
+  while(t.scrollHeight>t.clientHeight+1&&k>.5){k-=.05;t.style.setProperty('--k',k);sizeQr()}
+  for(let n=0;n<3;n++)sizeQr()}
 function fitAucName(){const e=$('L-auc').querySelector('.a-name');if(!e)return;e.style.fontSize='';let fs=6;
   const two=()=>parseFloat(getComputedStyle(e).fontSize)*1.05*2+2;while(e.getBoundingClientRect().height>two()&&fs>3.6){fs-=.3;e.style.fontSize=fs+'cqw'}}
 // 남은 물건 목록: 실제로 그려 보고 아래 여백(--mb) 안에 다 들어갈 때까지 글자(--b)를 줄인다 (긴 이름이 여러 줄로 접히는 경우까지)
@@ -866,7 +870,7 @@ document.body.innerHTML=`<div class="ctop">
   <button class="btn" id="fbBtn" aria-pressed="false">피드백</button>
   <button class="btn" id="themeBtn">라이트<span class="key">D</span></button>
   <span class="ver" id="cloudSt" title="진행판 상태(메모·체크·진행 단계)를 파이어베이스에 같이 저장하는지 — 켜져 있어야 다른 컴퓨터에서 열어도 같은 상태">저장: 이 컴퓨터만</span>
-  <span class="ver" title="배포 버전 (KST 시각) — 새로고침 뒤 이 숫자가 바뀌었는지로 새 코드 확인">v0421</span>
+  <span class="ver" title="배포 버전 (KST 시각) — 새로고침 뒤 이 숫자가 바뀌었는지로 새 코드 확인">v0423</span>
   <span class="conn" id="conn"><i></i><span>빔 창 없음</span></span>
   <button class="btn main" id="openScreen">빔 화면 열기</button>
 </div>
