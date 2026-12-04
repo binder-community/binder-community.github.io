@@ -173,6 +173,7 @@ body.screen{background:var(--desk) var(--grain);overflow:hidden;display:grid;pla
 .regbox.big{gap:2cqw}.regbox.big .qr{width:16cqw}.regbox.big .rb-l{font-size:1.6cqw}.regbox.big .rb-n{font-size:6cqw}
 .rb-l{font-family:var(--f-mono);font-weight:600;font-size:1.1cqw;letter-spacing:.14em;opacity:.8}
 .rb-n{font-family:var(--f-mono);font-weight:600;font-size:4.4cqw;line-height:1;letter-spacing:-.04em}
+.rb-n small.of{font-family:var(--f-mono);font-size:2.2cqw;font-weight:600;margin-left:.6cqw}.rb-n .rb-c{display:block;font-family:var(--f-sans);font-size:1.5cqw;font-weight:700;letter-spacing:0;margin-top:.8cqw;opacity:.8}
 .rb-n small{font-family:var(--f-sans);font-size:1.6cqw;font-weight:700;margin-left:.3cqw}
 .ovl{position:absolute;inset:0;z-index:20;background:var(--desk) var(--grain);color:var(--ink);padding:var(--mt,4.5cqw) var(--mx,6cqw) var(--mb,4cqw);display:flex;flex-direction:column}
 .ovl h2{font-weight:900;font-size:5cqw;letter-spacing:-.04em;line-height:1.05;margin-top:1.6cqw}   /* 위 머리글과 제목 사이 (12-04 피드백) */
@@ -618,7 +619,9 @@ function render(){applySched();
   $('regbox').hidden=allDone||!(S.brk||regAuc||regOpen&&S.mode==='notes'&&shownOpen==null&&S.notes.open==null);
   $('regbox').classList.toggle('big',regAuc);
   $('rbL').textContent=regOpen?(regAuc?'물건 등록 · '+REG_AT+' 마감':'물건 등록'):'물건 보기';
-  $('rbN').innerHTML=rg?`${rg.count}<small>개</small>`:'';
+  // 03 탭 등록 중(큰 QR): 다 올린 사람 / 전체 — 진행판 등록 표와 같은 셈 (12-05 피드백)
+  const finN=rg?new Set([...(rg.done||[]),...Object.keys(S.regChk||{}).filter(k=>S.regChk[k])]).size:0;
+  $('rbN').innerHTML=!rg?'':regAuc&&rg.total?`${finN}<small class="of">/ ${rg.total}명 다 올림</small><span class="rb-c">물건 ${rg.count}개</span>`:`${rg.count}<small>개</small>`;
   const curProg=S.prog.cur<3?S.prog.cur:-1;              // 빨간 점은 '프로그램 완료'를 눌러야만 다음으로
   notes.forEach(n=>n.el.classList.toggle('cur',n.i===curProg));
   paintNotes();syncNotes();tick();
@@ -817,7 +820,7 @@ document.body.innerHTML=`<div class="ctop">
   <button class="btn" id="fbBtn" aria-pressed="false">피드백</button>
   <button class="btn" id="themeBtn">라이트<span class="key">D</span></button>
   <span class="ver" id="cloudSt" title="진행판 상태(메모·체크·진행 단계)를 파이어베이스에 같이 저장하는지 — 켜져 있어야 다른 컴퓨터에서 열어도 같은 상태">저장: 이 컴퓨터만</span>
-  <span class="ver" title="배포 버전 (KST 시각) — 새로고침 뒤 이 숫자가 바뀌었는지로 새 코드 확인">v0155</span>
+  <span class="ver" title="배포 버전 (KST 시각) — 새로고침 뒤 이 숫자가 바뀌었는지로 새 코드 확인">v0157</span>
   <span class="conn" id="conn"><i></i><span>빔 창 없음</span></span>
   <button class="btn main" id="openScreen">빔 화면 열기</button>
 </div>
@@ -1125,7 +1128,8 @@ function aucSync(){
     result:r?(r.winner?{winner:nameOf(r.winner),price:r.price}:{pass:true}):null,
     pts:Object.fromEntries(Object.values(C.members).map(m=>[m.name,m.remaining])),
     unsold:list.map((t,i)=>({iid:t.iid,no:i+1,title:t.title,owner:nameOf(t.owner),r:C.results[t.iid],want:Object.keys(C.wants[t.iid]||{}).filter(mid=>C.wants[t.iid][mid]).map(nameOf)})).filter(t=>t.r&&!t.r.winner).map(({iid,no,title,owner,want})=>({iid,no,title,owner,want})),
-    reg:{closed:!!C.reg.closed,count:allItems().length,people:owners.size}};
+    reg:{closed:!!C.reg.closed,count:allItems().length,people:owners.size,
+      done:[...new Set(allItems().filter(t=>t.done).map(t=>t.owner))],total:Object.keys(C.members).length}};   // 빔: '다 올린 사람 N / 전체' (폰 '다 올렸어요' + 진행자 체크 S.regChk)
   commit(true);
 }
 async function aucState(){                               // 폰이 보는 단계 기록
