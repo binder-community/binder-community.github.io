@@ -161,7 +161,7 @@ const LOCAL=/[?&](local|demo)\b/.test(location.search);
 const DEMO=/[?&]demo\b/.test(location.search);
 const DB=YearendDB(DEMO?'demo':LOCAL?'local':'firebase');
 const HAMMER=DB.HAMMER_MS;
-const DEADLINE='19:30';
+const DEADLINE_DEF='19:30';   // 진행판 시간표에서 바꾸면 reg/deadline 으로 내려옴 (12-05)
 const $=id=>document.getElementById(id);
 const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const given=name=>String(name||'').length>2?String(name).slice(1):String(name||'');   // 김지아 → 지아
@@ -273,7 +273,7 @@ function newEdit(){const iid=freeSlot();return iid?{iid,title:'',desc:'',pos:'50
 function drawForm(){
   const e=edit;if(!e){edit=null;shown='';paint();return}
   const has=!!e.photo,canCancel=myItems().length>0;
-  $('main').innerHTML=`<h1><em>등록 마감 ${DEADLINE}</em>아나바다에 낼 물건을<br>올려 주세요.</h1>
+  $('main').innerHTML=`<h1><em>등록 마감 ${reg.deadline||DEADLINE_DEF}</em>아나바다에 낼 물건을<br>올려 주세요.</h1>
     <div class="attach ${has?'has':''}" id="attach" role="button" tabindex="0">
       <div class="thumb"><div class="ph" id="thumb" style="${bg(e.photo,e.pos)}">${has?'':'+'}</div></div>
       <div class="l">${has?'사진 바꾸기':'사진 찍기'}</div></div>
@@ -341,7 +341,7 @@ async function saveItem(){
 function polar(iid,t,acts){return `<figure class="polar"><div class="p" style="${bg(myPhotos[iid],t.pos)}"></div><figcaption>${esc(t.title)}</figcaption>${t.desc?`<div class="d">${esc(t.desc)}</div>`:''}${acts?`<div class="acts"><button data-ed="${iid}">고치기</button><button data-del="${iid}">지우기</button></div>`:''}</figure>`}
 function drawList(){
   const list=myItems(),done=list.some(([,t])=>t.done);
-  $('main').innerHTML=`<h1><em>등록 마감 ${DEADLINE}</em>내가 올린 물건들</h1>
+  $('main').innerHTML=`<h1><em>등록 마감 ${reg.deadline||DEADLINE_DEF}</em>내가 올린 물건들</h1>
     <div class="mine" id="mine">${list.map(([iid,t])=>polar(iid,t,true)).join('')}${list.length>=3?`<button class="polar alldone ${done?'on':''}" id="alldone">${done?'다 올렸어요<small>다시 누르면 취소</small>':'다 올렸어요!'}</button>`:''}</div>
     ${list.length<3?`<button class="submit fill" id="more">${list.length+1}번째 물건 올리기</button><button class="submit ${done?'on':''}" id="alldone">${done?'다 올렸어요 · 다시 누르면 취소':'다 올렸어요'}</button>`:''}`;
   // '다 올렸어요': 내 물건 기록마다 done 표시 → 진행판 등록 화면에서 확인 (12-04). 서버 규칙을 바꾸지 않으려고 물건 기록에 붙임
