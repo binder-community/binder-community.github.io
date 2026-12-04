@@ -187,6 +187,14 @@ body.screen{background:var(--desk) var(--grain);overflow:hidden;display:grid;pla
 .rank div span:first-child{font-family:var(--f-mono);font-size:1.2cqw;opacity:.7;align-self:center}
 .rank div b{font-family:var(--f-mono);text-align:right}
 .ovl.brk{z-index:30}
+/* 입장 화면 (12-05) */
+.lay-wel{background:var(--desk) var(--grain);color:var(--ink);display:flex;flex-direction:column;padding:var(--mt) var(--mx) var(--mb)}
+.wel-body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:6cqw;margin-top:1.6cqw}
+.wel-txt{--k:1;align-self:stretch;min-height:0;overflow:hidden;display:flex;flex-direction:column}
+.lay-wel h2{font-weight:900;font-size:calc(5cqw*var(--k));letter-spacing:-.04em;line-height:1.15;word-break:keep-all}
+.lay-wel ul{list-style:none;margin:auto 0 0;padding:0;border-top:.12cqw solid currentColor}
+.lay-wel li{display:grid;grid-template-columns:4cqw minmax(0,1fr);align-items:baseline;font-weight:700;font-size:calc(2.2cqw*var(--k));line-height:1.45;letter-spacing:-.02em;padding:1.1cqw 0;border-bottom:.08cqw solid color-mix(in srgb,var(--ink) 30%,transparent);word-break:keep-all}
+.lay-wel li span{font-family:var(--f-mono);font-size:1.2cqw;opacity:.7}
 /* 03 물건 등록 전용 빔 화면 (12-05) */
 .ovl.regpg .rg-body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:6cqw}
 .rg-big{font-family:var(--f-mono);font-weight:600;font-size:17cqw;line-height:.85;letter-spacing:-.06em;margin-top:1cqw}
@@ -214,7 +222,8 @@ body.console{background:var(--paper);color:var(--overprint);font-size:15px;line-
 @media (max-width:1320px){.ctop{gap:6px;padding:0 10px}.conn>span,.ctop .key{display:none}.ctop .tabs button{padding:7px 10px}}
 @media (max-width:1320px){.p-auc{grid-template-columns:260px 1fr 360px}}
 @media (max-width:1080px){.ctop .btn{padding:6px 9px;font-size:13px}.ctop .tabs button{padding:6px 8px;font-size:13px}}
-#P-end{grid-template-columns:minmax(0,1fr) minmax(420px,44%)}
+#P-end,#P-wel{grid-template-columns:minmax(0,1fr) minmax(420px,44%)}
+#P-wel textarea{font:inherit;font-size:17px;line-height:1.5;padding:10px 12px;border:1.5px solid var(--brown);background:transparent;color:inherit;resize:vertical;width:100%}
 #P-end .r{min-height:0}
 .p-all{display:block}.p-all iframe{width:100%;height:100%;border:0;display:block}
 .qlist{flex:1;min-height:0;overflow:auto;border-top:1px solid var(--b30);margin:10px 0}
@@ -397,7 +406,10 @@ const THEMES={light:{desk:'#EFE4D0',notes:['#C8352E','#6B4226','#B07A4F']},dark:
 TONE='grain';                                          // 쪽지 종이 결 (fold.js · 시안 note-tone-proposals.html 의 '가 고운 결')
 const ALLOT={talk:45*60,kw:50*60,auc:100*60};          // 배정 시간(초)
 const KW_SEC=180, DESC_SEC=30, BID_SEC=30;
-const MODES=['notes','talk','kw','auc','end'];
+const MODES=['wel','notes','talk','kw','auc','end'];
+// 입장 화면 (12-05 피드백): 메인 전에 띄워 두는 환영 문구 + 물건 등록 QR. 문구는 진행판 '입장' 탭에서 실시간으로 고침
+const WEL_DEF={t:'연말 세션에 오신 멤버분들을 환영합니다.',l:['자리는 오신 순서대로 앞 좌석부터 채워주세요.','기다리는 동안 아나바다 물건을 등록해주세요. 오른쪽 QR 코드를 휴대폰 카메라로 스캔해주세요.','아나바다 물건은 프로그램이 시작되기 전까지 가지고 계세요.'].join(String.fromCharCode(10))};
+const welText=()=>Object.assign({},WEL_DEF,S.wel||{});
 // 마무리: 경매까지 끝난 뒤 빔에 남겨 두는 마지막 화면 (숫자는 data/event.json 의 stats)
 // 숫자: 2026년 1~11월 독후감 제출폼 219편 본문 글자 수(공백 포함), 12-02 다시 셈
 const END={label:'2026 기획자의 독서',foot:'올해 우리가 쓴 독후감 (총 219편, 399,301자)',
@@ -457,6 +469,7 @@ const fresh=()=>({mode:'notes',theme:'light',notes:{open:null},
   kw:{cur:-1,t0:null,pausedAt:null,paused:0,extra:0,log:{},t0sec:null},
   auc:{i:0,phase:0,describeEnds:0,view:{},t0sec:null,chg:null,board:false},
   end:{t0:null},
+  wel:null,                                              // 입장 화면 문구 {t 제목, l 안내(한 줄에 하나)} — 비어 있으면 WEL_DEF
   brk:null,                                              // {t0, sec, from} 쉬는 시간
   prog:{cur:0,done:[]},                                  // 지금 순서(0 발표·1 키워드·2 경매·3 끝) — '프로그램 완료' 버튼으로만 넘어감
   rev:0,v:2});
@@ -529,6 +542,7 @@ if(ROLE!=='console'){
 document.body.className='screen';
 document.body.innerHTML=`<div class="stage" id="stage">
   <div class="layer" id="L-notes"><div class="sbar"><span>2026 기획자의 독서 연말 세션</span><span>12.05 SAT</span></div><div class="desk" id="desk"></div><svg class="paper" id="paper"></svg><div class="npage" id="npage"></div></div>
+  <div class="layer lay-wel" id="L-wel" hidden></div>
   <div class="layer lay-talk" id="L-talk" hidden></div>
   <div class="layer lay-kw" id="L-kw" hidden></div>
   <div class="layer lay-auc" id="L-auc" hidden></div>
@@ -607,6 +621,7 @@ function render(){applySched();
   stage.style.setProperty('--blue',S.theme==='dark'?'#5AA9E6':'#0078BF');stage.dataset.theme=S.theme;   // 유찰 도장: 리소 Blue 잉크 (다크에선 밝게 해야 보임)
   MODES.forEach(m=>$('L-'+m).hidden=S.mode!==m);
   if(S.mode==='end'){endShown=null;paintEnd()}
+  if(S.mode==='wel')paintWel();
   // 발표
   const sl=TALK_SLIDES[S.talk.i]||{};
   if(lastTalk!==S.talk.i||S.mode==='talk'){
@@ -717,6 +732,15 @@ function stampOnce(el,key){
   el.style.animationDelay=-gone+'ms';el.classList.add('pop');
 }
 // 물건 이름은 20자까지 받으니, 두 줄을 넘으면 두 줄에 들어갈 때까지 글자를 줄인다 (아래 숫자·입찰자 칸이 밀려 잘리지 않게)
+function paintWel(){const w=welText(),L=$('L-wel');
+  const lines=String(w.l||'').split(String.fromCharCode(10)).map(x=>x.trim()).filter(Boolean);
+  const html=`<div class="lbl">2026 기획자의 독서 연말 세션 · 12.05 SAT</div>
+    <div class="wel-body"><div class="wel-txt"><h2>${esc(w.t||'')}</h2>${lines.length?`<ul>${lines.map((x,i)=>`<li><span>${String(i+1).padStart(2,'0')}</span>${esc(x)}</li>`).join('')}</ul>`:''}</div>
+    <div class="rg-qr"><div class="qr">${$('qr').innerHTML}</div><div class="lbl">물건 등록</div></div></div>`;
+  if(L.dataset.html===html)return;L.innerHTML=html;L.dataset.html=html;
+  // 문구가 길어져도 화면 안에 들어오게 글자를 줄임
+  const t=L.querySelector('.wel-txt');let k=1;t.style.setProperty('--k',1);
+  while(t.scrollHeight>t.clientHeight+1&&k>.5){k-=.05;t.style.setProperty('--k',k)}}
 function fitAucName(){const e=$('L-auc').querySelector('.a-name');if(!e)return;e.style.fontSize='';let fs=6;
   const two=()=>parseFloat(getComputedStyle(e).fontSize)*1.05*2+2;while(e.getBoundingClientRect().height>two()&&fs>3.6){fs-=.3;e.style.fontSize=fs+'cqw'}}
 // 남은 물건 목록: 실제로 그려 보고 아래 여백(--mb) 안에 다 들어갈 때까지 글자(--b)를 줄인다 (긴 이름이 여러 줄로 접히는 경우까지)
@@ -836,16 +860,17 @@ document.fonts.ready.then(render);render();
 if(ROLE==='console'){
 document.body.className='console';
 document.body.innerHTML=`<div class="ctop">
-  <div class="tabs" id="tabs"><button data-v="all">전체</button><button data-m="notes">메인</button><button data-m="talk">01 발표</button><button data-m="kw">02 키워드</button><button data-m="auc">03 경매</button><button data-m="end">마무리</button></div>
+  <div class="tabs" id="tabs"><button data-v="all">전체</button><button data-m="wel">입장</button><button data-m="notes">메인</button><button data-m="talk">01 발표</button><button data-m="kw">02 키워드</button><button data-m="auc">03 경매</button><button data-m="end">마무리</button></div>
   <span class="sp"></span>
   <div class="brkbar" id="brkBox"></div>
   <button class="btn" id="fbBtn" aria-pressed="false">피드백</button>
   <button class="btn" id="themeBtn">라이트<span class="key">D</span></button>
   <span class="ver" id="cloudSt" title="진행판 상태(메모·체크·진행 단계)를 파이어베이스에 같이 저장하는지 — 켜져 있어야 다른 컴퓨터에서 열어도 같은 상태">저장: 이 컴퓨터만</span>
-  <span class="ver" title="배포 버전 (KST 시각) — 새로고침 뒤 이 숫자가 바뀌었는지로 새 코드 확인">v0412</span>
+  <span class="ver" title="배포 버전 (KST 시각) — 새로고침 뒤 이 숫자가 바뀌었는지로 새 코드 확인">v0419</span>
   <span class="conn" id="conn"><i></i><span>빔 창 없음</span></span>
   <button class="btn main" id="openScreen">빔 화면 열기</button>
 </div>
+<div class="pane p-notes" id="P-wel" hidden></div>
 <div class="pane p-notes" id="P-notes"></div>
 <div class="pane p-talk" id="P-talk" hidden></div>
 <div class="pane p-kw" id="P-kw" hidden></div>
@@ -925,6 +950,20 @@ function fitMini(){const slot=[...document.querySelectorAll('.pane:not([hidden])
 addEventListener('resize',fitMini);document.addEventListener('scroll',fitMini,true);
 
 /* 쪽지 */
+// 입장 탭: 한 번만 그려 두고(쓰는 중에 다시 그려 커서가 튀지 않게) 값만 맞춘다
+function renderWel(){const P=$('P-wel'),w=welText();
+  if(!P.dataset.built){P.dataset.built=1;
+    P.innerHTML=`<div class="l">${miniHTML()}</div><div class="r"><div class="lbl">입장 화면 · 고치면 빔에 바로 바뀌어요</div>
+      <div class="lbl">제목</div><textarea id="welT" rows="2"></textarea>
+      <div class="lbl">안내 · 한 줄에 하나씩</div><textarea id="welL" rows="9"></textarea>
+      <p class="hint">QR(물건 등록)은 빔 오른쪽 아래에 늘 붙어 있어요.</p>
+      <div class="row"><button class="btn" data-wel="reset">처음 문구로</button><button class="btn main" data-wel="go">메인으로 넘어가기<span class="key">→</span></button></div></div>`;
+    let tm=0;P.addEventListener('input',()=>{S.wel={t:$('welT').value,l:$('welL').value};clearTimeout(tm);tm=setTimeout(()=>commit(),200)});
+    P.addEventListener('click',e=>{const b=e.target.closest('[data-wel]');if(!b)return;
+      if(b.dataset.wel==='reset'){if(confirm('입장 화면 문구를 처음 문구로 되돌릴까요?')){S.wel=null;$('welT').value=WEL_DEF.t;$('welL').value=WEL_DEF.l;commit()}}
+      if(b.dataset.wel==='go')setMode('notes')})}
+  const a=document.activeElement;
+  if(a!==$('welT'))$('welT').value=w.t||'';if(a!==$('welL'))$('welL').value=w.l||''}
 function renderNotes(){
   const o=S.notes.open,it=ITEMS[o];
   $('P-notes').innerHTML=`<div class="l">${miniHTML()}</div>
@@ -965,7 +1004,7 @@ async function eventStart(){
     Object.entries(mem).forEach(([mid,m])=>{const base=(m.points||0)+(ded[mid]?10:0);up['members/'+mid+'/points']=base;up['members/'+mid+'/remaining']=base});
     await DB.update(up);
   }catch(e){alert('파이어베이스 기록을 지우지 못했어요: '+(e.code||e.message)+'\n진행판은 그대로 두었어요.');return}
-  S=Object.assign(fresh(),{theme:S.theme,qpick:S.qpick,sched:S.sched,started:now()});   // 시간표(01 시작 시각)도 남김
+  S=Object.assign(fresh(),{theme:S.theme,qpick:S.qpick,sched:S.sched,wel:S.wel,started:now()});   // 시간표(01 시작 시각)도 남김
   commit();
 }
 
@@ -1399,7 +1438,7 @@ function render(){applySched();
   $('themeBtn').firstChild.textContent=S.theme==='light'?'라이트':'다크';
   MODES.forEach(m=>$('P-'+m).hidden=allOpen||S.mode!==m);$('P-all').hidden=!allOpen;$('brkBox').hidden=allOpen;
   renderBrk();
-  ({notes:renderNotes,talk:renderTalk,kw:renderKw,auc:renderAuc,end:renderEnd})[S.mode]();tickFoot();
+  ({wel:renderWel,notes:renderNotes,talk:renderTalk,kw:renderKw,auc:renderAuc,end:renderEnd})[S.mode]();tickFoot();
   fitMini();
 }
 // 남은 시간 띠·시계는 다시 그리지 않고 글자만 갱신. 장을 넘겨 다시 그릴 때도 바로 채워서 깜빡이지 않게 (12-05 피드백)
@@ -1416,7 +1455,8 @@ function onKey(e){
   const k=e.key;
   if(k==='d'||k==='D'||k==='ㅇ'){S.theme=S.theme==='light'?'dark':'light';commit();return}
   if(k==='b'||k==='B'||k==='ㅠ'){if(S.brk)brkEnd();else brkStart();return}
-  if(S.mode==='notes'){
+  if(S.mode==='wel'){if(k==='ArrowRight'){e.preventDefault();setMode('notes')}}
+  else if(S.mode==='notes'){
     if(['1','2','3'].includes(k)){S.notes.open=+k-1;commit()}
     else if(k==='Escape'){S.notes.open=null;commit()}
     else if(k==='ArrowRight'){if(S.notes.open!=null)goNote(S.notes.open);else{const n=nextNote();if(n<3){S.notes.open=n;commit()}else setMode('end')}}

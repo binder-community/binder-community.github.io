@@ -49,6 +49,7 @@ const aucView=extra=>Object.assign({n:AUC_ITEMS.length,skew:0,cur:{no:1,title:it
 const live=()=>({price:7,leader:names[3],ts:Date.now()});   // 낙찰까지 세는 칸은 계속 새로 보내서 숫자가 살아 있게
 
 const GROUPS=[
+  {id:'wel',title:'입장',items:[['입장 화면',s=>{s.mode='wel'}]]},
   {id:'notes',title:'메인',items:[
     ['첫 화면',s=>{}],
     ...ITEMS.map((it,i)=>[`${it.no} 펼침`,s=>{s.notes.open=i}])]},
