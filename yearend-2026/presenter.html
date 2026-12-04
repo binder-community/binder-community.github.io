@@ -24,7 +24,7 @@ body{font-family:var(--f-sans);font-weight:500;-webkit-font-smoothing:antialiase
 @keyframes npIn{from{opacity:0;transform:translateY(.6cqw)}to{opacity:1;transform:none}}
 
 /* ═════════════ 빔 화면 ═════════════ */
-body.screen{background:var(--desk);overflow:hidden;display:grid;place-items:center;transition:background .3s}
+body.screen{background:var(--desk) var(--grain);overflow:hidden;display:grid;place-items:center;transition:background .3s}
 .stage{position:relative;width:min(100vw,calc(100vh*16/9));aspect-ratio:16/9;container-type:inline-size;overflow:hidden;background:var(--desk) var(--grain);color:var(--ink);
   --mt:4.5cqw;--mx:6cqw;--mb:4cqw}   /* 빔 여백 기준 (12-02): 모든 화면이 위·옆·아래 여백을 이 셋으로만 잡는다 */
 .stage .lbl,.sbar,.lay-end>small,.kw-no,.a-no,.tslide small,.bks small{font-family:var(--f-mono);font-weight:600;font-size:1.1cqw;letter-spacing:.14em;opacity:.7;color:inherit}   /* 화면 맨 위 작은 글씨도 하나로 */
@@ -468,6 +468,9 @@ function setupFeedback(fbBtn,fbWhere,fbDB){let fbOn=false;
 const fbClear=()=>document.querySelectorAll('.fb-dot,.fb-pop').forEach(x=>x.remove());
 const fbSet=on=>{fbOn=on;fbBtn.setAttribute('aria-pressed',on);document.body.classList.toggle('fb-on',on);if(!on)fbClear()};
 fbBtn.addEventListener('click',e=>{e.stopPropagation();fbSet(!fbOn)});
+// 피드백 버튼은 행사 당일 12-05 17:00 KST 에 사라짐 (12-04 요청) — 그때 열려 있던 창도 그 시각에 바로 숨김
+const FB_OFF=Date.parse('2026-12-05T17:00:00+09:00'),fbOff=()=>{fbSet(false);fbBtn.style.display='none'};
+if(Date.now()>=FB_OFF)fbOff();else setTimeout(fbOff,FB_OFF-Date.now());
 document.addEventListener('click',e=>{
   if(!fbOn||e.target.closest('.fb-pop')||e.target===fbBtn)return;
   e.preventDefault();e.stopPropagation();fbClear();
@@ -777,7 +780,7 @@ document.body.innerHTML=`<div class="ctop">
   <button class="btn" id="fbBtn" aria-pressed="false">피드백</button>
   <button class="btn" id="themeBtn">라이트<span class="key">D</span></button>
   <span class="ver" id="cloudSt" title="진행판 상태(메모·체크·진행 단계)를 파이어베이스에 같이 저장하는지 — 켜져 있어야 다른 컴퓨터에서 열어도 같은 상태">저장: 이 컴퓨터만</span>
-  <span class="ver" title="배포 버전 (KST 시각) — 새로고침 뒤 이 숫자가 바뀌었는지로 새 코드 확인">v2128</span>
+  <span class="ver" title="배포 버전 (KST 시각) — 새로고침 뒤 이 숫자가 바뀌었는지로 새 코드 확인">v2129</span>
   <span class="conn" id="conn"><i></i><span>빔 창 없음</span></span>
   <button class="btn main" id="openScreen">빔 화면 열기</button>
 </div>
