@@ -197,7 +197,8 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .conn i{width:8px;height:8px;border-radius:50%;background:var(--b30)}
 .conn.ok i{background:#4b8a4b}
 .pane{min-height:0;display:grid}
-.progdone{display:flex;justify-content:flex-end}
+.progbtn{margin-top:auto;width:100%;padding:14px;flex:none}
+.pts .progbtn{position:sticky;bottom:-12px;margin-top:14px;background:var(--paper)}   /* 경매: 점수 목록이 길어도 버튼은 칸 맨 아래에 붙어 있게 */
 .mini{border:1px solid var(--brown);aspect-ratio:16/9;position:relative;overflow:hidden;background:#000}
 .mini iframe{position:absolute;left:0;top:0;width:1280px;height:720px;border:0;transform-origin:0 0;pointer-events:none}
 .mini .cap{position:absolute;left:6px;top:4px;z-index:2;font-family:var(--f-mono);font-size:10px;letter-spacing:.1em;color:#fff;background:rgba(0,0,0,.45);padding:1px 5px}
@@ -237,7 +238,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .big-t{font-family:var(--f-mono);font-weight:600;font-size:36px;letter-spacing:-.03em;line-height:1}
 /* 키워드 패널 */
 .p-kw{grid-template-columns:1fr 420px;grid-template-rows:auto 1fr}
-.kwtop{grid-column:1/-1;display:grid;grid-template-columns:1fr 1.4fr;border-bottom:1px solid var(--brown)}
+.kwtop{grid-column:1/-1;display:grid;grid-template-columns:1fr;border-bottom:1px solid var(--brown)}
 .kwtop .prog{display:flex;align-items:center;gap:16px;padding:0 20px}
 .kwtop .prog b{font-family:var(--f-mono);font-weight:600;font-size:24px;color:var(--brown)}
 .kwlist{overflow:auto;padding:0 8px 0 20px}
@@ -739,7 +740,8 @@ addEventListener('message',e=>{if(!e.data)return;
 setInterval(()=>{const ok=now()-Math.max(lastPing,+localStorage.getItem(KEY+'-ping')||0)<4000;$('conn').className='conn'+(ok?' ok':'');$('conn').lastChild.textContent=ok?'빔 연결됨':'빔 창 없음'},1000);
 
 // 프로그램별 시간 막대는 뺐다 — 다음 프로그램까지 남은 시간(위쪽)만 본다. 지금 프로그램이면 '완료' 버튼만
-const remainHTML=id=>PROGS.indexOf(id)===S.prog.cur?`<div class="progdone"><button class="btn main" data-done="${id}">프로그램 완료</button></div>`:'';
+// 프로그램 완료 버튼: 탭마다 오른쪽 칸 맨 아래 (12-04 시안 D). 지금 순서인 탭에만 나옴
+const doneHTML=id=>{const i=PROGS.indexOf(id);return i===S.prog.cur?`<button class="btn progbtn" data-done="${id}">${['01 발표','02 키워드','03 경매'][i]} 완료 → ${i<2?'다음 순서로':'마무리로'}</button>`:''};
 // 프로그램 완료: 누른 시각이 실제로 끝난 시각. 다음 순서는 그때부터 사이 쉬는 시간이 지난 뒤 시작한 걸로 치고, 남은 시간도 거기서부터 셈
 function progDone(id){const i=PROGS.indexOf(id);if(i!==S.prog.cur)return;
   if(!confirm(`${PROG_NAME[i]}을(를) 여기서 끝내고 다음 순서로 넘길까요?\n(빔의 빨간 점도 다음으로 넘어가요)`))return;
@@ -836,8 +838,8 @@ function slideHTML(sl,small){if(!sl)return `<div class="txslide" style="font-siz
   return sl.src?`<img src="slides/talk/${esc(sl.src)}" alt="">`:`<div class="txslide" style="font-size:${small?18:40}px">${esc(sl.title||'')}</div>`}
 function renderTalk(){
   const i=S.talk.i,sl=TALK_SLIDES[i],nx=TALK_SLIDES[i+1];
-  $('P-talk').innerHTML=`<div class="slidebox"><div class="cur">${slideHTML(sl)}</div>${remainHTML('talk')}</div>
-    <div class="side"><div><div class="lbl" style="margin-bottom:6px">다음 장</div><div class="nx">${slideHTML(nx,true)}</div></div><div class="memo"><div class="lbl" style="margin-bottom:6px">메모</div>${esc(sl&&sl.note||'')}</div></div>
+  $('P-talk').innerHTML=`<div class="slidebox"><div class="cur">${slideHTML(sl)}</div></div>
+    <div class="side"><div><div class="lbl" style="margin-bottom:6px">다음 장</div><div class="nx">${slideHTML(nx,true)}</div></div><div class="memo"><div class="lbl" style="margin-bottom:6px">메모</div>${esc(sl&&sl.note||'')}</div>${doneHTML('talk')}</div>
     <div class="foot"><div><div class="lbl">장</div><div class="big-t">${i+1}<span style="font-size:18px;opacity:.6"> / ${TALK_SLIDES.length}</span></div></div><div><div class="lbl">다음 순서 · ${ITEMS[1].no} ${ITEMS[1].ttl}</div><div class="big-t">${NEXT_AT}<span id="nextLeft" style="font-size:18px;margin-left:14px"></span></div></div><div><div class="lbl">지금 시각</div><div class="big-t" id="clock"></div></div>
     <div class="row"><button class="btn" data-d="-1">← 이전</button><button class="btn main" data-d="1">다음 →</button></div></div>`;
 }
@@ -865,7 +867,7 @@ function renderKw(){
   const hh=d=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
   const ratio=st.done/KEYWORDS.length;
   // 위쪽은 두 가지만: 진행율, 배정 50분 중 남은 시간
-  $('P-kw').innerHTML=`<div class="kwtop"><div class="prog"><span class="lbl">진행</span><div class="cbar" style="flex:1;height:8px"><i style="width:${ratio*100}%"></i></div><b>${st.done} / ${KEYWORDS.length}</b></div>${remainHTML('kw')}</div>
+  $('P-kw').innerHTML=`<div class="kwtop"><div class="prog"><span class="lbl">진행</span><div class="cbar" style="flex:1;height:8px"><i style="width:${ratio*100}%"></i></div><b>${st.done} / ${KEYWORDS.length}</b></div></div>
     <div class="kwlist">${KEYWORDS.map((q,i)=>{const s=k.log[i]!=null?'done':i===k.cur?'now':'';
       return `<div class="kwrow ${s}" data-i="${i}"><span class="n">${String(i+1).padStart(2,'0')}</span><span class="nm">${esc(q.name)}</span><span class="kw ${q.keyword?'':'empty'}">${q.keyword?esc(q.keyword):'(키워드 미입력)'}</span><span class="st">${s==='done'?'끝':s==='now'?'● 지금':'대기'}</span><span class="du">${k.log[i]!=null?fmt(k.log[i]):''}</span></div>`}).join('')}</div>
     <div class="onair">${miniHTML()}
@@ -873,7 +875,7 @@ function renderKw(){
       <div><div class="lbl">지금 사람이 말한 시간 (제한 없음, 빔에는 안 나가요)</div><div class="clock" id="kwClock"></div></div>
       <div class="row"><button class="btn main" data-a="next">${k.cur<0&&!Object.keys(k.log).length?'첫 사람 켜기':KEYWORDS.every((_,i)=>k.log[i]!=null||i===k.cur)&&!k.all?'모두 모아 보기':'다음 사람'}<span class="key">→</span></button><button class="btn ${k.all?'main':''}" data-a="all">${k.all?'모아 보기 닫기':'키워드 모아 보기'}</button></div>
       <div class="row"><button class="btn" data-a="clearOne" ${p?'':'disabled'}>이 사람 기록 지우기</button><button class="btn" data-a="reset">전체 기록 지우기</button></div>
-      <div class="hint">목록의 줄을 누르면 그 사람을 바로 켜요. '끝'으로 잘못 넘어간 사람도 다시 누르면 다시 켜져요. 사람마다 시간 제한은 없어요.</div></div>`;
+      <div class="hint">목록의 줄을 누르면 그 사람을 바로 켜요. '끝'으로 잘못 넘어간 사람도 다시 누르면 다시 켜져요. 사람마다 시간 제한은 없어요.</div>${doneHTML('kw')}</div>`;
   tickKw();
 }
 function kwFinishCur(){const k=S.kw;if(k.cur>=0&&k.log[k.cur]==null&&k.t0!=null)k.log[k.cur]=Math.round(kwSecs(k))}
@@ -1075,7 +1077,7 @@ function renderAuc(){
   const won={};Object.values(C.results).forEach(r=>{if(r.winner)won[r.winner]=(won[r.winner]||0)+1});
   // 물건 목록은 다시 그릴 때마다 맨 위로 튀지 않게 스크롤 자리를 지키고, 지금 물건이 바뀌면 그 줄이 보이게 내린다 (48개까지 나오니까)
   const oldList=$('P-auc').querySelector('.items'),oldTop=oldList?oldList.scrollTop:0;
-  $('P-auc').innerHTML=`<div class="auctop"><span class="lbl" style="white-space:nowrap">03 · 경매 — 완료 ${Object.keys(C.results).length} / ${list.length}${AUC_LOCAL?' · 연습':''}</span><div style="flex:1">${remainHTML('auc')}</div>
+  $('P-auc').innerHTML=`<div class="auctop"><span class="lbl" style="white-space:nowrap">03 · 경매 — 완료 ${Object.keys(C.results).length} / ${list.length}${AUC_LOCAL?' · 연습':''}</span><div style="flex:1"></div>
       ${started?'':'<button class="btn" data-a="reopen">마감 취소</button>'}<button class="btn ${a.board?'main':''}" data-a="board">남은 포인트 ${a.board?'닫기':'띄우기'}</button><button class="btn ${a.share?'main':''}" data-a="share">남은 물건 ${a.share?'닫기':'띄우기'}</button></div>
     <div class="items">${list.map((t,i)=>{const r=C.results[t.iid],c=i===a.i?'now':r&&!r.winner?'pass':'';
       return `<div class="it ${c}" data-i="${i}"><span class="n">${String(i+1).padStart(2,'0')}</span><span class="nm">${esc(t.title)}<span class="by">${esc(nameOf(t.owner))}</span></span><span class="res">${i===a.i&&a.idle?'대기':i===a.i&&a.phase<2?['소개 중','경매 중'][a.phase]:r?(r.winner?r.price+'점 · '+esc(nameOf(r.winner)):'유찰'):''}</span></div>`}).join('')}</div>
@@ -1092,7 +1094,7 @@ function renderAuc(){
       <div class="row"><button class="btn hot" data-a="go">${goLabel}<span class="key">→</span></button><button class="btn" data-a="back">← 한 단계 뒤로</button>${a.phase<2?'<button class="btn" data-a="pass">유찰 처리</button>':''}</div>
       <p class="hint" style="color:var(--red)">${esc(aucErr)}</p>
     </div>
-    <div class="pts">${miniHTML()}<div class="lbl" style="padding:14px 0 6px">남은 점수</div>${pts.map(([mid,m])=>`<div class="pt ${mid===cur.owner?'no':''} ${m.name===a.chg?'chg':''}"><span>${esc(m.name)}${mid===cur.owner?' <small>(자기 물건)</small>':''}${won[mid]?` <small>낙찰 ${won[mid]}</small>`:''}</span><b>${m.remaining}</b></div>`).join('')}</div>`;
+    <div class="pts">${miniHTML()}<div class="lbl" style="padding:14px 0 6px">남은 점수</div>${pts.map(([mid,m])=>`<div class="pt ${mid===cur.owner?'no':''} ${m.name===a.chg?'chg':''}"><span>${esc(m.name)}${mid===cur.owner?' <small>(자기 물건)</small>':''}${won[mid]?` <small>낙찰 ${won[mid]}</small>`:''}</span><b>${m.remaining}</b></div>`).join('')}${doneHTML('auc')}</div>`;
   const nl=$('P-auc').querySelector('.items');if(nl){nl.scrollTop=oldTop;if(a.i!==renderAuc.lastI){const c=nl.querySelector('.it.now');if(c)c.scrollIntoView({block:'nearest'})}}
   renderAuc.lastI=a.i;
   tickAuc();
