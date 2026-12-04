@@ -395,7 +395,7 @@ const KW_SEC=180, DESC_SEC=30, BID_SEC=30;
 const MODES=['notes','talk','kw','auc','end'];
 // 마무리: 경매까지 끝난 뒤 빔에 남겨 두는 마지막 화면 (숫자는 data/event.json 의 stats)
 // 숫자: 2026년 1~11월 독후감 제출폼 219편 본문 글자 수(공백 포함), 12-02 다시 셈
-const END={label:'2026 기획자의 독서',foot:'올해 우리가 쓴 문장 (총 219편, 399,301자)',
+const END={label:'2026 기획자의 독서',foot:'올해 우리가 쓴 독후감 (총 219편, 399,301자)',
   // 마무리 인트로: 들어갈 때 먼저 뜨고, → 로 문장 화면으로. 문장 수는 독후감 219편을 마침표·줄바꿈 기준으로 센 추정값
   colophon:[['독후감','219편'],['문장','7,673개'],['글자','399,301자']],
   // 함께 쓴 사람: 올해(1~11월) 독후감을 한 편이라도 낸 모든 사람 — 지금은 없는 멤버도 넣음(12-04). 가나다순
@@ -832,7 +832,7 @@ document.body.innerHTML=`<div class="ctop">
   <button class="btn" id="fbBtn" aria-pressed="false">피드백</button>
   <button class="btn" id="themeBtn">라이트<span class="key">D</span></button>
   <span class="ver" id="cloudSt" title="진행판 상태(메모·체크·진행 단계)를 파이어베이스에 같이 저장하는지 — 켜져 있어야 다른 컴퓨터에서 열어도 같은 상태">저장: 이 컴퓨터만</span>
-  <span class="ver" title="배포 버전 (KST 시각) — 새로고침 뒤 이 숫자가 바뀌었는지로 새 코드 확인">v0217</span>
+  <span class="ver" title="배포 버전 (KST 시각) — 새로고침 뒤 이 숫자가 바뀌었는지로 새 코드 확인">v0351</span>
   <span class="conn" id="conn"><i></i><span>빔 창 없음</span></span>
   <button class="btn main" id="openScreen">빔 화면 열기</button>
 </div>
