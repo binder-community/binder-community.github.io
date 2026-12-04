@@ -871,7 +871,7 @@ function renderEnd(){
   $('P-end').querySelector('.qlist').scrollTop=keep;endCur=-1;markEndCur()}
 // 8초마다 목록 전체를 다시 그리면 체크하다가 스크롤이 튀니, 지금 줄 표시만 바꾼다
 let endCur=-1;
-function endNextLabel(){const e=S.end||{},st=e.step||0;return e.intro?(st<END_STEPS?`다음 줄글 보이기 ${st}/${END_STEPS}`:'문장 시작'):'다음 문장'}
+function endNextLabel(){const e=S.end||{},st=e.step||0;return e.intro?(st<END_STEPS?`다음 줄글 보이기 ${st}/${END_STEPS}`:'올해의 문장 롤링으로 넘어가기'):'다음 문장'}
 function markEndCur(){
   const lb=$('endNextLbl');if(lb)lb.textContent=endNextLabel();
   if(S.end&&S.end.intro){const st=S.end.step||0;if($('qNow').dataset.n==='intro'+st)return;$('qNow').dataset.n='intro'+st;endCur=-1;
