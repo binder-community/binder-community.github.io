@@ -80,9 +80,6 @@ body.screen{background:var(--desk) var(--grain);overflow:hidden;display:grid;pla
 .end-intro .ei-after .hl{background:linear-gradient(transparent 58%,color-mix(in srgb,var(--red) 28%,transparent) 58% 92%,transparent 92%) no-repeat 0 0/0% 100%;transition:background-size 1.6s .9s ease-out}
 .stage[data-theme=dark] .end-intro .ei-after .hl{background-image:linear-gradient(transparent 58%,color-mix(in srgb,var(--red) 60%,transparent) 58% 92%,transparent 92%)}
 .end-intro .ei-after p.on .hl{background-size:100% 100%}
-.end-intro .ei-prose>.em{color:var(--red);font-weight:700;background:linear-gradient(currentColor,currentColor) no-repeat 0 100%/0% .12cqw;transition:opacity 1.4s ease,background-size 1.6s .7s ease-out;padding-bottom:.15cqw}   /* 강조 문장: 나타난 뒤 밑줄이 왼쪽부터 그어짐 (12-04 피드백) */
-.stage[data-theme=dark] .end-intro .ei-prose>.em{color:color-mix(in srgb,var(--red) 45%,var(--ink))}   /* 어두운 바탕에선 빨강을 밝게 */
-.end-intro .ei-prose>.em.on{background-size:100% .12cqw}
 /* 진행자가 → 누를 때마다 한 문장씩 스르륵 (12-04 피드백). 안 보이는 문장도 자리는 차지해서 글이 밀리지 않음 */
 .end-intro .rv{opacity:0;transition:opacity 1.4s ease}
 .end-intro .rv.on{opacity:1}
@@ -174,6 +171,7 @@ body.screen{background:var(--desk) var(--grain);overflow:hidden;display:grid;pla
 .regbox{position:absolute;right:var(--mx);bottom:var(--mb);z-index:31;display:flex;align-items:flex-end;gap:1.4cqw}
 .regbox .qr{width:9cqw;aspect-ratio:1;border:.12cqw solid currentColor;display:grid;place-items:center;font-family:var(--f-mono);font-size:1.2cqw;background:var(--paper);color:var(--brown)}
 .regbox .qr{padding:.8cqw}.regbox .qr svg{width:100%;height:100%;display:block}   /* 폰 페이지 주소 QR (phone/ · 오류 정정 M) */
+.regbox.big{gap:2cqw}.regbox.big .qr{width:16cqw}.regbox.big .rb-l{font-size:1.6cqw}.regbox.big .rb-n{font-size:6cqw}
 .rb-l{font-family:var(--f-mono);font-weight:600;font-size:1.1cqw;letter-spacing:.14em;opacity:.8}
 .rb-n{font-family:var(--f-mono);font-weight:600;font-size:4.4cqw;line-height:1;letter-spacing:-.04em}
 .rb-n small{font-family:var(--f-sans);font-size:1.6cqw;font-weight:700;margin-left:.3cqw}
@@ -397,7 +395,7 @@ const END={label:'2026 기획자의 독서',foot:'올해 우리가 쓴 문장 (�
     ['독서 모임은 책을 읽고 토론하는 자리라기보다, 나의 감각이 제대로 살아 있는지 검진하는 진료소 같은 곳이 되었습니다.','안예지'],
     ['노래 하나에 깊이 빠져 편지를 받은 것처럼 음미하게 된 것도 우리 독서 모임 덕입니다.','강세리'],
     ['우리 모임에는 이미 뛰어난 안목을 가진 스무 쌍의 눈이 있고,','임수빈'],
-    ['우리 멤버라면 서로가 서로에게 좋은 힌트를 줄 수 있을 테니까요.','김도영',1],   // 1: 강조 문장(글자색 + 밑줄, 12-04 피드백)
+    ['우리 멤버라면 서로가 서로에게 좋은 힌트를 줄 수 있을 테니까요.','김도영'],
     ['이 정도면 이제 취미는 독서모임이라고 자신 있게 말해도 될 것 같습니다.','배윤주'],
     ['기획자의 독서는 삶을 채우고 의미를 만드는 존재입니다.','송수원']],
   after:['올 한 해 기획자의 독서에 함께 해주신 멤버 여러분, 진심으로 고맙습니다.']};
@@ -598,8 +596,11 @@ function render(){
   const rg=(S.auc.view||{}).reg,regOpen=rg&&!rg.closed;
   // 03 경매까지 '완료'를 누르면 폰 접속 QR은 어디에도 안 띄운다 (12-04 피드백)
   const allDone=!!(S.prog&&S.prog.done&&S.prog.done[2]);
-  $('regbox').hidden=allDone||!(S.brk||regOpen&&S.mode==='notes'&&shownOpen==null&&S.notes.open==null);
-  $('rbL').textContent=regOpen?'물건 등록':'물건 보기';
+  // 등록 받는 중에 03 탭을 띄우면 빔(03 쪽지 위)에 QR과 마감 시각을 크게 (12-04 피드백)
+  const regAuc=regOpen&&S.mode==='auc'&&!S.brk;
+  $('regbox').hidden=allDone||!(S.brk||regAuc||regOpen&&S.mode==='notes'&&shownOpen==null&&S.notes.open==null);
+  $('regbox').classList.toggle('big',regAuc);
+  $('rbL').textContent=regOpen?(regAuc?'물건 등록 · 19:30 마감':'물건 등록'):'물건 보기';
   $('rbN').innerHTML=rg?`${rg.count}<small>개</small>`:'';
   const curProg=S.prog.cur<3?S.prog.cur:-1;              // 빨간 점은 '프로그램 완료'를 눌러야만 다음으로
   notes.forEach(n=>n.el.classList.toggle('cur',n.i===curProg));
@@ -789,7 +790,7 @@ document.body.innerHTML=`<div class="ctop">
   <button class="btn" id="fbBtn" aria-pressed="false">피드백</button>
   <button class="btn" id="themeBtn">라이트<span class="key">D</span></button>
   <span class="ver" id="cloudSt" title="진행판 상태(메모·체크·진행 단계)를 파이어베이스에 같이 저장하는지 — 켜져 있어야 다른 컴퓨터에서 열어도 같은 상태">저장: 이 컴퓨터만</span>
-  <span class="ver" title="배포 버전 (KST 시각) — 새로고침 뒤 이 숫자가 바뀌었는지로 새 코드 확인">v2133</span>
+  <span class="ver" title="배포 버전 (KST 시각) — 새로고침 뒤 이 숫자가 바뀌었는지로 새 코드 확인">v2135</span>
   <span class="conn" id="conn"><i></i><span>빔 창 없음</span></span>
   <button class="btn main" id="openScreen">빔 화면 열기</button>
 </div>
@@ -905,6 +906,8 @@ async function eventStart(){
 // 아직 시작 안 한 첫 순서 (01 발표 → 02 키워드 → 03 경매), 다 시작했으면 3
 const nextNote=()=>Math.min(3,S.prog.cur);
 function toNote(i){S.mode='notes';S.notes.open=i;commit()}
+// 키워드 다 끝난 뒤: 빔은 펼친 02 쪽지에서 접히며 메인으로 (12-04 피드백). 먼저 02 쪽지를 펼친 걸로 맞춰 두고 메인에서 접음
+function kwToMain(){S.notes.open=1;commit(true);setTimeout(()=>{S.mode='notes';S.notes.open=null;commit()},120)}
 
 /* 마무리 */
 // 사람별로 묶어 체크칸 목록 — 체크한 문장만 빔에 섞여 나간다. 사람 순서는 키워드 발표 순서
@@ -982,7 +985,7 @@ function renderKw(){
     <div class="onair">${miniHTML()}
       <div><div class="who">${p?String(k.cur+1).padStart(2,'0')+' · '+esc(p.name):'아직 아무도 안 켰어요'}</div><div class="word">${p?esc(p.keyword||''):''}</div></div>
       <div><div class="lbl">지금 사람이 말한 시간 (제한 없음, 빔에는 안 나가요)</div><div class="clock" id="kwClock"></div></div>
-      <div class="row"><button class="btn main" data-a="next">${k.cur<0&&!Object.keys(k.log).length?'첫 사람 켜기':KEYWORDS.every((_,i)=>k.log[i]!=null||i===k.cur)&&!k.all?'모두 모아 보기':'다음 사람'}<span class="key">→</span></button><button class="btn ${k.all?'main':''}" data-a="all">${k.all?'모아 보기 닫기':'키워드 모아 보기'}</button></div>
+      <div class="row"><button class="btn main" data-a="next">${k.cur<0&&!Object.keys(k.log).length?'첫 사람 켜기':KEYWORDS.every((_,i)=>k.log[i]!=null||i===k.cur)&&!k.all?'모두 모아 보기':k.all?'02 쪽지 접고 메인으로':'다음 사람'}<span class="key">→</span></button><button class="btn ${k.all?'main':''}" data-a="all">${k.all?'모아 보기 닫기':'키워드 모아 보기'}</button></div>
       <div class="row"><button class="btn" data-a="clearOne" ${p?'':'disabled'}>이 사람 기록 지우기</button><button class="btn" data-a="reset">전체 기록 지우기</button></div>
       <div class="hint">목록의 줄을 누르면 그 사람을 바로 켜요. '끝'으로 잘못 넘어간 사람도 다시 누르면 다시 켜져요. 사람마다 시간 제한은 없어요.</div>${doneHTML('kw')}</div>`;
   tickKw();
@@ -993,7 +996,7 @@ function kwNext(){const k=S.kw;let i=k.cur+1;while(i<KEYWORDS.length&&k.log[i]!=
 function kwPause(){const k=S.kw;if(k.cur<0)return;if(k.pausedAt){k.paused+=now()-k.pausedAt;k.pausedAt=null}else k.pausedAt=now();commit()}
 $('P-kw').addEventListener('click',e=>{const r=e.target.closest('.kwrow');if(r){kwOn(+r.dataset.i);return}
   const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;
-  if(a==='next')kwNext();
+  if(a==='next'){if(S.kw.all)kwToMain();else kwNext()}
   if(a==='all'){S.kw.all=!S.kw.all;commit()}
   // 잘못 눌렀을 때: 지금 켜진 사람만 '대기'로 되돌리고 아무도 안 켜진 상태로
   if(a==='clearOne'&&S.kw.cur>=0&&confirm(`${KEYWORDS[S.kw.cur].name} 님 기록을 지우고 대기로 되돌릴까요?`)){const k=S.kw;delete k.log[k.cur];k.cur=-1;k.t0=null;k.pausedAt=null;k.paused=0;commit()}
@@ -1325,7 +1328,7 @@ function onKey(e){
     else if(k==='Escape'){S.notes.open=null;commit()}
     else if(k==='ArrowRight'){if(S.notes.open!=null)setMode(['talk','kw','auc'][S.notes.open]);else{const n=nextNote();if(n<3){S.notes.open=n;commit()}else setMode('end')}}
   }else if(S.mode==='talk'){if(k==='ArrowRight'||k==='PageDown'||k===' '){e.preventDefault();if(S.talk.i>=TALK_SLIDES.length-1)toNote(1);else talkMove(1)}if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();talkMove(-1)}}
-  else if(S.mode==='kw'){if(k==='ArrowRight'){e.preventDefault();if(Object.keys(S.kw.log).length>=KEYWORDS.length)toNote(2);else kwNext()}}
+  else if(S.mode==='kw'){if(k==='ArrowRight'){e.preventDefault();if(S.kw.all)kwToMain();else kwNext()}}
   else if(S.mode==='auc'){if(k==='ArrowRight'){e.preventDefault();aucGo()}}
   else if(S.mode==='end'){if(k==='ArrowRight'){e.preventDefault();endNext()}}
 }
