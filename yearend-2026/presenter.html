@@ -512,7 +512,8 @@ function render(){
   // 발표
   const sl=TALK_SLIDES[S.talk.i]||{};
   if(lastTalk!==S.talk.i||S.mode==='talk'){
-    $('L-talk').innerHTML=sl.books?booksHTML(sl,S.talk.i):sl.src?`<img src="slides/talk/${esc(sl.src)}" alt="">`:`<div class="tslide"><small>${String(S.talk.i+1).padStart(2,'0')} / ${String(TALK_SLIDES.length).padStart(2,'0')}</small><h2>${esc(sl.title||'')}</h2></div>`;
+    if(sl.cover)putCover($('L-talk'),0);else{delete $('L-talk').dataset.cover;
+    $('L-talk').innerHTML=sl.books?booksHTML(sl,S.talk.i):sl.src?`<img src="slides/talk/${esc(sl.src)}" alt="">`:`<div class="tslide"><small>${String(S.talk.i+1).padStart(2,'0')} / ${String(TALK_SLIDES.length).padStart(2,'0')}</small><h2>${esc(sl.title||'')}</h2></div>`;}
     lastTalk=S.talk.i;
   }
   // 경매 덮개(순위표·휴식)
@@ -542,7 +543,11 @@ function render(){
 // 시작 크기만 정하고, 실제로 넘치는지는 fitShare()가 그려 보고 줄인다
 function shareGrid(n){const cols=n<=8?2:n<=18?3:4,rows=Math.max(1,Math.ceil(n/cols)),b=2.4;return `--cols:${cols};--rows:${rows};--b:${b.toFixed(2)}cqw`}
 // 01·02·03 표지는 모두 같은 꼴: 위에 작은 번호, 아래 왼쪽에 큰 제목 (01 발표의 글자 장표와 같은 .tslide)
-const coverHTML=(no,title)=>`<div class="tslide"><small>${no}</small><h2>${title}</h2></div>`;
+// 01·02·03 시작 화면 = 메인에서 그 쪽지를 펼친 화면과 똑같이 (12-04 피드백). 같은 글자·같은 색·같은 자리
+const coverHTML=i=>{const c=THEMES[S.theme].notes[i],it=ITEMS[i];
+  return `<div class="npage ncover" style="display:flex;background:${c} var(--grain);--si:${inkOn(c)}"><div class="top"></div><div class="big">${it.no}</div><h3>${it.head||it.ttl}</h3><div class="s2">${it.line??(it.head?it.ttl:it.sub)}</div></div>`};
+// 매 틱마다 같은 표지를 다시 넣으면 글자 들어오는 움직임이 계속 처음부터 돌아서, 바뀔 때만 넣음
+const putCover=(el,i)=>{const h=coverHTML(i);if(el.dataset.cover!==h||!el.querySelector('.ncover')){el.innerHTML=h;el.dataset.cover=h}};
 // 키워드 발표가 다 끝나면: 16명 키워드를 발표 순서대로 한 장에
 const kwAllHTML=()=>`<div class="kw-top"><span class="kw-no">02 · 나의 키워드</span></div><h2 class="kwa-h">우리의 키워드</h2><div class="kwa">${KEYWORDS.map(q=>`<div><small>${esc(q.name)}</small><b>${esc(q.keyword||'')}</b></div>`).join('')}</div>`;
 function fitKwAll(){$('L-kw').querySelectorAll('.kwa b').forEach(b=>{b.style.fontSize='';if(b.scrollWidth>b.clientWidth){const px=parseFloat(getComputedStyle(b).fontSize)*b.clientWidth/b.scrollWidth*.97;b.style.fontSize=px/($('stage').clientWidth/100)+'cqw'}})}
@@ -551,7 +556,7 @@ function tick(){
   if(S.mode==='kw'){
     const k=S.kw,p=KEYWORDS[k.cur];
     if(k.all){const html=kwAllHTML();if($('L-kw').innerHTML!==html){$('L-kw').innerHTML=html;fitKwAll()}}
-    else if(!p){$('L-kw').innerHTML=coverHTML('02','나의 키워드');}
+    else if(!p)putCover($('L-kw'),1);
     else{
       // 키워드는 사람마다 시간 제한이 없어서 빔에는 타이머를 띄우지 않는다
       const html=`<div class="kw-top"><span class="kw-no">${String(k.cur+1).padStart(2,'0')} / ${KEYWORDS.length}</span><span class="kw-name">${esc(p.name)}</span></div><div class="kw-word"><span class="hl">${esc(p.keyword||'')}</span></div>`;
@@ -560,7 +565,7 @@ function tick(){
   }
   if(S.mode==='auc'){
     const a=S.auc,v=a.view||{},c=v.cur;
-    if(!c||a.idle){$('L-auc').innerHTML=coverHTML('03','아나바다 포인트 경매');delete $('L-auc').dataset.html;return}
+    if(!c||a.idle){putCover($('L-auc'),2);delete $('L-auc').dataset.html;return}
     const srv=()=>now()+(v.skew||0),people=(v.joins||[]).map(j=>`<span class="${j.lead?'on':''}">${esc(j.name)}${a.phase===1&&j.bid?' '+j.bid:''}</span>`).join('');
     let body='';
     const cell=(lbl,val,cls='')=>`<div class="b-cell ${cls}"><div class="b-lbl">${lbl}</div>${val}</div>`;
