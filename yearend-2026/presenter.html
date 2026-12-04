@@ -130,7 +130,8 @@ body.screen{background:var(--desk);overflow:hidden;display:grid;place-items:cent
 .share small{grid-column:2;font-weight:700;font-size:calc(var(--b)*.6);opacity:.8;margin-top:calc(var(--b)*.15)}
 .share small.want{color:var(--red);opacity:1}
 .share div.now{background:color-mix(in srgb,var(--red) 14%,transparent);margin:0 -1cqw;padding-left:1cqw;padding-right:1cqw}   /* 지금 가위바위보 하는 물건 */
-.share div.got b{opacity:.45}.share div.got small.want{color:inherit;opacity:.7}   /* 폰에서 고른 사람: 1명이면 '○○ 님께', 여럿이면 가위바위보 */
+.share div.got b{opacity:.45}.share div.got small.want{color:var(--red);opacity:1}   /* 가져간 사람은 또렷하게 (12-04 피드백) */
+.share div.got.none{opacity:.35}   /* 아무도 안 가져간 물건: 글 없이 흐리게만 */   /* 폰에서 고른 사람: 1명이면 '○○ 님께', 여럿이면 가위바위보 */
 /* 경매 숫자 줄: 왼쪽 [참여 · 지금 최고 · 낙찰] | 오른쪽 [남은 시간] — 두 칸이 같은 글자 크기·같은 높이 */
 .b-now{display:grid;grid-template-columns:1fr;align-items:end;gap:2cqw;margin-top:auto;padding-top:1.4cqw;border-top:.08cqw solid currentColor}
 .b-lbl{font-family:var(--f-mono);font-weight:600;font-size:1.1cqw;letter-spacing:.14em;opacity:.7}
@@ -566,7 +567,7 @@ function render(){
   const ov=$('ovl');
   if(S.mode==='auc'&&S.auc.share){
     const u=(S.auc.view||{}).unsold||[];
-    ov.classList.toggle('many',u.length>24);ov.innerHTML=`<div class="lbl">03 · 아나바다</div><h2>남은 물건 모아보기</h2><div class="share" style="${shareGrid(u.length)}">${u.map((t,i)=>{const w=t.want||[],g=S.auc.given||{},got=t.iid in g,now=i===Math.min(S.auc.shareI||0,u.length-1);return `<div class="${now&&!got?'now':''} ${got?'got':''}"><span>${String(t.no).padStart(2,'0')}</span><b>${esc(t.title)}</b>${got?`<small class="want">${g[t.iid]?esc(g[t.iid])+' 님 가져감':'나눔 없음'}</small>`:w.length?`<small class="want">${w.length===1?esc(w[0])+' 님께':'가위바위보 · '+w.map(esc).join(' ')}</small>`:''}</div>`}).join('')}</div>`;ov.hidden=false;fitShare();
+    ov.classList.toggle('many',u.length>24);ov.innerHTML=`<div class="lbl">03 · 아나바다</div><h2>남은 물건 모아보기</h2><div class="share" style="${shareGrid(u.length)}">${u.map((t,i)=>{const w=t.want||[],g=S.auc.given||{},got=t.iid in g,now=i===Math.min(S.auc.shareI||0,u.length-1);return `<div class="${now&&!got?'now':''} ${got?(g[t.iid]?'got':'got none'):''}"><span>${String(t.no).padStart(2,'0')}</span><b>${esc(t.title)}</b>${got?(g[t.iid]?`<small class="want">${esc(g[t.iid])} 님 가져감</small>`:''):w.length?`<small class="want">${w.length===1?esc(w[0])+' 님께':'가위바위보 · '+w.map(esc).join(' ')}</small>`:''}</div>`}).join('')}</div>`;ov.hidden=false;fitShare();
   }else if(S.mode==='auc'&&S.auc.board){
     const r=Object.entries((S.auc.view||{}).pts||{}).sort((a,b)=>b[1]-a[1]);
     ov.classList.remove('many');ov.innerHTML=`<div class="lbl">03 · 아나바다</div><h2>현재 남은 포인트</h2><div class="rank">${r.map(([n,p],i)=>`<div><span>${String(i+1).padStart(2,'0')}</span><span>${esc(n)}</span><b>${p}</b></div>`).join('')}</div>`;ov.hidden=false;
@@ -748,7 +749,7 @@ document.body.innerHTML=`<div class="ctop">
   <div class="brkbar" id="brkBox"></div>
   <button class="btn" id="fbBtn" aria-pressed="false">피드백</button>
   <button class="btn" id="themeBtn">라이트<span class="key">D</span></button>
-  <span class="ver" title="배포 버전 (KST 시각) — 새로고침 뒤 이 숫자가 바뀌었는지로 새 코드 확인">v2045</span>
+  <span class="ver" title="배포 버전 (KST 시각) — 새로고침 뒤 이 숫자가 바뀌었는지로 새 코드 확인">v2047</span>
   <span class="conn" id="conn"><i></i><span>빔 창 없음</span></span>
   <button class="btn main" id="openScreen">빔 화면 열기</button>
 </div>
