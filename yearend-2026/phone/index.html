@@ -155,7 +155,7 @@ const LOCAL=/[?&](local|demo)\b/.test(location.search);
 const DEMO=/[?&]demo\b/.test(location.search);
 const DB=YearendDB(DEMO?'demo':LOCAL?'local':'firebase');
 const HAMMER=DB.HAMMER_MS;
-const DEADLINE='19:15';
+const DEADLINE='19:30';
 const $=id=>document.getElementById(id);
 const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const given=name=>String(name||'').length>2?String(name).slice(1):String(name||'');   // 김지아 → 지아
