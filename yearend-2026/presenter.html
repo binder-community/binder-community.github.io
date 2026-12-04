@@ -71,6 +71,9 @@ body.screen{background:var(--desk);overflow:hidden;display:grid;place-items:cent
 .end-intro .ei-after{align-self:stretch;display:flex;flex-direction:column;justify-content:flex-end;border-left:.08cqw solid currentColor;padding-left:3.4cqw;margin-top:2cqw}
 .end-intro .ei-after p{margin:0 0 1.5cqw;text-align:right;font-weight:700;font-size:2cqw;line-height:1.6;letter-spacing:-.02em;word-break:keep-all}
 .end-intro .ei-after p{animation:npIn 1.2s 1.4s both;color:var(--red);font-weight:900}
+.end-intro .ei-prose{margin:0 0 2.6cqw;font-weight:500;font-size:1.45cqw;line-height:1.85;letter-spacing:-.02em;word-break:keep-all;animation:npIn 1.2s .8s both}
+.end-intro .ei-prose .nw{white-space:nowrap}   /* 이름이 줄 첫머리로 혼자 넘어가지 않게 마지막 낱말과 묶음 */
+.end-intro .ei-prose small{font-family:var(--f-mono);font-weight:600;font-size:.82cqw;letter-spacing:.04em;opacity:.6;margin-left:.3em;vertical-align:.35em}   /* 문장마다 쓴 사람 */
 .end-foot{display:flex;justify-content:space-between;align-items:baseline;border-top:.08cqw solid currentColor;padding-top:1.2cqw;font-family:var(--f-mono);font-weight:600;font-size:1.3cqw;letter-spacing:.06em}
 .lay-talk{background:#000;display:grid;place-items:center}
 .lay-talk img{width:100%;height:100%;object-fit:contain;display:block}
@@ -351,6 +354,19 @@ const END={label:'2026 기획자의 독서',foot:'올해 우리가 쓴 문장 (�
   colophon:[['독후감','219편'],['문장','7,673개'],['글자','399,301자']],
   // 함께 쓴 사람: 올해(1~11월) 독후감을 한 편이라도 낸 모든 사람 — 지금은 없는 멤버도 넣음(12-04). 가나다순
   names:['강세리','김규원','김대건','김도영','김소윤','김연경','김지아','박미완','배수연','배윤주','송수원','신혜숙','안예지','유승선','윤소정','이선희','이주영','이희경','임수빈','전수진','조은별','주훈평','차지현','황인경'],
+  // 마무리 줄글: 멤버 독후감 속 '우리 모임' 이야기를 이어 붙임 (12-04 예지님 확정). [문장, 쓴 사람]
+  prose:[
+    ['우리는 모두 기획자의 독서를 통해 처음 만난 사이라, 2022년 연말 이후의 서로의 모습만 알고 있습니다.','김연경'],
+    ['그런데 기획자의 독서를 만난 뒤의 저는 그 전과 조금씩 다른 사람이 된 것 같습니다.','송수원'],
+    ['서로의 생각과 고민을 편안히 나눌 수 있는 멤버들을 신뢰하고,','주훈평'],
+    ['지금의 나를 그대로 봐주면서도 되고 싶은 모습이 될 수 있도록 응원해 주는 사람들이 있기 때문입니다.','조은별'],
+    ['그래서 우리는 종종 농담 삼아, 언젠가 실버타운에 모여 살며 가끔 의견과 시간을 나누자고 이야기합니다.','김지아'],
+    ['독서 모임은 책을 읽고 토론하는 자리라기보다, 나의 감각이 제대로 살아 있는지 검진하는 진료소 같은 곳이 되었습니다.','안예지'],
+    ['노래 하나에 깊이 빠져 편지를 받은 것처럼 음미하게 된 것도 우리 독서 모임 덕입니다.','강세리'],
+    ['우리 모임에는 이미 뛰어난 안목을 가진 스무 쌍의 눈이 있고,','임수빈'],
+    ['우리 멤버라면 서로가 서로에게 좋은 힌트를 줄 수 있을 테니까요.','김도영'],
+    ['이 정도면 이제 취미는 독서모임이라고 자신 있게 말해도 될 것 같습니다.','배윤주'],
+    ['기획자의 독서는 삶을 채우고 의미를 만드는 존재입니다.','송수원']],
   after:['올 한 해 기획자의 독서에 함께 해주신 멤버 여러분, 진심으로 고맙습니다.']};
 const QUOTE_SEC=8;          // 한 문장이 맨 앞에 머무는 시간(초)
 // 빔에 나갈 문장 = 진행판에서 체크한 것 (S.qpick 에 고친 것만 담고, 없으면 quotes.js 의 on 값)
@@ -662,7 +678,7 @@ function paintEnd(){
   if(intro!==endIntroOn){endIntroOn=intro;ei.hidden=!intro;
     ei.innerHTML=intro?`<div class="ei-top"><span>${END.label}</span></div>
       <div class="ei-col"><h3>2026<br>기획자의 독서</h3><table>${END.colophon.map(([k,v])=>`<tr><td>${k}</td><td>${v}</td></tr>`).join('')}<tr><td>함께 쓴 사람</td><td class="names">${END.names.join(' ')}</td></tr></table></div>
-      <div class="ei-after">${END.after.map(t=>`<p>${esc(t)}</p>`).join('')}</div>`:''}
+      <div class="ei-after"><div class="ei-prose">${END.prose.map(([t,n])=>{const k=t.lastIndexOf(' ');return `${esc(t.slice(0,k+1))}<span class="nw">${esc(t.slice(k+1))}<small>${esc(n)}</small></span>`}).join(' ')}</div>${END.after.map(t=>`<p>${esc(t)}</p>`).join('')}</div>`:''}
   if(intro)return;
   const L=playList();if(!L.length){$('endLines').innerHTML='';endShown=null;return}
   const i=endIdx(),key=i+'|'+S.theme+'|'+qKey(L[i]);if(key===endShown)return;
