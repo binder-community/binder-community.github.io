@@ -54,14 +54,14 @@ body.screen{background:var(--desk) var(--grain);overflow:hidden;display:grid;pla
 /* 발표 */
 .lay-end{background:var(--desk) var(--grain);color:var(--ink);display:flex;flex-direction:column;padding:var(--mt) var(--mx) var(--mb)}
 .end-lines{position:relative;flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:2.6cqw;padding:2cqw 0 1cqw}
-.eq{transition:opacity 1.6s ease,transform 1.6s cubic-bezier(.33,0,.15,1)}
+.eq{}   /* 넘어가는 움직임은 paintEnd 에서 (Web Animations) */
 .eq p{font-weight:700;font-size:calc(2cqw*var(--k,1));line-height:1.45;letter-spacing:-.02em;word-break:keep-all;text-wrap:balance;max-width:27.5em}   /* 폭을 글자 크기(em)로 잡아서, 크게 나올 때와 작아져 위로 올라갈 때 줄 바뀌는 자리가 같게 (27.5em × 3.2cqw = 88cqw = 좌우 여백 안쪽 전체). --k: 한 줄에 조금 넘치는 문장만 글자를 줄여 한 줄로 */
 .eq p.one{white-space:nowrap}
 .eq .sg{white-space:nowrap}
 .eq small{display:block;font-family:var(--f-mono);font-weight:600;font-size:1cqw;letter-spacing:.1em;margin-top:.6cqw;opacity:.7}
 .eq.cur p{font-weight:900;font-size:calc(3.2cqw*var(--k,1));line-height:1.38}
 .eq.cur small{font-size:1.2cqw}
-.eq.new{animation:npIn 1.4s .75s both}   /* 앞 줄이 위로 비켜난 뒤에 들어오게 */
+.eq.new{animation:npIn 1.3s .45s both}   /* 앞 줄이 비켜나기 시작한 뒤 아래에서 떠오름 */
 .end-intro{position:absolute;inset:0;z-index:2;background:var(--desk) var(--grain);color:var(--ink);padding:var(--mt) var(--mx) var(--mb);display:grid;grid-template-columns:34cqw 1fr;grid-template-rows:auto 1fr;column-gap:5.4cqw}
 .end-intro .ei-top{grid-column:1/-1;display:flex;justify-content:space-between;font-family:var(--f-mono);font-weight:600;font-size:1.1cqw;letter-spacing:.14em;opacity:.7}
 .end-intro .ei-col{align-self:end;animation:npIn 1.2s .2s both}
@@ -743,17 +743,27 @@ function paintEnd(){
   // 위로 밀려 잘리는 줄은 아예 숨김 (윗줄 제목 밑에 반쯤 걸려 보이지 않게)
   const top=box.getBoundingClientRect().top;
   box.querySelectorAll('.eq').forEach(el=>{if(el.getBoundingClientRect().top<top)el.style.visibility='hidden'});
-  // 남아 있는 줄은 원래 자리에서 새 자리로 미끄러지게 (강제로 한 번 그린 뒤 transition 을 되살림 — 뒤쪽 창에서도 멈추지 않게)
-  // 글자 크기(맨 앞 줄이 작아지는 것)와 흐려지는 정도도 원래 모습에서 이어지게 (12-04 피드백: 넘어가는 모션 더 부드럽게)
-  box.querySelectorAll('.eq').forEach(el=>{const b=before[el.dataset.j];if(b==null)return;const d=b.t-el.getBoundingClientRect().top,k=b.fs/parseFloat(getComputedStyle(el.querySelector('p')).fontSize),o=el.style.opacity;
-    if(!d&&Math.abs(k-1)<.01)return;
-    el.style.transition='none';el.style.transformOrigin='0 0';el.style.transform=`translateY(${d}px) scale(${k})`;el.style.opacity=b.o;void el.offsetHeight;el.style.transition='';el.style.transform='';el.style.opacity=o});
-  // 밀려나 빠지는 맨 윗줄은 툭 사라지지 않고 제자리에서 위로 살짝 뜨며 흐려지게
-  const keep=new Set([...box.querySelectorAll('.eq')].map(el=>el.dataset.j));
-  if(endShown!=null)Object.entries(before).forEach(([j,b])=>{if(keep.has(j)||b.y<0)return;
-    const g=document.createElement('div');g.innerHTML=b.html;const el=g.firstChild;el.classList.remove('new');
-    Object.assign(el.style,{position:'absolute',left:b.x+'px',top:b.y+'px',width:b.w+'px',margin:0,pointerEvents:'none'});
-    box.appendChild(el);void el.offsetHeight;el.style.opacity=0;el.style.transform='translateY(-1.5cqw)';setTimeout(()=>el.remove(),1800)});
+  // 넘어가는 움직임 (12-04 피드백: 어색함 → 다시 짬). 모든 줄이 같은 곡선·같은 시간으로 함께 움직인다
+  //  - 남는 줄: 원래 자리·흐림에서 새 자리·흐림으로 미끄러짐
+  //  - 작아지는 앞 줄: 크고 굵은 옛 모습(복사본)은 작아지며 사라지고, 새 모습은 그 위에서 같이 작아지며 나타남(굵기가 툭 바뀌지 않게)
+  //  - 밀려 빠지는 맨 윗줄: 바로 아래 줄과 같이 위로 밀리며 흐려짐
+  //  - 새 줄: 앞 줄이 비켜나는 동안 아래에서 떠오름(.eq.new)
+  if(endShown!=null){
+    const DUR=1500,EASE='cubic-bezier(.33,0,.15,1)',fsOf=el=>parseFloat(getComputedStyle(el.querySelector('p')).fontSize);
+    const ghost=b=>{const g=document.createElement('div');g.innerHTML=b.html;const el=g.firstChild;el.classList.remove('new');
+      Object.assign(el.style,{position:'absolute',left:b.x+'px',top:b.y+'px',width:b.w+'px',margin:0,pointerEvents:'none',transformOrigin:'0 0',visibility:''});box.appendChild(el);return el};
+    let lift=null;
+    box.querySelectorAll('.eq').forEach(el=>{const b=before[el.dataset.j];if(!b)return;
+      const d=b.t-el.getBoundingClientRect().top,k=b.fs/fsOf(el),o=getComputedStyle(el).opacity;if(lift==null)lift=d;
+      el.style.transformOrigin='0 0';
+      if(Math.abs(k-1)>.01){
+        if(b.y>=0)ghost(b).animate([{transform:'none',opacity:b.o},{opacity:0,offset:.5},{transform:`translateY(${-d}px) scale(${1/k})`,opacity:0}],{duration:DUR,easing:EASE,fill:'forwards'}).finished.then(a=>a.effect.target.remove());
+        el.animate([{transform:`translateY(${d}px) scale(${k})`,opacity:0},{opacity:o,offset:.5},{transform:'none',opacity:o}],{duration:DUR,easing:EASE});   // 복사본과 같은 시간·같은 곡선으로 움직이고 흐림만 엇갈림
+      }else if(d)el.animate([{transform:`translateY(${d}px)`,opacity:b.o},{transform:'none',opacity:o}],{duration:DUR,easing:EASE});
+    });
+    Object.entries(before).forEach(([j,b])=>{if(box.querySelector(`.eq[data-j="${CSS.escape(j)}"]`)||b.y<0)return;
+      ghost(b).animate([{transform:'none',opacity:b.o},{transform:`translateY(${-(lift||0)}px)`,opacity:0}],{duration:DUR*.7,easing:EASE,fill:'forwards'}).finished.then(a=>a.effect.target.remove())});
+  }
   endShown=key;
 }
 setInterval(()=>{if(S.mode==='kw'||S.mode==='auc')tick();if(S.mode==='end')paintEnd();tickBrk()},250);
@@ -790,7 +800,7 @@ document.body.innerHTML=`<div class="ctop">
   <button class="btn" id="fbBtn" aria-pressed="false">피드백</button>
   <button class="btn" id="themeBtn">라이트<span class="key">D</span></button>
   <span class="ver" id="cloudSt" title="진행판 상태(메모·체크·진행 단계)를 파이어베이스에 같이 저장하는지 — 켜져 있어야 다른 컴퓨터에서 열어도 같은 상태">저장: 이 컴퓨터만</span>
-  <span class="ver" title="배포 버전 (KST 시각) — 새로고침 뒤 이 숫자가 바뀌었는지로 새 코드 확인">v2135</span>
+  <span class="ver" title="배포 버전 (KST 시각) — 새로고침 뒤 이 숫자가 바뀌었는지로 새 코드 확인">v2138</span>
   <span class="conn" id="conn"><i></i><span>빔 창 없음</span></span>
   <button class="btn main" id="openScreen">빔 화면 열기</button>
 </div>
