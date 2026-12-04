@@ -76,13 +76,14 @@ h1 em b{color:var(--red);font-weight:600}
 .polar .acts{margin-top:6px;display:flex;gap:12px}
 .polar .acts button{font-size:13px;color:var(--brown);text-decoration:underline;text-underline-offset:3px}
 .big-polar{align-self:center;width:260px;max-width:100%;margin-top:auto;margin-bottom:22px;background:var(--card);border:1px solid var(--brown);padding:10px 10px 12px}
-/* 내 물건: 아래에 안내·버튼이 없으니 위아래 가운데 */
-.big-polar.solo{margin-bottom:auto}
+/* 내 물건: 사진이 남의 물건 화면과 같은 자리에 오도록 안내문·버튼 자리만 비워 둠 */
+.ghost{visibility:hidden}
 .big-polar .p{aspect-ratio:4/5;background:var(--b12) center/cover no-repeat}
 .big-polar figcaption{margin-top:10px;text-align:center;font-weight:700;font-size:16px;color:var(--brown)}
 
 /* 점수 */
-.pts{display:flex;justify-content:space-between;align-items:flex-end;padding:16px 0 0;border-top:1px solid var(--b30);margin-top:26px}
+.pts{display:flex;justify-content:space-between;align-items:flex-end;padding:16px 0 0;border-top:1px solid var(--b30);margin-top:auto}
+.pts + .calc{margin-top:22px}   /* 내 점수는 점수 기준 바로 위에 붙여 같이 읽히게 (12-04) */
 .pts .n{font-family:var(--f-mono);font-weight:600;font-size:48px;line-height:.9;letter-spacing:-.05em;color:var(--red)}
 .pts .n small{font-family:var(--f-sans);font-size:16px;letter-spacing:0;margin-left:2px;color:var(--brown)}
 /* 점수 기준: 화면 맨 아래에 흐리게 — 궁금한 사람만 읽게 (12-04) */
@@ -95,10 +96,10 @@ h1 em b{color:var(--red);font-weight:600}
 /* 소개 중: 내 점수·참여 수는 빼고(점수는 위 배지, 참여 수는 빔에 나옴) 안내 한 줄 + 버튼 (12-04) */
 .joinhint{margin-top:auto;font-size:15px;line-height:1.5;color:var(--brown);word-break:keep-all;text-align:center}
 .joinhint + .submit{margin-top:12px}
-.rcpt{margin-top:auto;font-family:var(--f-mono);border-top:1.5px dashed var(--brown);border-bottom:1.5px dashed var(--brown);padding:10px 0}
+.rcpt{margin-top:auto;font-family:var(--f-mono);border-bottom:1.5px dashed var(--brown);padding:0 0 10px}
 .rcpt>div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:16px;line-height:2.1;color:var(--brown);font-weight:600}
 .rcpt b{font-weight:600;color:var(--overprint);text-align:right}
-.rcpt .top{font-size:22px}.rcpt .top b{color:var(--red);font-size:34px}
+.rcpt .top{font-size:22px;border-bottom:1.5px dashed var(--brown);padding-bottom:6px;margin-bottom:10px}.rcpt .top b{color:var(--red);font-size:34px}
 .timer{display:flex;align-items:center;gap:12px;margin-top:16px}
 .timer + .submit,.rcpt + .submit{margin-top:16px}
 .timer .tl{font-weight:700;font-size:15px;color:var(--brown);white-space:nowrap}
@@ -365,12 +366,13 @@ function drawAuc(){
   let h='';
   if(state.phase==='break')h=`<h1>쉬는 시간</h1>`;
   else if(state.phase==='describe'){
-    if(mine)h=`<h1><em>${no}</em>${esc(t.title)}</h1>${photo('내 물건').replace('big-polar','big-polar solo')}`;
+    if(mine)h=`<h1><em>${no}</em>${esc(t.title)}</h1>${photo('내 물건')}<p class="joinhint ghost" aria-hidden="true">소개를 듣는 동안 아나바다에 참여하고 싶은 분들은<br>아래 버튼을 눌러주세요.</p><button class="submit ghost" tabindex="-1" aria-hidden="true" disabled>참여하기</button>`;
     else h=`<h1><em>${no}</em>${esc(t.title)}</h1>${photo(given((members[t.owner]||{}).name)+' 님의 물건')}
       <p class="joinhint">소개를 듣는 동안 아나바다에 참여하고 싶은 분들은<br>아래 버튼을 눌러주세요.</p>
       <button class="submit ${joined?'':'fill'}" id="join" ${!joined&&(m.remaining??0)<1?'disabled':''}>${joined?'참여 취소':'<span class="blink">참여하기</span>'}</button>`;
   }
-  else if(state.phase==='live'){
+  // 낙찰 뒤(reveal)에도 입찰 화면 그대로 — 올리기 단추와 남은 시간만 빠짐. 결과는 앞 화면에서 (12-04)
+  else if(state.phase==='live'||state.phase==='reveal'){const on=state.phase==='live';
     const L=live||{price:0,leader:''},lead=L.leader?members[L.leader]?.name||'':'';
     // 영수증 모양: 모든 줄이 같은 글자, '현재 점수'만 크게 (12-04 시안 D)
     h=`<h1><em>${no}</em>${esc(t.title)}</h1>
@@ -378,11 +380,9 @@ function drawAuc(){
         <div><span>부른 사람</span><b>${esc(lead||'–')}${L.leader===me.id?' (나)':''}</b></div>
         <div><span>내가 부른 점수</span><b id="myBid">${myBids[iid]!=null?myBids[iid]+'점':'–'}</b></div>
         <div><span>내 점수</span><b>${m.remaining??'–'}점</b></div></div>
-      <div class="timer" id="timer" ${L.leader?'':'hidden'}><span class="tl">낙찰까지</span><b id="tLeft"></b><div class="bar"><i id="tBar"></i></div></div>
-      ${joined?'<button class="submit fill" id="raise">1점 올리기</button><p class="err" id="raiseMsg"></p>':''}`;
+      <div class="timer" id="timer" ${on&&L.leader?'':'hidden'}><span class="tl">낙찰까지</span><b id="tLeft"></b><div class="bar"><i id="tBar"></i></div></div>
+      ${on&&joined?'<button class="submit fill" id="raise">1점 올리기</button><p class="err" id="raiseMsg"></p>':''}`;
   }
-  // 낙찰·유찰은 앞 화면(빔)에서 다 같이 봄 — 폰에는 결과를 띄우지 않음 (12-04)
-  else if(state.phase==='reveal')h=`<h1><em>${no}</em>${esc(t.title)}</h1><p class="lead">결과는 앞 화면에서 확인해 주세요.<br>다음 물건이 나오면 이 화면도 같이 넘어가요.</p>`;
   $('main').innerHTML=h;
   if($('join'))$('join').onclick=async()=>{$('join').disabled=true;
     try{await DB.update({['joins/'+iid+'/'+me.id]:joined?null:true})}catch(e){paint()}};
