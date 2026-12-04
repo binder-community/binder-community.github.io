@@ -220,7 +220,7 @@ function paint(){
   const b=$('badge'),m=me&&members[me.id];
   b.hidden=!loggedIn||!m;
   $('out').hidden=!loggedIn||!(v==='form'||v==='list');   // 마감 뒤부터는 이름 바꾸기 없음 (12-04)
-  if(!b.hidden)b.textContent=v==='form'||v==='list'?`올린 물건 ${myItems().length}/3`:`남은 점수 ${m.remaining}점`;
+  if(!b.hidden)b.textContent=v==='form'||v==='list'?`올린 물건 ${myItems().length}/3`:`남은 포인트 ${m.remaining}점`;
   if(v==='form'){if(shown!=='form'){if(!edit)edit=newEdit();drawForm();shown='form'}return}
   shown=v;
   ({name:drawName,code:drawCode,list:drawList,closed:drawClosed,auc:drawAuc,done:drawDone})[v]();
@@ -343,7 +343,7 @@ function drawList(){
 }
 
 /* ═══ 마감 뒤 ~ 경매 전 ═══ */
-const CRITERIA=`<div class="calc"><span class="lbl">점수 기준</span><dl>
+const CRITERIA=`<div class="calc"><span class="lbl">포인트 기준</span><dl>
   <div><dt>물건을 가져온 사람</dt><dd>+10</dd></div>
   <div><dt>마감 안에 낸 독후감 1편</dt><dd>+1</dd></div>
   <div><dt>얼리버드 1편 (마감 24시간 전)</dt><dd>+1</dd></div>
@@ -353,7 +353,7 @@ function drawClosed(){
   const list=myItems(),m=members[me.id]||{};
   $('main').innerHTML=`<h1><em><b>등록 마감</b></em>내가 올린 물건들</h1>
     ${list.length?`<ol class="names-ol">${list.map(([,t])=>`<li>${esc(t.title)}</li>`).join('')}</ol>`:'<p class="none">올린 물건이 없어요.</p>'}
-    <div class="pts"><span class="lbl">내 점수</span><span class="n">${m.remaining??'–'}<small>점</small></span></div>${CRITERIA}`;
+    <div class="pts"><span class="lbl">내 포인트</span><span class="n">${m.remaining??'–'}<small>점</small></span></div>${CRITERIA}`;
 }
 
 /* ═══ 경매 ═══ */
@@ -376,10 +376,10 @@ function drawAuc(){
     const L=live||{price:0,leader:''},lead=L.leader?members[L.leader]?.name||'':'';
     // 영수증 모양: 모든 줄이 같은 글자, '현재 점수'만 크게 (12-04 시안 D)
     h=`<h1><em>${no}</em>${esc(t.title)}</h1>
-      <div class="rcpt"><div class="top"><span>현재 점수</span><b>${L.price||0}점</b></div>
+      <div class="rcpt"><div class="top"><span>현재 포인트</span><b>${L.price||0}점</b></div>
         <div><span>부른 사람</span><b>${esc(lead||'–')}${L.leader===me.id?' (나)':''}</b></div>
-        <div><span>내가 부른 점수</span><b id="myBid">${myBids[iid]!=null?myBids[iid]+'점':'–'}</b></div>
-        <div><span>내 점수</span><b>${m.remaining??'–'}점</b></div></div>
+        <div><span>내가 부른 포인트</span><b id="myBid">${myBids[iid]!=null?myBids[iid]+'점':'–'}</b></div>
+        <div><span>내 포인트</span><b>${m.remaining??'–'}점</b></div></div>
       <div class="timer" id="timer" ${on&&L.leader?'':'hidden'}><span class="tl">낙찰까지</span><b id="tLeft"></b><div class="bar"><i id="tBar"></i></div></div>
       ${on&&joined?'<button class="submit fill" id="raise">1점 올리기</button><p class="err" id="raiseMsg"></p>':''}`;
   }

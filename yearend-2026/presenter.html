@@ -124,7 +124,7 @@ body.screen{background:var(--desk);overflow:hidden;display:grid;place-items:cent
 .share small{grid-column:2;font-weight:700;font-size:calc(var(--b)*.6);opacity:.8;margin-top:calc(var(--b)*.15)}
 .share small.want{color:var(--red);opacity:1}   /* 폰에서 고른 사람: 1명이면 '○○ 님께', 여럿이면 가위바위보 */
 /* 경매 숫자 줄: 왼쪽 [참여 · 지금 최고 · 낙찰] | 오른쪽 [남은 시간] — 두 칸이 같은 글자 크기·같은 높이 */
-.b-now{display:grid;grid-template-columns:1fr auto;align-items:end;gap:2cqw;margin-top:auto;padding-top:1.4cqw;border-top:.08cqw solid currentColor}
+.b-now{display:grid;grid-template-columns:1fr;align-items:end;gap:2cqw;margin-top:auto;padding-top:1.4cqw;border-top:.08cqw solid currentColor}
 .b-lbl{font-family:var(--f-mono);font-weight:600;font-size:1.1cqw;letter-spacing:.14em;opacity:.7}
 .b-val{font-family:var(--f-mono);font-weight:600;font-size:8cqw;line-height:.9;letter-spacing:-.05em;margin-top:.8cqw;white-space:nowrap}
 .b-val.red{color:var(--red)}
@@ -133,6 +133,12 @@ body.screen{background:var(--desk);overflow:hidden;display:grid;place-items:cent
 .b-val .b-who{margin-left:1.8cqw}   /* '.b-val span'(점 글자) 간격이 이름에도 붙어서 점과 이름이 딱 붙어 보이던 것 */
 .b-cell.r{text-align:right}
 .b-bar{height:.4cqw;background:color-mix(in srgb,var(--ink) 15%,transparent);position:relative;margin-top:1.4cqw}
+/* 시간 줄: 폰 화면과 같은 꼴 — 이름 · 남은 시간 · 막대를 한 줄로 (12-04) */
+.b-tl{display:flex;align-items:center;gap:1.6cqw;margin-top:1.6cqw}
+.b-tl .b-lbl{white-space:nowrap}
+.b-tl b{font-family:var(--f-mono);font-weight:600;font-size:3.2cqw;line-height:1;letter-spacing:-.03em;min-width:3.2ch}
+.b-tl .b-bar{flex:1;margin-top:0}
+.b-tl.low b{color:var(--red)}
 .b-bar i{position:absolute;left:0;top:0;bottom:0;background:currentColor}
 .b-bar.low i{background:var(--red)}
 .b-people{display:flex;flex-wrap:wrap;gap:.6cqw 2cqw;margin-top:1.4cqw;font-size:1.7cqw;font-weight:700;min-height:2.6cqw}
@@ -284,6 +290,12 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .bcard b small{font-family:var(--f-sans);font-size:18px;font-weight:700;margin-left:4px;letter-spacing:0}
 .bcard .who{font-weight:900;font-size:22px;margin-top:6px;color:var(--overprint);min-height:1.2em}
 .bcard.hot{border-color:var(--red);color:var(--red)}
+/* 남은 시간: 폰 화면과 같은 막대 줄 (12-04) */
+.ctl{display:flex;align-items:center;gap:14px}
+.ctl b{font-family:var(--f-mono);font-weight:600;font-size:40px;letter-spacing:-.03em;min-width:3.2ch}
+.ctl .bar{flex:1;height:8px;background:var(--b12);position:relative}
+.ctl .bar i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--brown)}
+.ctl.low b{color:var(--red)}.ctl.low .bar i{background:var(--red)}
 .joiners{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .joiners>div{border:1.5px solid var(--b30);padding:10px 14px;display:flex;justify-content:space-between;align-items:baseline;font-weight:900;font-size:24px;letter-spacing:-.02em}
 .joiners b{font-family:var(--f-mono);font-weight:600;font-size:20px;color:var(--brown)}
@@ -574,17 +586,17 @@ function tick(){
     const cell=(lbl,val,cls='')=>`<div class="b-cell ${cls}"><div class="b-lbl">${lbl}</div>${val}</div>`;
     if(a.phase===0){
       const left=a.describeEnds?Math.max(0,(a.describeEnds-now())/1000):DESC_SEC;
-      body=`<div class="b-now">${cell('참여',`<div class="b-val">${(v.joins||[]).length}<span>명</span></div>`)}${cell('소개',`<div class="b-val">${fmt(left)}</div>`,'r')}</div>
-        <div class="b-bar"><i style="width:${left/DESC_SEC*100}%"></i></div><div class="b-people">${people}</div>`;
+      body=`<div class="b-now">${cell('참여',`<div class="b-val">${(v.joins||[]).length}<span>명</span></div>`)}</div>
+        <div class="b-tl"><span class="b-lbl">소개</span><b>${fmt(left)}</b><div class="b-bar"><i style="width:${left/DESC_SEC*100}%"></i></div></div><div class="b-people">${people}</div>`;
     }else if(a.phase===1){
       const L=v.live||{price:0,leader:''},left=L.leader?Math.max(0,HAMMER_WAIT()-(srv()-L.ts)):null;
-      body=`<div class="b-now">${cell('현재 점수',`<div class="b-val red">${L.price}<span>점</span><span class="b-who">${esc(L.leader)}</span></div>`)}
-        ${cell('낙찰까지',`<div class="b-val ${left!=null&&left<=2000?'red':''}">${left==null?'–':Math.ceil(left/1000)}<span>초</span></div>`,'r')}</div>
-        <div class="b-bar ${left!=null&&left<=2000?'low':''}"><i style="width:${left==null?0:left/HAMMER_WAIT()*100}%"></i></div><div class="b-people">${people}</div>`;
+      const low=left!=null&&left<=2000?'low':'';
+      body=`<div class="b-now">${cell('현재 포인트',`<div class="b-val red">${L.price}<span>점</span><span class="b-who">${esc(L.leader)}</span></div>`)}</div>
+        <div class="b-tl ${low}"><span class="b-lbl">낙찰까지</span><b>${left==null?'–':Math.ceil(left/1000)+'초'}</b><div class="b-bar ${low}"><i style="width:${left==null?0:left/HAMMER_WAIT()*100}%"></i></div></div><div class="b-people">${people}</div>`;
     }else{
       const r=v.result;
       if(r&&r.pass)body=`<span class="stamp pass">유찰</span>`;
-      else if(r)body=`<div class="b-now">${cell('낙찰',`<div class="b-val red">${r.price}<span>점</span><span class="b-who">${esc(r.winner)}</span></div>`)}</div><div class="b-people"></div><span class="stamp">낙찰</span>`;
+      else if(r)body=`<div class="b-now">${cell('최종 포인트',`<div class="b-val red">${r.price}<span>점</span><span class="b-who">${esc(r.winner)}</span></div>`)}</div><div class="b-people"></div><span class="stamp">낙찰</span>`;
     }
     const html=`<div class="a-no"><span>${String(c.no).padStart(2,'0')} / ${v.n}</span><span>아나바다 포인트 경매</span></div><div class="a-photo" ${c.photo?`style="background-image:url('${c.photo}');background-position:${c.pos||'50% 50%'}"`:''}>${c.photo?'':'물건 사진'}</div><div class="a-main"><div class="a-name">${esc(c.title||'')}</div><div class="a-owner">${esc(given(c.owner))} 님의 물건</div>${body}</div>`;
     // 그린 글을 따로 기억해 두고 비교한다. 화면의 innerHTML 과 비교하면, 글자 크기 맞춤·도장 움직임이 붙인 속성 때문에 늘 달라 보여서
@@ -977,9 +989,9 @@ function aucSync(){
 async function aucState(){                               // 폰이 보는 단계 기록
   const cur=order()[S.auc.i];if(!cur)return;
   const ph=PH[S.auc.phase];
-  const endsAt=ph==='describe'?DB.now()+DESC_SEC*1000:0;
-  S.auc.describeEnds=ph==='describe'?now()+DESC_SEC*1000:0;
-  await DB.update({state:{phase:S.brk?'break':ph,item:cur.iid,endsAt}});
+  // 물건을 띄우기만 하고 소개 시계는 멈춰 둠 — 진행자가 '소개 시작'을 눌러야 돎 (12-04 피드백)
+  S.auc.describeEnds=0;
+  await DB.update({state:{phase:S.brk?'break':ph,item:cur.iid,endsAt:0}});
 }
 function sold(up,cur,mid,price){up['results/'+cur.iid]={winner:mid,price};up['members/'+mid+'/remaining']=C.members[mid].remaining-price;up['items/'+cur.iid+'/status']='sold';S.auc.chg=nameOf(mid)}
 function unsold(up,cur){up['results/'+cur.iid]={winner:null,price:0};up['items/'+cur.iid+'/status']='unsold';S.auc.chg=null}
@@ -1012,6 +1024,7 @@ async function aucGo(){
   try{
     if(a.t0sec==null||a.t0sec>now())a.t0sec=now();   // 예정보다 일찍 시작하면 그때부터 셈
     if(a.idle){a.idle=false;await aucState()}          // 마감 뒤 첫 물건: 소개부터 시작
+    else if(a.phase===0&&!a.describeEnds){a.describeEnds=now()+DESC_SEC*1000;await DB.update({'state/endsAt':DB.now()+DESC_SEC*1000})}
     else if(a.phase===0)await aucStart();
     else if(a.phase===1)await aucHammer();
     else if(a.i<list.length-1){a.i++;a.phase=C.results[list[a.i].iid]?2:0;a.chg=null;await aucState()}
@@ -1079,7 +1092,7 @@ function renderAuc(){
       <div class="row" style="margin-top:16px"><button class="btn" data-a="reopen">마감 취소</button></div><p class="hint" style="color:var(--red);margin-top:10px">${esc(aucErr)}</p></div>`;return;
   }
   const last=a.i===list.length-1,started=Object.keys(C.results).length>0||a.phase>0||a.i>0;
-  const goLabel=a.idle?'소개 시작':['경매 시작','낙찰',last?'경매 끝내기':'다음 물건'][a.phase];
+  const goLabel=a.idle?'첫 물건 띄우기':a.phase===0&&!a.describeEnds?'소개 시작':['경매 시작','낙찰',last?'경매 끝내기':'다음 물건'][a.phase];
   const pts=Object.entries(C.members).sort((x,y)=>y[1].remaining-x[1].remaining);
   const ids=joinedIds(cur),L=C.live||{};
   const won={};Object.values(C.results).forEach(r=>{if(r.winner)won[r.winner]=(won[r.winner]||0)+1});
@@ -1093,16 +1106,17 @@ function renderAuc(){
       <div class="ccur"><div class="ph" ${C.photo?`style="background-image:url('${C.photo}');background-position:${cur.pos||'50% 50%'}"`:''}>${C.photo?'':'사진 없음'}</div><div><div class="lbl">${String(a.i+1).padStart(2,'0')} · ${esc(nameOf(cur.owner))}</div><div class="nm">${esc(cur.title)}</div>${cur.desc?`<div class="hint" style="margin-top:6px">${esc(cur.desc)}</div>`:''}</div></div>
       <div class="bcards">
         <div class="bcard"><div class="lbl">참여</div><b>${ids.length}<small>명</small></b><span class="who"></span></div>
-        ${a.phase===0?'<div class="bcard"><div class="lbl">소개</div><b id="aucT">–</b><span class="who"></span></div>':''}
-        ${a.phase===1?`<div class="bcard hot"><div class="lbl">현재 점수</div><b>${L.price||0}<small>점</small></b><span class="who">${esc(L.leader?nameOf(L.leader):'')}</span></div><div class="bcard"><div class="lbl">낙찰까지</div><b id="aucT">–</b><span class="who"></span></div>`:''}
+
+        ${a.phase===1?`<div class="bcard hot"><div class="lbl">현재 포인트</div><b>${L.price||0}<small>점</small></b><span class="who">${esc(L.leader?nameOf(L.leader):'')}</span></div>`:''}
         ${res?`<div class="bcard hot"><div class="lbl">결과</div><b>${res.winner?res.price+'<small>점</small>':'유찰'}</b><span class="who">${res.winner?esc(nameOf(res.winner)):''}</span></div>`:''}
       </div>
+      ${a.phase<2&&!a.idle?`<div class="ctl"><span class="lbl">${a.phase===0?'소개':'낙찰까지'}</span><b id="aucT">–</b><div class="bar"><i id="aucBar"></i></div></div>`:''}
       <div class="lbl">참여한 사람 ${ids.length}명</div>
       <div class="joiners">${ids.map(mid=>`<div class="${L.leader===mid?'lead':''}"><span>${esc(nameOf(mid))}</span><b>${lastBids[mid]?lastBids[mid]+'점':''}</b></div>`).join('')||'<p class="hint">아직 없어요</p>'}</div>
       <div class="row"><button class="btn hot" data-a="go">${goLabel}<span class="key">→</span></button><button class="btn" data-a="back">← 한 단계 뒤로</button>${a.phase<2?'<button class="btn" data-a="pass">유찰 처리</button>':''}</div>
       <p class="hint" style="color:var(--red)">${esc(aucErr)}</p>
     </div>
-    <div class="pts">${miniHTML()}<div class="lbl" style="padding:14px 0 6px">남은 점수</div>${pts.map(([mid,m])=>`<div class="pt ${mid===cur.owner?'no':''} ${m.name===a.chg?'chg':''}"><span>${esc(m.name)}${mid===cur.owner?' <small>(자기 물건)</small>':''}${won[mid]?` <small>낙찰 ${won[mid]}</small>`:''}</span><b>${m.remaining}</b></div>`).join('')}${doneHTML('auc')}</div>`;
+    <div class="pts">${miniHTML()}<div class="lbl" style="padding:14px 0 6px">남은 포인트</div>${pts.map(([mid,m])=>`<div class="pt ${mid===cur.owner?'no':''} ${m.name===a.chg?'chg':''}"><span>${esc(m.name)}${mid===cur.owner?' <small>(자기 물건)</small>':''}${won[mid]?` <small>낙찰 ${won[mid]}</small>`:''}</span><b>${m.remaining}</b></div>`).join('')}${doneHTML('auc')}</div>`;
   const nl=$('P-auc').querySelector('.items');if(nl){nl.scrollTop=oldTop;if(a.i!==renderAuc.lastI){const c=nl.querySelector('.it.now');if(c)c.scrollIntoView({block:'nearest'})}}
   renderAuc.lastI=a.i;
   tickAuc();
@@ -1127,10 +1141,13 @@ $('P-auc').addEventListener('click',async e=>{const row=e.target.closest('.it');
 (async()=>{aucConnect();const k=sessionStorage.getItem('ye-admin');if(!k||!DB)return;try{await DB.admin(k);aucAdmin=true;await cloudPull();render()}catch(e){}})();
 function tickAuc(){
   const a=S.auc,t=$('aucT');
-  if(a.phase===0&&t)t.textContent=a.describeEnds?fmt(Math.max(0,(a.describeEnds-now())/1000)):'–';
+  const bar=$('aucBar'),row=t&&t.closest('.ctl');
+  if(a.phase===0&&t){const left=a.describeEnds?Math.max(0,(a.describeEnds-now())/1000):DESC_SEC;
+    t.textContent=fmt(left);if(bar)bar.style.width=left/DESC_SEC*100+'%'}
   if(a.phase===1){
     const L=C.live||{},left=L.leader?Math.max(0,DB.HAMMER_MS-(DB.now()-L.ts)):null;
     if(t)t.textContent=left==null?'–':Math.ceil(left/1000)+'초';
+    if(bar)bar.style.width=(left==null?0:left/DB.HAMMER_MS*100)+'%';if(row)row.classList.toggle('low',left!=null&&left<=2000);
     // 마지막으로 올린 뒤 10초(+여유 0.3초)가 지나면 자동 낙찰
     if(aucAdmin&&L.leader&&DB.now()>L.ts+DB.HAMMER_MS+300&&!finalizing)aucHammer().then(aucSync).catch(e=>{aucErr='낙찰을 기록하지 못했어요: '+(e.code||e.message);render()});
   }
