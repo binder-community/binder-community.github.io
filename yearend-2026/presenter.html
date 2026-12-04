@@ -170,10 +170,8 @@ body.screen{background:var(--desk) var(--grain);overflow:hidden;display:grid;pla
 .regbox{position:absolute;right:var(--mx);bottom:var(--mb);z-index:31;display:flex;align-items:flex-end;gap:1.4cqw}
 .regbox .qr{width:9cqw;aspect-ratio:1;border:.12cqw solid currentColor;display:grid;place-items:center;font-family:var(--f-mono);font-size:1.2cqw;background:var(--paper);color:var(--brown)}
 .regbox .qr{padding:.8cqw}.regbox .qr svg{width:100%;height:100%;display:block}   /* 폰 페이지 주소 QR (phone/ · 오류 정정 M) */
-.regbox.big{gap:2cqw}.regbox.big .qr{width:16cqw}.regbox.big .rb-l{font-size:1.6cqw}.regbox.big .rb-n{font-size:6cqw}
 .rb-l{font-family:var(--f-mono);font-weight:600;font-size:1.1cqw;letter-spacing:.14em;opacity:.8}
 .rb-n{font-family:var(--f-mono);font-weight:600;font-size:4.4cqw;line-height:1;letter-spacing:-.04em}
-.rb-n small.of{font-family:var(--f-mono);font-size:2.2cqw;font-weight:600;margin-left:.6cqw}.rb-n .rb-c{display:block;font-family:var(--f-sans);font-size:1.5cqw;font-weight:700;letter-spacing:0;margin-top:.8cqw;opacity:.8}
 .rb-n small{font-family:var(--f-sans);font-size:1.6cqw;font-weight:700;margin-left:.3cqw}
 .ovl{position:absolute;inset:0;z-index:20;background:var(--desk) var(--grain);color:var(--ink);padding:var(--mt,4.5cqw) var(--mx,6cqw) var(--mb,4cqw);display:flex;flex-direction:column}
 .ovl h2{font-weight:900;font-size:5cqw;letter-spacing:-.04em;line-height:1.05;margin-top:1.6cqw}   /* 위 머리글과 제목 사이 (12-04 피드백) */
@@ -182,6 +180,13 @@ body.screen{background:var(--desk) var(--grain);overflow:hidden;display:grid;pla
 .rank div span:first-child{font-family:var(--f-mono);font-size:1.2cqw;opacity:.7;align-self:center}
 .rank div b{font-family:var(--f-mono);text-align:right}
 .ovl.brk{z-index:30}
+/* 03 물건 등록 전용 빔 화면 (12-05) */
+.ovl.regpg .rg-body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:6cqw}
+.rg-big{font-family:var(--f-mono);font-weight:600;font-size:17cqw;line-height:.85;letter-spacing:-.06em;margin-top:1cqw}
+.rg-big span{font-size:4.4cqw;letter-spacing:-.02em;margin-left:.6cqw;font-family:var(--f-sans);font-weight:900}
+.rg-meta{display:flex;gap:3cqw;margin-top:2.4cqw;padding-top:1.4cqw;border-top:.12cqw solid currentColor;font-weight:900;font-size:2.2cqw;letter-spacing:-.02em}
+.rg-qr .qr{width:26cqw;aspect-ratio:1;padding:1.2cqw;border:.12cqw solid currentColor;background:var(--paper);color:var(--brown)}
+.rg-qr .qr svg{width:100%;height:100%;display:block}.rg-qr .lbl{margin-top:1cqw}
 .bk-title{font-weight:900;font-size:3cqw;letter-spacing:-.03em;margin-top:2cqw}
 .bk-sub{font-weight:700;font-size:1.6cqw;margin-top:.6cqw;opacity:.85}
 .bk-clock{font-size:17cqw;letter-spacing:-.06em;line-height:.9;margin-top:auto}
@@ -603,25 +608,28 @@ function render(){applySched();
     [1,2].forEach(d=>{const n=TALK_SLIDES[S.talk.i+d];if(n&&n.src)(new Image).src='slides/talk/'+n.src});
   }
   // 경매 덮개(순위표·휴식)
-  const ov=$('ovl');
-  if(S.mode==='auc'&&S.auc.share){
+  const rg=(S.auc.view||{}).reg,regOpen=rg&&!rg.closed;
+  // 03 경매까지 '완료'를 누르면 폰 접속 QR은 어디에도 안 띄운다 (12-04 피드백)
+  const allDone=!!(S.prog&&S.prog.done&&S.prog.done[2]);
+  // 등록 받는 중에 03 탭을 띄우면 빔은 '물건 등록' 전용 화면 — QR·마감 시각·다 올린 사람 (12-05 피드백: 03 표지 위가 아니라 새 페이지로)
+  const regAuc=regOpen&&S.mode==='auc'&&!S.brk&&!allDone;
+  const finN=rg?new Set([...(rg.done||[]),...Object.keys(S.regChk||{}).filter(k=>S.regChk[k])]).size:0;
+  const ov=$('ovl');ov.classList.toggle('regpg',regAuc);
+  if(regAuc){
+    ov.classList.remove('many');ov.innerHTML=`<div class="lbl">03 · 아나바다</div><h2>물건 등록</h2>
+      <div class="rg-body"><div class="rg-num"><div class="rg-big">${finN}<span>명 완료 / ${rg.total||'–'}명</span></div>
+        <div class="rg-meta"><span>물건 ${rg.count}개</span></div></div>
+        <div class="rg-qr"><div class="qr">${$('qr').innerHTML}</div><div class="lbl">폰 카메라로 찍어서 올려 주세요</div></div></div>`;ov.hidden=false;
+  }else if(S.mode==='auc'&&S.auc.share){
     const u=(S.auc.view||{}).unsold||[];
     ov.classList.toggle('many',u.length>24);ov.innerHTML=`<div class="lbl">03 · 아나바다</div><h2>남은 물건 모아보기</h2><div class="share" style="${shareGrid(u.length)}">${u.map((t,i)=>{const w=t.want||[],g=S.auc.given||{},got=t.iid in g,now=i===Math.min(S.auc.shareI||0,u.length-1);return `<div class="${now&&!got?'now':''} ${got?(g[t.iid]?'got':'got none'):''}"><span>${String(t.no).padStart(2,'0')}</span><b>${esc(t.title)}</b>${got?(g[t.iid]?`<small class="want">${esc(given(g[t.iid]))} 님 가져감</small>`:'<small class="nil">&nbsp;</small>'):w.length?`<small class="want">${w.length===1?esc(given(w[0]))+' 님께':'가위바위보 · '+w.map(esc).join(' ')}</small>`:'<small class="nil">&nbsp;</small>'}</div>`}).join('')}</div>`;ov.hidden=false;fitShare();
   }else if(S.mode==='auc'&&S.auc.board){
     const r=Object.entries((S.auc.view||{}).pts||{}).sort((a,b)=>b[1]-a[1]);
     ov.classList.remove('many');ov.innerHTML=`<div class="lbl">03 · 아나바다</div><h2>현재 남은 포인트</h2><div class="rank">${r.map(([n,p],i)=>`<div><span>${String(i+1).padStart(2,'0')}</span><span>${esc(n)}</span><b>${p}</b></div>`).join('')}</div>`;ov.hidden=false;
   }else ov.hidden=true;
-  const rg=(S.auc.view||{}).reg,regOpen=rg&&!rg.closed;
-  // 03 경매까지 '완료'를 누르면 폰 접속 QR은 어디에도 안 띄운다 (12-04 피드백)
-  const allDone=!!(S.prog&&S.prog.done&&S.prog.done[2]);
-  // 등록 받는 중에 03 탭을 띄우면 빔(03 쪽지 위)에 QR과 마감 시각을 크게 (12-04 피드백)
-  const regAuc=regOpen&&S.mode==='auc'&&!S.brk;
-  $('regbox').hidden=allDone||!(S.brk||regAuc||regOpen&&S.mode==='notes'&&shownOpen==null&&S.notes.open==null);
-  $('regbox').classList.toggle('big',regAuc);
-  $('rbL').textContent=regOpen?(regAuc?'물건 등록 · '+REG_AT+' 마감':'물건 등록'):'물건 보기';
-  // 03 탭 등록 중(큰 QR): 다 올린 사람 / 전체 — 진행판 등록 표와 같은 셈 (12-05 피드백)
-  const finN=rg?new Set([...(rg.done||[]),...Object.keys(S.regChk||{}).filter(k=>S.regChk[k])]).size:0;
-  $('rbN').innerHTML=!rg?'':regAuc&&rg.total?`${finN}<small class="of">/ ${rg.total}명 다 올림</small><span class="rb-c">물건 ${rg.count}개</span>`:`${rg.count}<small>개</small>`;
+  $('regbox').hidden=allDone||regAuc||!(S.brk||regOpen&&S.mode==='notes'&&shownOpen==null&&S.notes.open==null);
+  $('rbL').textContent=regOpen?'물건 등록':'물건 보기';
+  $('rbN').innerHTML=rg?`${rg.count}<small>개</small>`:'';
   const curProg=S.prog.cur<3?S.prog.cur:-1;              // 빨간 점은 '프로그램 완료'를 눌러야만 다음으로
   notes.forEach(n=>n.el.classList.toggle('cur',n.i===curProg));
   paintNotes();syncNotes();tick();
@@ -820,7 +828,7 @@ document.body.innerHTML=`<div class="ctop">
   <button class="btn" id="fbBtn" aria-pressed="false">피드백</button>
   <button class="btn" id="themeBtn">라이트<span class="key">D</span></button>
   <span class="ver" id="cloudSt" title="진행판 상태(메모·체크·진행 단계)를 파이어베이스에 같이 저장하는지 — 켜져 있어야 다른 컴퓨터에서 열어도 같은 상태">저장: 이 컴퓨터만</span>
-  <span class="ver" title="배포 버전 (KST 시각) — 새로고침 뒤 이 숫자가 바뀌었는지로 새 코드 확인">v0157</span>
+  <span class="ver" title="배포 버전 (KST 시각) — 새로고침 뒤 이 숫자가 바뀌었는지로 새 코드 확인">v0159</span>
   <span class="conn" id="conn"><i></i><span>빔 창 없음</span></span>
   <button class="btn main" id="openScreen">빔 화면 열기</button>
 </div>
