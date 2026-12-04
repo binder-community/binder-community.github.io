@@ -55,7 +55,8 @@ const GROUPS=[
   {id:'talk',title:'01 발표',items:TALK_SLIDES.map((sl,i)=>[`${String(i+1).padStart(2,'0')} ${sl.title||''}`,s=>{s.mode='talk';s.talk.i=i}])},
   {id:'kw',title:'02 나의 키워드',items:[
     ['시작 전',s=>{s.mode='kw'}],
-    [`첫 사람 · ${KEYWORDS[0].name}`,s=>{s.mode='kw';s.kw.cur=0}]]},
+    [`첫 사람 · ${KEYWORDS[0].name}`,s=>{s.mode='kw';s.kw.cur=0}],
+    ['모두 끝 · 우리의 키워드',s=>{s.mode='kw';s.kw.all=true}]]},
   {id:'auc',title:'03 경매',items:[
     ['시작 전',s=>{s.mode='auc';s.auc.view={reg:{closed:true,count:12,people:10}}}],
     ['소개 · 참여 받기',s=>{s.mode='auc';s.auc.phase=0;s.auc.view=aucView({})}],
@@ -63,8 +64,14 @@ const GROUPS=[
     ['낙찰',s=>{s.mode='auc';s.auc.phase=2;s.auc.view=aucView({result:{winner:names[3],price:7}})}],
     ['유찰',s=>{s.mode='auc';s.auc.phase=2;s.auc.view=aucView({result:{pass:true}})}],
     ['남은 포인트',s=>{s.mode='auc';s.auc.board=true;s.auc.view=aucView({})}],
-    ['남은 물건 모아보기',s=>{s.mode='auc';s.auc.share=true;s.auc.view=aucView({unsold:AUC_ITEMS.slice(2,9).map((t,i)=>({no:i*3+3,title:t.name,owner:t.owner}))})}]]},
-  {id:'end',title:'마무리',items:[['독후감 문장 (흐르는 중)',s=>{s.mode='end';s.end={t0:Date.now()-8000*3}}]]},
+    ['남은 물건 모아보기',s=>{s.mode='auc';s.auc.share=true;s.auc.view=aucView({unsold:AUC_ITEMS.slice(2,9).map((t,i)=>({no:i*3+3,title:t.name,owner:t.owner}))})}],
+    ['남은 물건 나눔 중',s=>{s.mode='auc';s.auc.share=true;s.auc.shareI=3;s.auc.given={u0:names[4],u1:''};s.auc.view=aucView({unsold:AUC_ITEMS.slice(2,9).map((t,i)=>({iid:'u'+i,no:i*3+3,title:t.name,owner:t.owner,want:i===2?[names[1],names[5]]:i===3?[names[7]]:[]}))})}]]},
+  {id:'end',title:'마무리',items:[
+    ['인트로 · 처음',s=>{s.mode='end';s.end={intro:true,step:0,t0:null}}],
+    ['인트로 · 기록 다 나옴',s=>{s.mode='end';s.end={intro:true,step:4,t0:null}}],
+    ['인트로 · 줄글·감사 인사까지',s=>{s.mode='end';s.end={intro:true,step:16,t0:null}}],
+    ['롤링 전 안내 문구',s=>{s.mode='end';s.end={intro:true,step:17,t0:null}}],
+    ['올해의 문장 (흐르는 중)',s=>{s.mode='end';s.end={t0:Date.now()-8000*3}}]]},
   {id:'brk',title:'쉬는 시간',items:[
     ['발표 뒤 · 식사',s=>{s.mode='talk';s.brk={t0:Date.now(),sec:15*60,from:'talk'}}],
     ['키워드 뒤',s=>{s.mode='kw';s.brk={t0:Date.now(),sec:10*60,from:'kw'}}],

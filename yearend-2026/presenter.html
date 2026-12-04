@@ -67,13 +67,22 @@ body.screen{background:var(--desk);overflow:hidden;display:grid;place-items:cent
 .end-intro .ei-col{align-self:end;animation:npIn 1.2s .2s both}
 .end-intro h3{margin:0 0 2cqw;font-weight:900;font-size:3.6cqw;letter-spacing:-.04em;line-height:1.15}
 .end-intro table{border-collapse:separate;border-spacing:0;width:100%;font-family:var(--f-mono);font-weight:600;font-size:1.35cqw;letter-spacing:.06em}
-.end-intro td{border-top:.08cqw solid currentColor;padding:.75cqw 0;vertical-align:top}
-.end-intro td:first-child{width:9cqw;color:color-mix(in srgb,var(--ink) 70%,transparent);border-top-color:var(--ink)}   /* 흐린 건 글자만, 선은 옆 칸과 같은 진하기 */
+.end-intro td{border-bottom:.08cqw solid var(--ink);padding:.75cqw 0;vertical-align:top}   /* 줄마다 아랫선을 같이 데리고 나타남 (12-04 피드백) */
+.end-intro tr:first-child td{border-top:.08cqw solid var(--ink)}   /* 독후감 줄만 윗선도 같이 */
+.end-intro tr:last-child td{border-bottom:0}
+.end-intro td:first-child{width:9cqw;color:color-mix(in srgb,var(--ink) 70%,transparent)}   /* 흐린 건 글자만, 선은 옆 칸과 같은 진하기 */
 .end-intro td:last-child{text-align:right}
 .end-intro td.names{font-family:var(--f-sans,inherit);font-weight:500;letter-spacing:0;text-align:right;padding-left:3cqw;line-height:1.6;word-break:keep-all}
 .end-intro .ei-after{align-self:stretch;display:flex;flex-direction:column;justify-content:flex-end;border-left:.08cqw solid currentColor;padding-left:3.4cqw;margin-top:2cqw}
 .end-intro .ei-after p{margin:0 0 1.5cqw;text-align:right;font-weight:700;font-size:2cqw;line-height:1.6;letter-spacing:-.02em;word-break:keep-all}
 .end-intro .ei-after p{color:var(--red);font-weight:900}
+.stage[data-theme=dark] .end-intro .ei-after p{color:var(--ink)}   /* 어두운 바탕에선 빨강 글자가 묻혀서 밝은 글자 + 빨강 형광펜 (12-04 피드백) */
+.end-intro .ei-after .hl{background:linear-gradient(transparent 58%,color-mix(in srgb,var(--red) 28%,transparent) 58% 92%,transparent 92%) no-repeat 0 0/0% 100%;transition:background-size 1.6s .9s ease-out}
+.stage[data-theme=dark] .end-intro .ei-after .hl{background-image:linear-gradient(transparent 58%,color-mix(in srgb,var(--red) 60%,transparent) 58% 92%,transparent 92%)}
+.end-intro .ei-after p.on .hl{background-size:100% 100%}
+.end-intro .ei-prose>.em{color:var(--red);font-weight:700;background:linear-gradient(currentColor,currentColor) no-repeat 0 100%/0% .12cqw;transition:opacity 1.4s ease,background-size 1.6s .7s ease-out;padding-bottom:.15cqw}   /* 강조 문장: 나타난 뒤 밑줄이 왼쪽부터 그어짐 (12-04 피드백) */
+.stage[data-theme=dark] .end-intro .ei-prose>.em{color:color-mix(in srgb,var(--red) 45%,var(--ink))}   /* 어두운 바탕에선 빨강을 밝게 */
+.end-intro .ei-prose>.em.on{background-size:100% .12cqw}
 /* 진행자가 → 누를 때마다 한 문장씩 스르륵 (12-04 피드백). 안 보이는 문장도 자리는 차지해서 글이 밀리지 않음 */
 .end-intro .rv{opacity:0;transition:opacity 1.4s ease}
 .end-intro .rv.on{opacity:1}
@@ -388,7 +397,7 @@ const END={label:'2026 기획자의 독서',foot:'올해 우리가 쓴 문장 (�
     ['독서 모임은 책을 읽고 토론하는 자리라기보다, 나의 감각이 제대로 살아 있는지 검진하는 진료소 같은 곳이 되었습니다.','안예지'],
     ['노래 하나에 깊이 빠져 편지를 받은 것처럼 음미하게 된 것도 우리 독서 모임 덕입니다.','강세리'],
     ['우리 모임에는 이미 뛰어난 안목을 가진 스무 쌍의 눈이 있고,','임수빈'],
-    ['우리 멤버라면 서로가 서로에게 좋은 힌트를 줄 수 있을 테니까요.','김도영'],
+    ['우리 멤버라면 서로가 서로에게 좋은 힌트를 줄 수 있을 테니까요.','김도영',1],   // 1: 강조 문장(글자색 + 밑줄, 12-04 피드백)
     ['이 정도면 이제 취미는 독서모임이라고 자신 있게 말해도 될 것 같습니다.','배윤주'],
     ['기획자의 독서는 삶을 채우고 의미를 만드는 존재입니다.','송수원']],
   after:['올 한 해 기획자의 독서에 함께 해주신 멤버 여러분, 진심으로 고맙습니다.']};
@@ -643,7 +652,7 @@ function tick(){
       const L=v.live||{price:0,leader:''},left=L.leader?Math.max(0,HAMMER_WAIT()-(srv()-L.ts)):null;
       const low=left!=null&&left<=2000?'low':'';
       body=`<div class="b-now">${cell('현재 포인트',`<div class="b-val red">${L.price}<span>점</span><span class="b-who">${esc(L.leader)}</span></div>`)}</div>
-        <div class="b-tl ${low}"><span class="b-lbl">낙찰까지</span><b>${left==null?'–':Math.ceil(left/1000)+'초'}</b><div class="b-bar ${low}"><i style="width:${left==null?0:left/HAMMER_WAIT()*100}%"></i></div></div><div class="b-people">${people}</div>`;
+        <div class="b-tl ${low}"><span class="b-lbl">낙찰까지</span><b>${left==null?'–':fmt(Math.ceil(left/1000))}</b><div class="b-bar ${low}"><i style="width:${left==null?0:left/HAMMER_WAIT()*100}%"></i></div></div><div class="b-people">${people}</div>`;
     }else{
       const r=v.result;
       if(r&&r.pass)body=`<span class="stamp pass">유찰</span>`;
@@ -716,7 +725,7 @@ function paintEnd(){
   if(intro!==endIntroOn){endIntroOn=intro;ei.hidden=!intro;
     ei.innerHTML=intro?`<div class="ei-top"><span>${END.label}</span></div>
       <div class="ei-col"><h3>2026<br>기획자의 독서</h3><table>${END.colophon.map(([k,v],i)=>`<tr class="rv" data-rv="${i}"><td>${k}</td><td>${v}</td></tr>`).join('')}<tr class="rv" data-rv="${END_COL-1}"><td>함께 쓴 사람</td><td class="names">${END.names.join(' ')}</td></tr></table></div><div class="ei-guide"><div class="ei-top"><span>${END.label}</span></div><div class="gt"><p>올 한 해 멤버 분들이 써내려 간 ${END.colophon[1][1]}의 문장 중 <span class="gn"></span>개를 골랐습니다.</p><p>남은 시간 동안 우리가 썼던 문장들을 다시 떠올려봐요.</p></div></div>
-      <div class="ei-after"><div class="ei-prose">${END.prose.map(([t,n],i)=>{const k=t.lastIndexOf(' ');return `<span class="rv" data-rv="${END_COL+i}">${esc(t.slice(0,k+1))}<span class="nw">${esc(t.slice(k+1))}<small>${esc(n)}</small></span></span>`}).join(' ')}</div>${END.after.map((t,i)=>`<p class="rv" data-rv="${END_COL+END.prose.length+i}">${esc(t)}</p>`).join('')}</div>`:''}
+      <div class="ei-after"><div class="ei-prose">${END.prose.map(([t,n,em],i)=>{const k=t.lastIndexOf(' ');return `<span class="rv${em?' em':''}" data-rv="${END_COL+i}">${esc(t.slice(0,k+1))}<span class="nw">${esc(t.slice(k+1))}<small>${esc(n)}</small></span></span>`}).join(' ')}</div>${END.after.map((t,i)=>`<p class="rv" data-rv="${END_COL+END.prose.length+i}"><span class="hl">${esc(t)}</span></p>`).join('')}</div>`:''}
   if(intro){const st=S.end.step||0;ei.querySelectorAll('[data-rv]').forEach(x=>x.classList.toggle('on',+x.dataset.rv<st));
     const g=ei.querySelector('.ei-guide');if(g){g.classList.toggle('on',st>END_STEPS);const n=g.querySelector('.gn'),c=String(playList().length);if(n.textContent!==c)n.textContent=c}return}
   const L=playList();if(!L.length){$('endLines').innerHTML='';endShown=null;return}
@@ -768,7 +777,7 @@ document.body.innerHTML=`<div class="ctop">
   <button class="btn" id="fbBtn" aria-pressed="false">피드백</button>
   <button class="btn" id="themeBtn">라이트<span class="key">D</span></button>
   <span class="ver" id="cloudSt" title="진행판 상태(메모·체크·진행 단계)를 파이어베이스에 같이 저장하는지 — 켜져 있어야 다른 컴퓨터에서 열어도 같은 상태">저장: 이 컴퓨터만</span>
-  <span class="ver" title="배포 버전 (KST 시각) — 새로고침 뒤 이 숫자가 바뀌었는지로 새 코드 확인">v2122</span>
+  <span class="ver" title="배포 버전 (KST 시각) — 새로고침 뒤 이 숫자가 바뀌었는지로 새 코드 확인">v2126</span>
   <span class="conn" id="conn"><i></i><span>빔 창 없음</span></span>
   <button class="btn main" id="openScreen">빔 화면 열기</button>
 </div>
@@ -1248,7 +1257,7 @@ function tickAuc(){
     t.textContent=fmt(left);if(bar)bar.style.width=left/DESC_SEC*100+'%'}
   if(a.phase===1){
     const L=C.live||{},left=L.leader?Math.max(0,DB.HAMMER_MS-(DB.now()-L.ts)):null;
-    if(t)t.textContent=left==null?'–':Math.ceil(left/1000)+'초';
+    if(t)t.textContent=left==null?'–':fmt(Math.ceil(left/1000));   // 소개(0:30)와 같은 꼴 (12-04 피드백)
     if(bar)bar.style.width=(left==null?0:left/DB.HAMMER_MS*100)+'%';if(row)row.classList.toggle('low',left!=null&&left<=2000);
     // 마지막으로 올린 뒤 10초(+여유 0.3초)가 지나면 자동 낙찰
     if(aucAdmin&&L.leader&&DB.now()>L.ts+DB.HAMMER_MS+300&&!finalizing)aucHammer().then(aucSync).catch(e=>{aucErr='낙찰을 기록하지 못했어요: '+(e.code||e.message);render()});
