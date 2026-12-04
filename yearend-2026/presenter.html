@@ -60,7 +60,7 @@ body.screen{background:var(--desk) var(--grain);overflow:hidden;display:grid;pla
 .eq .sg{white-space:nowrap}
 .eq small{display:block;font-family:var(--f-mono);font-weight:600;font-size:1cqw;letter-spacing:.1em;margin-top:.6cqw;opacity:.7}
 .eq.cur p{font-weight:900;font-size:calc(3.2cqw*var(--k,1));line-height:1.38}
-.eq.cur small{font-size:1.2cqw}
+.eq.cur small{font-size:1.2cqw;display:table;background:color-mix(in srgb,var(--ink) 12%,transparent);opacity:1;padding:.12cqw .6cqw}   /* 지금 문장의 이름 줄만 옅은 바탕 (12-05 피드백: c+d, 얄쌍하게) */
 .eq.new{animation:npIn 1.3s .45s both}   /* 앞 줄이 비켜나기 시작한 뒤 아래에서 떠오름 */
 .end-intro{position:absolute;inset:0;z-index:2;background:var(--desk) var(--grain);color:var(--ink);padding:var(--mt) var(--mx) var(--mb);display:grid;grid-template-columns:34cqw 1fr;grid-template-rows:auto 1fr;column-gap:5.4cqw}
 .end-intro .ei-top{grid-column:1/-1;display:flex;justify-content:space-between;font-family:var(--f-mono);font-weight:600;font-size:1.1cqw;letter-spacing:.14em;opacity:.7}
@@ -831,7 +831,7 @@ document.body.innerHTML=`<div class="ctop">
   <button class="btn" id="fbBtn" aria-pressed="false">피드백</button>
   <button class="btn" id="themeBtn">라이트<span class="key">D</span></button>
   <span class="ver" id="cloudSt" title="진행판 상태(메모·체크·진행 단계)를 파이어베이스에 같이 저장하는지 — 켜져 있어야 다른 컴퓨터에서 열어도 같은 상태">저장: 이 컴퓨터만</span>
-  <span class="ver" title="배포 버전 (KST 시각) — 새로고침 뒤 이 숫자가 바뀌었는지로 새 코드 확인">v0206</span>
+  <span class="ver" title="배포 버전 (KST 시각) — 새로고침 뒤 이 숫자가 바뀌었는지로 새 코드 확인">v0212</span>
   <span class="conn" id="conn"><i></i><span>빔 창 없음</span></span>
   <button class="btn main" id="openScreen">빔 화면 열기</button>
 </div>
