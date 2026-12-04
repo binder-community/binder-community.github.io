@@ -46,9 +46,9 @@ body.screen{background:var(--desk) var(--grain);overflow:hidden;display:grid;pla
 .npage .top{display:flex;justify-content:space-between;font-family:var(--f-mono);font-weight:600;font-size:1.1cqw;letter-spacing:.12em;border-bottom:.08cqw solid currentColor;padding-bottom:1cqw;min-height:2.64cqw}   /* 글자는 뺐지만(12-02) 선 높이는 그대로 */
 /* 큰 숫자 오른쪽 끝을 위 선 끝(--mx)에 맞춤: 글자 간격(-.06em) 때문에 글자가 상자 밖으로 삐져나와 그만큼 더 안쪽으로 */
 .npage .big{position:absolute;right:calc(var(--mx) + .68cqw);top:calc(var(--mt) + 2cqw);font-family:var(--f-mono);font-weight:600;font-size:24cqw;line-height:1;letter-spacing:-.06em;opacity:.12}
-.npage h3{animation:npIn 1.6s .5s both;margin-top:auto;font-weight:900;font-size:8cqw;line-height:1.02;letter-spacing:-.045em}
+.npage h3{margin-top:auto;font-weight:900;font-size:8cqw;line-height:1.02;letter-spacing:-.045em}
 .npage .s2{font-weight:700;font-size:2.2cqw;margin-top:1.4cqw}
-.ncover h3{animation:none}
+.npage.anim h3{animation:npIn 1.6s .5s both}   /* 스르륵은 메인에서 쪽지를 펼치는 그 순간만 — 다른 탭에서 메인으로 돌아올 땐 그대로 (12-04 피드백) */
 .ncover svg.cpaper{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .ncover>.top,.ncover>h3,.ncover>.s2{position:relative}   /* 스르륵은 메인에서 쪽지 펼칠 때만 — 01·02·03 탭으로 넘어올 땐 그대로 (12-04 피드백) */
 /* 발표 */
@@ -564,6 +564,7 @@ async function syncNotes(){
     notes.forEach(o=>{o.el.style.opacity=0;if(o!==n)o.g.style.opacity=0});
     svg.appendChild(n.g);n.g.style.filter='';
     await animate(n,0,TOTAL);shownOpen=want;paintNotes();
+    npage.classList.add('anim');clearTimeout(npage._anim);npage._anim=setTimeout(()=>npage.classList.remove('anim'),2300);
     await npage.animate([{opacity:0},{opacity:1}],{duration:280,fill:'forwards'}).finished;
   }
   busy=false;
@@ -788,7 +789,7 @@ document.body.innerHTML=`<div class="ctop">
   <button class="btn" id="fbBtn" aria-pressed="false">피드백</button>
   <button class="btn" id="themeBtn">라이트<span class="key">D</span></button>
   <span class="ver" id="cloudSt" title="진행판 상태(메모·체크·진행 단계)를 파이어베이스에 같이 저장하는지 — 켜져 있어야 다른 컴퓨터에서 열어도 같은 상태">저장: 이 컴퓨터만</span>
-  <span class="ver" title="배포 버전 (KST 시각) — 새로고침 뒤 이 숫자가 바뀌었는지로 새 코드 확인">v2131</span>
+  <span class="ver" title="배포 버전 (KST 시각) — 새로고침 뒤 이 숫자가 바뀌었는지로 새 코드 확인">v2133</span>
   <span class="conn" id="conn"><i></i><span>빔 창 없음</span></span>
   <button class="btn main" id="openScreen">빔 화면 열기</button>
 </div>
