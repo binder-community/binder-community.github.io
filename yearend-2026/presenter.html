@@ -832,7 +832,7 @@ document.body.innerHTML=`<div class="ctop">
   <button class="btn" id="fbBtn" aria-pressed="false">피드백</button>
   <button class="btn" id="themeBtn">라이트<span class="key">D</span></button>
   <span class="ver" id="cloudSt" title="진행판 상태(메모·체크·진행 단계)를 파이어베이스에 같이 저장하는지 — 켜져 있어야 다른 컴퓨터에서 열어도 같은 상태">저장: 이 컴퓨터만</span>
-  <span class="ver" title="배포 버전 (KST 시각) — 새로고침 뒤 이 숫자가 바뀌었는지로 새 코드 확인">v0352</span>
+  <span class="ver" title="배포 버전 (KST 시각) — 새로고침 뒤 이 숫자가 바뀌었는지로 새 코드 확인">v0356</span>
   <span class="conn" id="conn"><i></i><span>빔 창 없음</span></span>
   <button class="btn main" id="openScreen">빔 화면 열기</button>
 </div>
@@ -888,12 +888,13 @@ setInterval(()=>{const ok=now()-Math.max(lastPing,+localStorage.getItem(KEY+'-pi
 // 프로그램 완료 버튼: 탭마다 오른쪽 칸 맨 아래 (12-04 시안 D). 지금 순서인 탭에만 나옴
 const doneHTML=id=>{const i=PROGS.indexOf(id);return i===S.prog.cur?`<button class="btn progbtn" data-done="${id}">${['01 발표','02 키워드','03 경매'][i]} 완료 → ${i<2?'다음 순서로':'마무리로'}</button>`:''};
 // 프로그램 완료: 누른 시각이 실제로 끝난 시각. 다음 순서는 그때부터 사이 쉬는 시간이 지난 뒤 시작한 걸로 치고, 남은 시간도 거기서부터 셈
+function progMark(i){const t=now();S.prog.done[i]=t;S.prog.cur=i+1;
+  if(i===0)S.kw.t0sec=t+GAP[0]*1000;
+  if(i===1)S.auc.t0sec=t+GAP[1]*1000}
 function progDone(id){const i=PROGS.indexOf(id);if(i!==S.prog.cur)return;
   const nextMode=i<2?PROGS[i+1]:'end',nextName=i<2?PROG_NAME[i+1]:'마무리';
   if(!confirm(`${PROG_NAME[i]} 완료하고 다음 순서로 넘길까요?\n진행판과 빔 화면이 '${nextName}' 화면으로 바뀌어요.`))return;
-  const t=now();S.prog.done[i]=t;S.prog.cur=i+1;
-  if(i===0)S.kw.t0sec=t+GAP[0]*1000;
-  if(i===1)S.auc.t0sec=t+GAP[1]*1000;
+  progMark(i);
   if(i===2&&window.closePhones)window.closePhones();   // 03 경매 완료: 멤버 폰 페이지 닫기 (12-04)
   allOpen=false;setMode(nextMode)}   // 버튼 이름대로 다음 순서 화면으로 바로 넘어감 (12-04 피드백)
 document.addEventListener('click',e=>{const b=e.target.closest('[data-done]');if(b)progDone(b.dataset.done)});
@@ -954,7 +955,7 @@ async function eventStart(){
     Object.entries(mem).forEach(([mid,m])=>{const base=(m.points||0)+(ded[mid]?10:0);up['members/'+mid+'/points']=base;up['members/'+mid+'/remaining']=base});
     await DB.update(up);
   }catch(e){alert('파이어베이스 기록을 지우지 못했어요: '+(e.code||e.message)+'\n진행판은 그대로 두었어요.');return}
-  S=Object.assign(fresh(),{theme:S.theme,qpick:S.qpick,started:now()});
+  S=Object.assign(fresh(),{theme:S.theme,qpick:S.qpick,sched:S.sched,started:now()});   // 시간표(01 시작 시각)도 남김
   commit();
 }
 
@@ -962,7 +963,8 @@ async function eventStart(){
 const nextNote=()=>Math.min(3,S.prog.cur);
 function toNote(i){S.mode='notes';S.notes.open=i;commit()}
 // 키워드 다 끝난 뒤: 빔은 펼친 02 쪽지에서 접히며 메인으로 (12-04 피드백). 먼저 02 쪽지를 펼친 걸로 맞춰 두고 메인에서 접음
-function noteToMain(n){S.notes.open=n;commit(true);setTimeout(()=>{S.mode='notes';S.notes.open=null;commit()},120)}
+// 마지막 장·마지막 사람에서 → 로 메인에 돌아오면 그 순서는 끝난 걸로 친다 — 안 그러면 메인에서 → 가 다시 01 쪽지를 펴고 발표가 첫 장부터 다시 나감 (12-05 점검)
+function noteToMain(n){if(S.prog.cur===n)progMark(n);S.notes.open=n;commit(true);setTimeout(()=>{S.mode='notes';S.notes.open=null;commit()},120)}
 const kwToMain=()=>noteToMain(1),talkToMain=()=>noteToMain(0);   // 01 마지막 장 다음: 01 쪽지 접고 메인에 머묾 (12-05 피드백: 02가 바로 펴지면 안 됨)
 
 /* 마무리 */
