@@ -408,7 +408,7 @@ const ALLOT={talk:45*60,kw:50*60,auc:100*60};          // 배정 시간(초)
 const KW_SEC=180, DESC_SEC=30, BID_SEC=30;
 const MODES=['wel','notes','talk','kw','auc','end'];
 // 입장 화면 (12-05 피드백): 메인 전에 띄워 두는 환영 문구 + 물건 등록 QR. 문구는 진행판 '입장' 탭에서 실시간으로 고침
-const WEL_DEF={t:'연말 세션에 오신 멤버분들을 환영합니다.',l:['자리는 오신 순서대로 앞 좌석부터 채워주세요.','기다리는 동안 아나바다 물건을 등록해주세요. 오른쪽 QR 코드를 휴대폰 카메라로 스캔해주세요.','아나바다 물건은 프로그램이 시작되기 전까지 가지고 계세요.'].join(String.fromCharCode(10))};
+const WEL_DEF={t:'Welcome!',l:['자리는 오신 순서대로 앞 좌석부터 채워주세요.','기다리는 동안 아나바다 물건을 등록해주세요. 오른쪽 QR 코드를 휴대폰 카메라로 스캔해주세요.','아나바다 물건은 프로그램이 시작되기 전까지 가지고 계세요.'].join(String.fromCharCode(10))};
 const welText=()=>Object.assign({},WEL_DEF,S.wel||{});
 // 마무리: 경매까지 끝난 뒤 빔에 남겨 두는 마지막 화면 (숫자는 data/event.json 의 stats)
 // 숫자: 2026년 1~11월 독후감 제출폼 219편 본문 글자 수(공백 포함), 12-02 다시 셈
@@ -866,7 +866,7 @@ document.body.innerHTML=`<div class="ctop">
   <button class="btn" id="fbBtn" aria-pressed="false">피드백</button>
   <button class="btn" id="themeBtn">라이트<span class="key">D</span></button>
   <span class="ver" id="cloudSt" title="진행판 상태(메모·체크·진행 단계)를 파이어베이스에 같이 저장하는지 — 켜져 있어야 다른 컴퓨터에서 열어도 같은 상태">저장: 이 컴퓨터만</span>
-  <span class="ver" title="배포 버전 (KST 시각) — 새로고침 뒤 이 숫자가 바뀌었는지로 새 코드 확인">v0419</span>
+  <span class="ver" title="배포 버전 (KST 시각) — 새로고침 뒤 이 숫자가 바뀌었는지로 새 코드 확인">v0421</span>
   <span class="conn" id="conn"><i></i><span>빔 창 없음</span></span>
   <button class="btn main" id="openScreen">빔 화면 열기</button>
 </div>
