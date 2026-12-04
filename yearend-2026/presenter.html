@@ -75,8 +75,7 @@ body.screen{background:var(--desk) var(--grain);overflow:hidden;display:grid;pla
 .end-intro td.names{font-family:var(--f-sans,inherit);font-weight:500;letter-spacing:0;text-align:right;padding-left:3cqw;line-height:1.6;word-break:keep-all}
 .end-intro .ei-after{align-self:stretch;display:flex;flex-direction:column;justify-content:flex-end;border-left:.08cqw solid currentColor;padding-left:3.4cqw;margin-top:2cqw}
 .end-intro .ei-after p{margin:0 0 1.5cqw;text-align:right;font-weight:700;font-size:2cqw;line-height:1.6;letter-spacing:-.02em;word-break:keep-all}
-.end-intro .ei-after p{color:var(--red);font-weight:900}
-.stage[data-theme=dark] .end-intro .ei-after p{color:var(--ink)}   /* 어두운 바탕에선 빨강 글자가 묻혀서 밝은 글자 + 빨강 형광펜 (12-04 피드백) */
+.end-intro .ei-after p{color:var(--ink);font-weight:900}   /* 감사 인사: 글자는 바탕 글자색, 빨강은 형광펜으로만 (12-05 피드백: 빨강 글자 위 빨강 음영이라 묻힘) */
 .end-intro .ei-after .hl{background:linear-gradient(transparent 58%,color-mix(in srgb,var(--red) 28%,transparent) 58% 92%,transparent 92%) no-repeat 0 0/0% 100%;transition:background-size 1.6s .9s ease-out}
 .stage[data-theme=dark] .end-intro .ei-after .hl{background-image:linear-gradient(transparent 58%,color-mix(in srgb,var(--red) 60%,transparent) 58% 92%,transparent 92%)}
 .end-intro .ei-after p.on .hl{background-size:100% 100%}
@@ -802,7 +801,7 @@ document.body.innerHTML=`<div class="ctop">
   <button class="btn" id="fbBtn" aria-pressed="false">피드백</button>
   <button class="btn" id="themeBtn">라이트<span class="key">D</span></button>
   <span class="ver" id="cloudSt" title="진행판 상태(메모·체크·진행 단계)를 파이어베이스에 같이 저장하는지 — 켜져 있어야 다른 컴퓨터에서 열어도 같은 상태">저장: 이 컴퓨터만</span>
-  <span class="ver" title="배포 버전 (KST 시각) — 새로고침 뒤 이 숫자가 바뀌었는지로 새 코드 확인">v0133</span>
+  <span class="ver" title="배포 버전 (KST 시각) — 새로고침 뒤 이 숫자가 바뀌었는지로 새 코드 확인">v0134</span>
   <span class="conn" id="conn"><i></i><span>빔 창 없음</span></span>
   <button class="btn main" id="openScreen">빔 화면 열기</button>
 </div>
