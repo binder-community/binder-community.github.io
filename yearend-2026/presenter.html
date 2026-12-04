@@ -95,6 +95,7 @@ body.screen{background:var(--desk) var(--grain);overflow:hidden;display:grid;pla
 .end-intro .ei-prose .nw{white-space:nowrap}   /* 이름이 줄 첫머리로 혼자 넘어가지 않게 마지막 낱말과 묶음 */
 .end-intro .ei-prose small{font-family:var(--f-mono);font-weight:600;font-size:.82cqw;letter-spacing:.04em;opacity:.6;margin-left:.3em;vertical-align:.35em}   /* 문장마다 쓴 사람 */
 .end-foot{display:flex;justify-content:space-between;align-items:baseline;border-top:.08cqw solid currentColor;padding-top:1.2cqw;font-family:var(--f-mono);font-weight:600;font-size:1.3cqw;letter-spacing:.06em}
+.end-foot span{opacity:.7}   /* 맨 위 '2026 기획자의 독서'와 같은 흐린 글자 (12-05 피드백). 선은 그대로 진하게 */
 .lay-talk{background:#000;display:grid;place-items:center}
 .lay-talk img{width:100%;height:100%;object-fit:contain;display:block}
 .tslide{position:absolute;inset:0;background:var(--desk) var(--grain);color:var(--ink);display:flex;flex-direction:column;justify-content:flex-end;padding:var(--mt) var(--mx) var(--mb)}
@@ -831,7 +832,7 @@ document.body.innerHTML=`<div class="ctop">
   <button class="btn" id="fbBtn" aria-pressed="false">피드백</button>
   <button class="btn" id="themeBtn">라이트<span class="key">D</span></button>
   <span class="ver" id="cloudSt" title="진행판 상태(메모·체크·진행 단계)를 파이어베이스에 같이 저장하는지 — 켜져 있어야 다른 컴퓨터에서 열어도 같은 상태">저장: 이 컴퓨터만</span>
-  <span class="ver" title="배포 버전 (KST 시각) — 새로고침 뒤 이 숫자가 바뀌었는지로 새 코드 확인">v0212</span>
+  <span class="ver" title="배포 버전 (KST 시각) — 새로고침 뒤 이 숫자가 바뀌었는지로 새 코드 확인">v0217</span>
   <span class="conn" id="conn"><i></i><span>빔 창 없음</span></span>
   <button class="btn main" id="openScreen">빔 화면 열기</button>
 </div>
