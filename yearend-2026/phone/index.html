@@ -247,7 +247,7 @@ function drawCode(){   // 개인 코드는 뺐다(12-03) — 이름을 잘못 �
     <p class="lead">본인이 맞는지 확인해주세요.</p>
     <p class="err" id="codeErr"></p>
     <button class="submit fill" id="yes">네, 맞아요.</button>
-    <button class="submit" id="back">아니오, 다시 고를게요.</button>`;
+    <button class="submit" id="back">아니요, 다시 고를게요.</button>`;
   $('back').onclick=()=>{if(history.state&&history.state.code)history.back();else{pick=null;paint()}};
   $('yes').onclick=async()=>{const b=$('yes');b.disabled=true;$('codeErr').textContent='';
     try{await DB.login(pick);me={id:pick};localStorage.setItem(SAVE,JSON.stringify(me));loggedIn=true;watchMyPhotos();paint()}
