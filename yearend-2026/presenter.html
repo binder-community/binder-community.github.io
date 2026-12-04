@@ -86,7 +86,11 @@ body.screen{background:var(--desk) var(--grain);overflow:hidden;display:grid;pla
 .end-intro .ei-guide{position:absolute;inset:0;z-index:1;background:var(--desk) var(--grain);padding:var(--mt) var(--mx) var(--mb);display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity 1.4s ease}
 .end-intro .ei-guide.on{opacity:1}
 .end-intro .ei-guide .gt{margin:auto 0;max-width:30em;font-weight:900;font-size:3.2cqw;line-height:1.45;letter-spacing:-.03em;word-break:keep-all;text-wrap:balance}
-.end-intro .ei-guide p{margin:0 0 1.2cqw}.end-intro .ei-guide p+p{color:var(--red)}
+.end-intro .ei-guide p{margin:0 0 1.2cqw}
+/* 인트로 마지막 문장: 감사 인사와 같은 형광펜이 왼쪽→오른쪽으로 그어짐 (12-05 피드백). 화면이 다 뜬 뒤 마지막 효과로 */
+.end-intro .ei-guide .hl{background:linear-gradient(transparent 58%,color-mix(in srgb,var(--red) 28%,transparent) 58% 92%,transparent 92%) no-repeat 0 0/0% 100%;transition:background-size 2.4s 1.8s ease-out}
+.stage[data-theme=dark] .end-intro .ei-guide .hl{background-image:linear-gradient(transparent 58%,color-mix(in srgb,var(--red) 60%,transparent) 58% 92%,transparent 92%)}
+.end-intro .ei-guide.on .hl{background-size:100% 100%}
 .end-intro .ei-prose{margin:0 0 2.6cqw;font-weight:500;font-size:1.45cqw;line-height:1.85;letter-spacing:-.02em;word-break:keep-all}
 .end-intro .ei-prose .nw{white-space:nowrap}   /* 이름이 줄 첫머리로 혼자 넘어가지 않게 마지막 낱말과 묶음 */
 .end-intro .ei-prose small{font-family:var(--f-mono);font-weight:600;font-size:.82cqw;letter-spacing:.04em;opacity:.6;margin-left:.3em;vertical-align:.35em}   /* 문장마다 쓴 사람 */
@@ -756,7 +760,7 @@ function paintEnd(){
   const intro=!!(S.end&&S.end.intro),ei=$('endIntro');
   if(intro!==endIntroOn){endIntroOn=intro;ei.hidden=!intro;
     ei.innerHTML=intro?`<div class="ei-top"><span>${END.label}</span></div>
-      <div class="ei-col"><h3>2026<br>기획자의 독서</h3><table>${END.colophon.map(([k,v],i)=>`<tr class="rv" data-rv="${i}"><td>${k}</td><td>${v}</td></tr>`).join('')}<tr class="rv" data-rv="${END_COL-1}"><td>함께 쓴 사람</td><td class="names">${END.names.join(' ')}</td></tr></table></div><div class="ei-guide"><div class="ei-top"><span>${END.label}</span></div><div class="gt"><p>올 한 해 멤버 분들이 써내려 간 ${END.colophon[1][1]}의 문장 중 <span class="gn"></span>개를 골랐습니다.</p><p>남은 시간 동안 우리가 썼던 문장들을 다시 떠올려봐요.</p></div></div>
+      <div class="ei-col"><h3>2026<br>기획자의 독서</h3><table>${END.colophon.map(([k,v],i)=>`<tr class="rv" data-rv="${i}"><td>${k}</td><td>${v}</td></tr>`).join('')}<tr class="rv" data-rv="${END_COL-1}"><td>함께 쓴 사람</td><td class="names">${END.names.join(' ')}</td></tr></table></div><div class="ei-guide"><div class="ei-top"><span>${END.label}</span></div><div class="gt"><p>올 한 해 멤버 분들이 써내려 간 ${END.colophon[1][1]}의 문장 중 <span class="gn"></span>개를 골랐습니다.</p><p><span class="hl">남은 시간 동안 우리가 썼던 문장들을 다시 떠올려봐요.</span></p></div></div>
       <div class="ei-after"><div class="ei-prose">${END.prose.map(([t,n,em],i)=>{const k=t.lastIndexOf(' ');return `<span class="rv${em?' em':''}" data-rv="${END_COL+i}">${esc(t.slice(0,k+1))}<span class="nw">${esc(t.slice(k+1))}<small>${esc(n)}</small></span></span>`}).join(' ')}</div>${END.after.map((t,i)=>`<p class="rv" data-rv="${END_COL+END.prose.length+i}"><span class="hl">${esc(t)}</span></p>`).join('')}</div>`:''}
   if(intro){const st=S.end.step||0;ei.querySelectorAll('[data-rv]').forEach(x=>x.classList.toggle('on',+x.dataset.rv<st));
     const g=ei.querySelector('.ei-guide');if(g){g.classList.toggle('on',st>END_STEPS);const n=g.querySelector('.gn'),c=String(playList().length);if(n.textContent!==c)n.textContent=c}return}
@@ -827,7 +831,7 @@ document.body.innerHTML=`<div class="ctop">
   <button class="btn" id="fbBtn" aria-pressed="false">피드백</button>
   <button class="btn" id="themeBtn">라이트<span class="key">D</span></button>
   <span class="ver" id="cloudSt" title="진행판 상태(메모·체크·진행 단계)를 파이어베이스에 같이 저장하는지 — 켜져 있어야 다른 컴퓨터에서 열어도 같은 상태">저장: 이 컴퓨터만</span>
-  <span class="ver" title="배포 버전 (KST 시각) — 새로고침 뒤 이 숫자가 바뀌었는지로 새 코드 확인">v0204</span>
+  <span class="ver" title="배포 버전 (KST 시각) — 새로고침 뒤 이 숫자가 바뀌었는지로 새 코드 확인">v0206</span>
   <span class="conn" id="conn"><i></i><span>빔 창 없음</span></span>
   <button class="btn main" id="openScreen">빔 화면 열기</button>
 </div>
