@@ -757,7 +757,8 @@ document.body.innerHTML=`<div class="ctop">
   <div class="brkbar" id="brkBox"></div>
   <button class="btn" id="fbBtn" aria-pressed="false">피드백</button>
   <button class="btn" id="themeBtn">라이트<span class="key">D</span></button>
-  <span class="ver" title="배포 버전 (KST 시각) — 새로고침 뒤 이 숫자가 바뀌었는지로 새 코드 확인">v2101</span>
+  <span class="ver" id="cloudSt" title="진행판 상태(메모·체크·진행 단계)를 파이어베이스에 같이 저장하는지 — 켜져 있어야 다른 컴퓨터에서 열어도 같은 상태">저장: 이 컴퓨터만</span>
+  <span class="ver" title="배포 버전 (KST 시각) — 새로고침 뒤 이 숫자가 바뀌었는지로 새 코드 확인">v2117</span>
   <span class="conn" id="conn"><i></i><span>빔 창 없음</span></span>
   <button class="btn main" id="openScreen">빔 화면 열기</button>
 </div>
@@ -989,21 +990,29 @@ function cloudPush(){
   if(!cloudReady||AUC_LOCAL||!DB||!aucAdmin)return;
   clearTimeout(cloudTimer);
   cloudTimer=setTimeout(()=>{const o=JSON.parse(JSON.stringify(S));if(o.auc)o.auc.view={};
-    DB.update({presenter:{s:JSON.stringify(o),urev:S.urev||0,at:DB.TS}}).catch(e=>console.warn('진행판 상태를 파이어베이스에 못 올렸어요(브라우저에는 저장됨)',e))},800);
+    DB.update({presenter:{s:JSON.stringify(o),urev:S.urev||0,at:DB.TS}}).then(()=>cloudStat(true)).catch(e=>{console.warn('진행판 상태를 파이어베이스에 못 올렸어요(브라우저에는 저장됨)',e);cloudStat(false)})},800);
 }
 async function cloudPull(){
   if(AUC_LOCAL||!DB)return;
   try{
     const r=await DB.get('presenter');
-    if(r&&r.s&&(r.urev||0)>(S.urev||0)){
+    // 이 브라우저가 처음 클라우드에 붙는 거면(키 넣기 전에 눌러 본 게 있어도) 클라우드 쪽을 먼저 따름 — 새 컴퓨터의 빈 상태가 덮지 않게
+    if(r&&r.s&&((r.urev||0)>(S.urev||0)||!localStorage.getItem('ye-cloud'))){
       const view=S.auc&&S.auc.view,o=JSON.parse(r.s);if(o.auc)o.auc.view=view||{};if(!o.prog)o.prog={cur:0,done:[]};
       S=o;localStorage.setItem(KEY,JSON.stringify(S));
       try{if(scr&&!scr.closed)scr.postMessage({type:'state',S},'*')}catch(e){}
       aucSync();
     }
   }catch(e){console.warn('파이어베이스의 진행판 상태를 못 받았어요(이 컴퓨터 것으로 계속)',e)}
-  cloudReady=true;cloudPush();
+  cloudReady=true;localStorage.setItem('ye-cloud','1');cloudPush();cloudStat(true);
+  // 다른 컴퓨터에서 손댄 게(urev 가 더 최근) 올라오면 바로 받아서 같은 상태로
+  if(!cloudOff)cloudOff=DB.on('presenter',r=>{if(r&&r.s&&(r.urev||0)>(S.urev||0))cloudPull().then(render)});
 }
+var cloudOff=null;
+function cloudStat(ok){const el=$('cloudSt');if(!el)return;
+  if(AUC_LOCAL){el.textContent='저장: 연습(이 컴퓨터)';return}
+  el.textContent=ok&&cloudReady?'저장: 클라우드 연결됨':ok===false?'저장: 클라우드 실패 · 이 컴퓨터만':'저장: 이 컴퓨터만 · 03 탭에서 진행자 키';
+  el.style.color=ok&&cloudReady?'':'var(--red)';el.style.opacity=ok&&cloudReady?'':'1'}
 function aucConnect(){
   if(DB)return;
   try{DB=YearendDB(AUC_LOCAL?'local':'firebase')}catch(e){aucErr='데이터에 연결하지 못했어요: '+e.message;return}
@@ -1124,7 +1133,6 @@ function renderAuc(){
     $('P-auc').innerHTML=`<div style="grid-column:1/-1;padding:40px;max-width:560px">
       <div class="lbl">03 · 경매${AUC_LOCAL?' — 연습 저장소(이 컴퓨터)':''}</div>
       <h2 style="font-weight:900;font-size:28px;margin:10px 0 6px">진행자 키를 넣어 주세요</h2>
-      <p class="hint">${AUC_LOCAL?'연습 저장소의 키는 admin 이에요.':'키는 private/codes.md 맨 위에 있어요.'}</p>
       <div class="row" style="margin-top:16px"><input id="adminKey" type="password" style="font:inherit;font-size:18px;padding:10px;border:1.5px solid var(--brown);background:transparent;flex:1" placeholder="진행자 키"><button class="btn main" data-a="admin">확인</button></div>
       <p class="hint" style="color:var(--red);margin-top:10px">${esc(aucErr)}</p></div>`;
     return;
@@ -1208,7 +1216,7 @@ $('P-auc').addEventListener('click',async e=>{const row=e.target.closest('.it');
   try{
     if(row){const i=+row.dataset.i,list=order();if(i!==a.i||a.idle){a.idle=false;a.i=i;a.phase=C.results[list[i].iid]?2:0;a.chg=null;if(a.phase===2)await DB.update({state:{phase:'reveal',item:list[i].iid,endsAt:0}});else await aucState();aucSync()}return}
     const b=e.target.closest('button');if(!b)return;const k=b.dataset.a;
-    if(k==='admin'){try{await DB.admin($('adminKey').value.trim());aucAdmin=true;sessionStorage.setItem('ye-admin',$('adminKey').value.trim());await cloudPull()}catch(err){aucErr='키가 맞지 않거나 연결이 안 돼요.'}render();return}
+    if(k==='admin'){try{await DB.admin($('adminKey').value.trim());aucAdmin=true;localStorage.setItem('ye-admin',$('adminKey').value.trim());await cloudPull()}catch(err){aucErr='키가 맞지 않거나 연결이 안 돼요.'}render();return}
     if(k==='seed'){await aucSeed();return}
     if(k==='close'){const none=Object.keys(C.members).filter(mid=>!allItems().some(t=>t.owner===mid)).map(nameOf);
       if(confirm('등록을 마감할까요?'+(none.length?`\n물건이 없어 기본 10점이 빠지는 사람: ${none.join(', ')}`:''))){await regClose();await DB.update({state:{phase:'idle',item:'',endsAt:0}});S.auc.idle=true;S.auc.describeEnds=0;aucSync()}return}
@@ -1221,7 +1229,8 @@ $('P-auc').addEventListener('click',async e=>{const row=e.target.closest('.it');
     if(b.dataset.re){a.t0sec=now();commit()}
   }catch(err){aucErr='기록하지 못했어요: '+(err.code||err.message);render()}});
 // 새로고침해도 진행자 키를 다시 묻지 않게 (탭을 닫으면 지워짐)
-(async()=>{aucConnect();const k=sessionStorage.getItem('ye-admin');if(!k||!DB)return;try{await DB.admin(k);aucAdmin=true;await cloudPull();render()}catch(e){}})();
+// 진행자 키는 이 브라우저에 남겨서(localStorage) 창을 다시 열어도 바로 파이어베이스와 이어지게 (12-04: 어느 컴퓨터에서 열어도 같은 상태)
+(async()=>{aucConnect();cloudStat();const k=localStorage.getItem('ye-admin')||sessionStorage.getItem('ye-admin');if(!k||!DB)return;try{await DB.admin(k);aucAdmin=true;await cloudPull();render()}catch(e){console.warn('저장된 진행자 키로 연결 못 함',e);cloudStat()}})();
 function tickAuc(){
   const a=S.auc,t=$('aucT');
   const bar=$('aucBar'),row=t&&t.closest('.ctl');
