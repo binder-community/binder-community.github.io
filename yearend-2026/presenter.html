@@ -756,6 +756,8 @@ function qBreaks(q,box){const k=qKey(q)+'|'+box.clientWidth;if(qBrkCache[k])retu
   if(one<=avail*1.18){t.remove();out.k=one>avail?Math.floor(avail/one*1000)/1000:1;return qBrkCache[k]=out}
   sg.forEach((x,i)=>{if(i&&x.getBoundingClientRect().top>sg[i-1].getBoundingClientRect().top+2)out.push(i)});t.remove();return qBrkCache[k]=out}
 let endShown=null;
+// 글꼴을 다 받은 뒤에는 재 둔 줄 바꿈·크기를 버리고 다시 잰다 (글꼴 받기 전에 잰 폭은 틀림)
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{for(const k in qBrkCache)delete qBrkCache[k];endShown=null;if(S.mode==='end')paintEnd()});
 let endIntroOn=false;
 function paintEnd(){
   if(S.mode!=='end')return;
@@ -773,6 +775,9 @@ function paintEnd(){
   const N=L.length,BACK=2,show=[];for(let k=Math.min(BACK,N-1);k>=0;k--)show.push((i-k+N)%N);
   box.innerHTML=show.map((j,n)=>{const q=L[j],age=show.length-1-n;
     return `<div class="eq${age===0?' cur':''}${endShown!=null&&age===0?' new':''}" data-j="${esc(qKey(q))}" style="opacity:${[1,.42,.26,.16,.1][age]}">${(b=>`<p${b.k?` class="one" style="--k:${b.k}"`:''}>${qLines(q,b)}</p>`)(qBreaks(q,box))}<small>${q.m}월 · ${esc(q.book)} · ${esc(q.name)}</small></div>`}).join('');
+  // 한 줄로 줄인 문장(p.one)이 그래도 오른쪽 끝을 넘으면 넘친 만큼 더 줄인다 — 재 둔 값이 글꼴을 다 받기 전 것이거나 반올림으로 몇 px 넘치는 일이 있어서 (12-05 피드백: 문장 잘림)
+  box.querySelectorAll('.eq.cur p.one').forEach(p=>{const lim=box.clientWidth*.985,w=p.scrollWidth;
+    if(w>lim){const k=parseFloat(p.style.getPropertyValue('--k'))||1;p.style.setProperty('--k',Math.floor(k*lim/w*1000)/1000);const q=L[i];const c=qBrkCache[qKey(q)+'|'+box.clientWidth];if(c)c.k=parseFloat(p.style.getPropertyValue('--k'))}});
   // 남아 있는 줄은 원래 자리에서 새 자리로 미끄러지게
   // 위로 밀려 잘리는 줄은 아예 숨김 (윗줄 제목 밑에 반쯤 걸려 보이지 않게)
   const top=box.getBoundingClientRect().top;
@@ -834,7 +839,7 @@ document.body.innerHTML=`<div class="ctop">
   <button class="btn" id="fbBtn" aria-pressed="false">피드백</button>
   <button class="btn" id="themeBtn">라이트<span class="key">D</span></button>
   <span class="ver" id="cloudSt" title="진행판 상태(메모·체크·진행 단계)를 파이어베이스에 같이 저장하는지 — 켜져 있어야 다른 컴퓨터에서 열어도 같은 상태">저장: 이 컴퓨터만</span>
-  <span class="ver" title="배포 버전 (KST 시각) — 새로고침 뒤 이 숫자가 바뀌었는지로 새 코드 확인">v0401</span>
+  <span class="ver" title="배포 버전 (KST 시각) — 새로고침 뒤 이 숫자가 바뀌었는지로 새 코드 확인">v0407</span>
   <span class="conn" id="conn"><i></i><span>빔 창 없음</span></span>
   <button class="btn main" id="openScreen">빔 화면 열기</button>
 </div>
