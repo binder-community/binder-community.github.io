@@ -73,7 +73,8 @@ body.screen{background:var(--desk) var(--grain);overflow:hidden;display:grid;pla
 .end-intro td:first-child{width:9cqw;color:color-mix(in srgb,var(--ink) 70%,transparent)}   /* 흐린 건 글자만, 선은 옆 칸과 같은 진하기 */
 .end-intro td:last-child{text-align:right}
 .end-intro td.names{font-family:var(--f-sans,inherit);font-weight:500;letter-spacing:0;text-align:right;padding-left:3cqw;line-height:1.6;word-break:keep-all}
-.end-intro td.names .tot{display:block;margin-top:.4cqw;font-family:var(--f-mono);font-weight:600;letter-spacing:.06em}   /* 함께 쓴 사람 수 (12-05 피드백) */
+.end-intro td.names .ng{display:grid;grid-template-columns:repeat(5,1fr);column-gap:.8cqw;text-align:left}   /* 이름 24칸 + 마지막 칸 '(24명)' = 25칸 5×5 — 오와 열 맞춤 (12-05 피드백) */
+.end-intro td.names .tot{white-space:nowrap}
 .end-intro .ei-after{align-self:stretch;display:flex;flex-direction:column;justify-content:flex-end;border-left:.08cqw solid currentColor;padding-left:3.4cqw;margin-top:2cqw}
 .end-intro .ei-after p{margin:0 0 1.5cqw;text-align:right;font-weight:700;font-size:2cqw;line-height:1.6;letter-spacing:-.02em;word-break:keep-all}
 .end-intro .ei-after p{color:var(--ink);font-weight:900}   /* 감사 인사: 글자는 바탕 글자색, 빨강은 형광펜으로만 (12-05 피드백: 빨강 글자 위 빨강 음영이라 묻힘) */
@@ -762,7 +763,7 @@ function paintEnd(){
   const intro=!!(S.end&&S.end.intro),ei=$('endIntro');
   if(intro!==endIntroOn){endIntroOn=intro;ei.hidden=!intro;
     ei.innerHTML=intro?`<div class="ei-top"><span>${END.label}</span></div>
-      <div class="ei-col"><h3>2026<br>기획자의 독서</h3><table>${END.colophon.map(([k,v],i)=>`<tr class="rv" data-rv="${i}"><td>${k}</td><td>${v}</td></tr>`).join('')}<tr class="rv" data-rv="${END_COL-1}"><td>함께 쓴 사람</td><td class="names">${END.names.join(' ')}<span class="tot">총 ${END.names.length}인</span></td></tr></table></div><div class="ei-guide"><div class="ei-top"><span>${END.label}</span></div><div class="gt"><p>올 한 해 멤버분들이 써 내려간 ${END.colophon[1][1]}의 문장 중 <span class="gn"></span>개를 골랐습니다.</p><p><span class="hl">남은 시간 동안 우리가 썼던 문장들을 다시 떠올려 볼까요?</span></p></div></div>
+      <div class="ei-col"><h3>2026<br>기획자의 독서</h3><table>${END.colophon.map(([k,v],i)=>`<tr class="rv" data-rv="${i}"><td>${k}</td><td>${v}</td></tr>`).join('')}<tr class="rv" data-rv="${END_COL-1}"><td>함께 쓴 사람</td><td class="names"><div class="ng">${END.names.map(n=>`<span>${n}</span>`).join('')}<span class="tot">(${END.names.length}명)</span></div></td></tr></table></div><div class="ei-guide"><div class="ei-top"><span>${END.label}</span></div><div class="gt"><p>올 한 해 멤버분들이 써 내려간 ${END.colophon[1][1]}의 문장 중 <span class="gn"></span>개를 골랐습니다.</p><p><span class="hl">남은 시간 동안 우리가 썼던 문장들을 다시 떠올려 볼까요?</span></p></div></div>
       <div class="ei-after"><div class="ei-prose">${END.prose.map(([t,n,em],i)=>{const k=t.lastIndexOf(' ');return `<span class="rv${em?' em':''}" data-rv="${END_COL+i}">${esc(t.slice(0,k+1))}<span class="nw">${esc(t.slice(k+1))}<small>${esc(n)}</small></span></span>`}).join(' ')}</div>${END.after.map((t,i)=>`<p class="rv" data-rv="${END_COL+END.prose.length+i}"><span class="hl">${esc(t)}</span></p>`).join('')}</div>`:''}
   if(intro){const st=S.end.step||0;ei.querySelectorAll('[data-rv]').forEach(x=>x.classList.toggle('on',+x.dataset.rv<st));
     const g=ei.querySelector('.ei-guide');if(g){g.classList.toggle('on',st>END_STEPS);const n=g.querySelector('.gn'),c=String(playList().length);if(n.textContent!==c)n.textContent=c}return}
@@ -833,7 +834,7 @@ document.body.innerHTML=`<div class="ctop">
   <button class="btn" id="fbBtn" aria-pressed="false">피드백</button>
   <button class="btn" id="themeBtn">라이트<span class="key">D</span></button>
   <span class="ver" id="cloudSt" title="진행판 상태(메모·체크·진행 단계)를 파이어베이스에 같이 저장하는지 — 켜져 있어야 다른 컴퓨터에서 열어도 같은 상태">저장: 이 컴퓨터만</span>
-  <span class="ver" title="배포 버전 (KST 시각) — 새로고침 뒤 이 숫자가 바뀌었는지로 새 코드 확인">v0400</span>
+  <span class="ver" title="배포 버전 (KST 시각) — 새로고침 뒤 이 숫자가 바뀌었는지로 새 코드 확인">v0401</span>
   <span class="conn" id="conn"><i></i><span>빔 창 없음</span></span>
   <button class="btn main" id="openScreen">빔 화면 열기</button>
 </div>
