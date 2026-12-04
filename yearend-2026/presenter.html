@@ -48,6 +48,9 @@ body.screen{background:var(--desk);overflow:hidden;display:grid;place-items:cent
 .npage .big{position:absolute;right:calc(var(--mx) + .68cqw);top:calc(var(--mt) + 2cqw);font-family:var(--f-mono);font-weight:600;font-size:24cqw;line-height:1;letter-spacing:-.06em;opacity:.12}
 .npage h3{animation:npIn 1.6s .5s both;margin-top:auto;font-weight:900;font-size:8cqw;line-height:1.02;letter-spacing:-.045em}
 .npage .s2{font-weight:700;font-size:2.2cqw;margin-top:1.4cqw}
+.ncover h3{animation:none}
+.ncover svg.cpaper{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.ncover>.top,.ncover>h3,.ncover>.s2{position:relative}   /* 스르륵은 메인에서 쪽지 펼칠 때만 — 01·02·03 탭으로 넘어올 땐 그대로 (12-04 피드백) */
 /* 발표 */
 .lay-end{background:var(--desk) var(--grain);color:var(--ink);display:flex;flex-direction:column;padding:var(--mt) var(--mx) var(--mb)}
 .end-lines{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:2.6cqw;padding:2cqw 0 1cqw}
@@ -601,9 +604,16 @@ function shareGrid(n){const cols=n<=8?2:n<=18?3:4,rows=Math.max(1,Math.ceil(n/co
 // 01·02·03 표지는 모두 같은 꼴: 위에 작은 번호, 아래 왼쪽에 큰 제목 (01 발표의 글자 장표와 같은 .tslide)
 // 01·02·03 시작 화면 = 메인에서 그 쪽지를 펼친 화면과 똑같이 (12-04 피드백). 같은 글자·같은 색·같은 자리
 const coverHTML=i=>{const c=THEMES[S.theme].notes[i],it=ITEMS[i];
-  return `<div class="npage ncover" style="display:flex;background:${c} var(--grain);--si:${inkOn(c)}"><div class="top"></div><div class="big">${it.no}</div><h3>${it.head||it.ttl}</h3><div class="s2">${it.line??(it.head?it.ttl:it.sub)}</div></div>`};
+  return `<div class="npage ncover" style="display:flex;background:${c};--si:${inkOn(c)}"><div class="top"></div><div class="big">${it.no}</div><h3>${it.head||it.ttl}</h3><div class="s2">${it.line??(it.head?it.ttl:it.sub)}</div></div>`};
 // 매 틱마다 같은 표지를 다시 넣으면 글자 들어오는 움직임이 계속 처음부터 돌아서, 바뀔 때만 넣음
-const putCover=(el,i)=>{const h=coverHTML(i);if(el.dataset.cover!==h||!el.querySelector('.ncover')){el.innerHTML=h;el.dataset.cover=h}};
+// 표지 바탕은 메인에서 펼친 쪽지 그림(fold.js draw)을 그대로 — 종이 결·접힌 선까지 같아서 화면이 이어져 보임 (12-04 피드백: 표지가 매끈함)
+const putCover=(el,i)=>{const h=coverHTML(i);if(el.dataset.cover!==h||!el.querySelector('.ncover')){el.innerHTML=h;el.dataset.cover=h;el.dataset.paper=''}
+  const R=stage.getBoundingClientRect(),k=Math.round(R.width)+'x'+Math.round(R.height);if(!R.width||el.dataset.paper===k)return;el.dataset.paper=k;
+  const cv=el.querySelector('.ncover');let p=cv.querySelector('svg.cpaper');
+  if(!p){p=document.createElementNS('http://www.w3.org/2000/svg','svg');p.setAttribute('class','cpaper');p.appendChild(document.createElementNS('http://www.w3.org/2000/svg','g'));cv.prepend(p)}
+  p.setAttribute('viewBox',`0 0 ${R.width} ${R.height}`);
+  const to={x:R.width/2,y:R.height/2,s:Math.max(R.width/(XR-XL),R.height/4)*1.002};
+  draw(p.firstChild,THEMES[S.theme].notes[i],stateAt(TOTAL),to,to)};
 // 키워드 발표가 다 끝나면: 16명 키워드를 발표 순서대로 한 장에
 const kwAllHTML=()=>`<div class="kw-top"><span class="kw-no">02 · 나의 키워드</span></div><h2 class="kwa-h">우리의 키워드</h2><div class="kwa">${KEYWORDS.map(q=>`<div><small>${esc(q.name)}</small><b>${esc(q.keyword||'')}</b></div>`).join('')}</div>`;
 function fitKwAll(){$('L-kw').querySelectorAll('.kwa b').forEach(b=>{b.style.fontSize='';if(b.scrollWidth>b.clientWidth){const px=parseFloat(getComputedStyle(b).fontSize)*b.clientWidth/b.scrollWidth*.97;b.style.fontSize=px/($('stage').clientWidth/100)+'cqw'}})}
@@ -758,7 +768,7 @@ document.body.innerHTML=`<div class="ctop">
   <button class="btn" id="fbBtn" aria-pressed="false">피드백</button>
   <button class="btn" id="themeBtn">라이트<span class="key">D</span></button>
   <span class="ver" id="cloudSt" title="진행판 상태(메모·체크·진행 단계)를 파이어베이스에 같이 저장하는지 — 켜져 있어야 다른 컴퓨터에서 열어도 같은 상태">저장: 이 컴퓨터만</span>
-  <span class="ver" title="배포 버전 (KST 시각) — 새로고침 뒤 이 숫자가 바뀌었는지로 새 코드 확인">v2117</span>
+  <span class="ver" title="배포 버전 (KST 시각) — 새로고침 뒤 이 숫자가 바뀌었는지로 새 코드 확인">v2122</span>
   <span class="conn" id="conn"><i></i><span>빔 창 없음</span></span>
   <button class="btn main" id="openScreen">빔 화면 열기</button>
 </div>
