@@ -70,8 +70,11 @@ body.screen{background:var(--desk);overflow:hidden;display:grid;place-items:cent
 .end-intro td.names{font-family:var(--f-sans,inherit);font-weight:500;letter-spacing:-.05em;text-align:left;line-height:1.6;word-break:keep-all}
 .end-intro .ei-after{align-self:stretch;display:flex;flex-direction:column;justify-content:flex-end;border-left:.08cqw solid currentColor;padding-left:3.4cqw;margin-top:2cqw}
 .end-intro .ei-after p{margin:0 0 1.5cqw;text-align:right;font-weight:700;font-size:2cqw;line-height:1.6;letter-spacing:-.02em;word-break:keep-all}
-.end-intro .ei-after p{animation:npIn 1.2s 1.4s both;color:var(--red);font-weight:900}
-.end-intro .ei-prose{margin:0 0 2.6cqw;font-weight:500;font-size:1.45cqw;line-height:1.85;letter-spacing:-.02em;word-break:keep-all;animation:npIn 1.2s .8s both}
+.end-intro .ei-after p{color:var(--red);font-weight:900}
+/* 진행자가 → 누를 때마다 한 문장씩 스르륵 (12-04 피드백). 안 보이는 문장도 자리는 차지해서 글이 밀리지 않음 */
+.end-intro .rv{opacity:0;transition:opacity 1.4s ease}
+.end-intro .rv.on{opacity:1}
+.end-intro .ei-prose{margin:0 0 2.6cqw;font-weight:500;font-size:1.45cqw;line-height:1.85;letter-spacing:-.02em;word-break:keep-all}
 .end-intro .ei-prose .nw{white-space:nowrap}   /* 이름이 줄 첫머리로 혼자 넘어가지 않게 마지막 낱말과 묶음 */
 .end-intro .ei-prose small{font-family:var(--f-mono);font-weight:600;font-size:.82cqw;letter-spacing:.04em;opacity:.6;margin-left:.3em;vertical-align:.35em}   /* 문장마다 쓴 사람 */
 .end-foot{display:flex;justify-content:space-between;align-items:baseline;border-top:.08cqw solid currentColor;padding-top:1.2cqw;font-family:var(--f-mono);font-weight:600;font-size:1.3cqw;letter-spacing:.06em}
@@ -390,6 +393,7 @@ function playList(){
     for(let d=1;d<8&&i+d<n;d++){if(!bad(out[i+d],i)){out.splice(i,0,out.splice(i+d,1)[0]);break}}}
   playMemo={sig,list:out};return out}
 // 지금 맨 앞 문장 번호 — 시작 시각(S.end.t0)에서 계산하니 빔·미리보기·모아보기가 같은 줄을 보여 준다
+const END_STEPS=END.prose.length+END.after.length;   // 인트로에서 → 로 하나씩 보일 문장 수 (마지막 감사 인사까지)
 const endIdx=()=>{const e=S.end||{},n=playList().length;if(!n)return 0;return (e.t0==null?0:Math.floor((now()-e.t0)/1000/QUOTE_SEC))%n};
 // 쉬는 시간: 어느 순서에서 쉬느냐에 따라 기본 길이·안내·다음 순서가 다르다 (시간표 기준)
 const BREAKS={
@@ -678,8 +682,8 @@ function paintEnd(){
   if(intro!==endIntroOn){endIntroOn=intro;ei.hidden=!intro;
     ei.innerHTML=intro?`<div class="ei-top"><span>${END.label}</span></div>
       <div class="ei-col"><h3>2026<br>기획자의 독서</h3><table>${END.colophon.map(([k,v])=>`<tr><td>${k}</td><td>${v}</td></tr>`).join('')}<tr><td>함께 쓴 사람</td><td class="names">${END.names.join(' ')}</td></tr></table></div>
-      <div class="ei-after"><div class="ei-prose">${END.prose.map(([t,n])=>{const k=t.lastIndexOf(' ');return `${esc(t.slice(0,k+1))}<span class="nw">${esc(t.slice(k+1))}<small>${esc(n)}</small></span>`}).join(' ')}</div>${END.after.map(t=>`<p>${esc(t)}</p>`).join('')}</div>`:''}
-  if(intro)return;
+      <div class="ei-after"><div class="ei-prose">${END.prose.map(([t,n],i)=>{const k=t.lastIndexOf(' ');return `<span class="rv" data-rv="${i}">${esc(t.slice(0,k+1))}<span class="nw">${esc(t.slice(k+1))}<small>${esc(n)}</small></span></span>`}).join(' ')}</div>${END.after.map((t,i)=>`<p class="rv" data-rv="${END.prose.length+i}">${esc(t)}</p>`).join('')}</div>`:''}
+  if(intro){const st=S.end.step||0;ei.querySelectorAll('[data-rv]').forEach(x=>x.classList.toggle('on',+x.dataset.rv<st));return}
   const L=playList();if(!L.length){$('endLines').innerHTML='';endShown=null;return}
   const i=endIdx(),key=i+'|'+S.theme+'|'+qKey(L[i]);if(key===endShown)return;
   const box=$('endLines'),before={};box.querySelectorAll('.eq').forEach(el=>before[el.dataset.j]=el.getBoundingClientRect().top);
@@ -749,7 +753,7 @@ function setMode(m){
   const prev=S.mode;S.mode=m;
   // 탭만 눌러서는 시계가 가지 않게: 01 발표만 지금 순서일 때 들어가면 시작. 02·03은 앞 순서의 '프로그램 완료'로 시작 시각이 정해짐
   if(m==='talk'&&S.talk.t0==null&&S.prog.cur===0)S.talk.t0=now();
-  if(m==='end'){S.end=S.end||{t0:null};if(prev!=='end')S.end.intro=true;if(!S.end.intro&&S.end.t0==null)S.end.t0=now()}   // 다른 탭에서 들어오면 판권면 인트로부터
+  if(m==='end'){S.end=S.end||{t0:null};if(prev!=='end'){S.end.intro=true;S.end.step=0}if(!S.end.intro&&S.end.t0==null)S.end.t0=now()}   // 다른 탭에서 들어오면 판권면 인트로부터
   commit();
 }
 // '전체'는 진행판에서만 보는 칸 — 빔 화면은 그대로 두고, 다른 탭을 누르면 닫힌다
@@ -850,13 +854,15 @@ function renderEnd(){
     <div class="qnow" id="qNow"></div>
     <div class="qlist">${names.map(n=>{const qs=by[n].slice().sort((a,b)=>a.m-b.m);
       return `<h4>${esc(n)} <small>(${qs.filter(qOn).length}개)</small></h4>`+qs.map(q=>`<label data-k="${esc(qKey(q))}"><input type="checkbox" ${qOn(q)?'checked':''}><span>${esc(q.text)}<small>${q.m}월 · ${esc(q.book)}</small></span></label>`).join('')}).join('')||'<div class="hint">아직 문장이 없어요 (data/quotes.js)</div>'}</div>
-    <div class="row"><button class="btn" data-q="intro">인트로 다시</button><button class="btn" data-q="restart">문장 처음부터</button><button class="btn main" data-q="next">${S.end&&S.end.intro?'문장 시작':'다음 문장'}<span class="key">→</span></button></div></div>`;
+    <div class="row"><button class="btn" data-q="intro">인트로 다시</button><button class="btn" data-q="restart">문장 처음부터</button><button class="btn main" data-q="next"><span id="endNextLbl">${endNextLabel()}</span><span class="key">→</span></button></div></div>`;
   $('P-end').querySelector('.qlist').scrollTop=keep;endCur=-1;markEndCur()}
 // 8초마다 목록 전체를 다시 그리면 체크하다가 스크롤이 튀니, 지금 줄 표시만 바꾼다
 let endCur=-1;
+function endNextLabel(){const e=S.end||{},st=e.step||0;return e.intro?(st<END_STEPS?`다음 줄글 보이기 ${st}/${END_STEPS}`:'문장 시작'):'다음 문장'}
 function markEndCur(){
-  if(S.end&&S.end.intro){if($('qNow').dataset.n==='intro')return;$('qNow').dataset.n='intro';endCur=-1;
-    $('qNow').innerHTML='<span>지금 빔</span>인트로<small>→ 를 누르면 올해의 문장이 첫 줄부터 흘러요</small>';$('P-end').querySelectorAll('.qlist label.on').forEach(l=>l.classList.remove('on'));return}
+  const lb=$('endNextLbl');if(lb)lb.textContent=endNextLabel();
+  if(S.end&&S.end.intro){const st=S.end.step||0;if($('qNow').dataset.n==='intro'+st)return;$('qNow').dataset.n='intro'+st;endCur=-1;
+    $('qNow').innerHTML=st<END_STEPS?`<span>지금 빔</span>인트로 · 줄글 ${st}/${END_STEPS}<small>→ 를 누를 때마다 다음 문장이 스르륵 나와요 (마지막은 감사 인사)</small>`:'<span>지금 빔</span>인트로 · 줄글 다 나옴<small>→ 를 누르면 올해의 문장이 첫 줄부터 흘러요</small>';$('P-end').querySelectorAll('.qlist label.on').forEach(l=>l.classList.remove('on'));return}
   const L=playList(),i=endIdx();if(i===endCur&&$('qNow').dataset.n==L.length)return;endCur=i;
   const q=L[i],k=q?qKey(q):'';$('qNow').dataset.n=L.length;
   $('qNow').innerHTML=q?`<span>지금 빔</span>${esc(q.text)}<small>${q.m}월 · ${esc(q.book)} · ${esc(q.name)}</small>`:'<span>지금 빔</span>체크한 문장이 없어요';
@@ -864,11 +870,12 @@ function markEndCur(){
 $('P-end').addEventListener('change',e=>{const l=e.target.closest('label[data-k]');if(!l)return;
   S.qpick=S.qpick||{};S.qpick[l.dataset.k]=e.target.checked;commit()});
 // 다음 문장: 시작 시각을 앞으로 당겨 바로 넘김
-function endNext(){const e=S.end;if(e.intro){e.intro=false;e.t0=now();commit();return}   // 인트로에서 → 는 문장 첫 줄부터 시작
+function endNext(){const e=S.end;if(e.intro&&(e.step||0)<END_STEPS){e.step=(e.step||0)+1;commit();return}   // 인트로: 한 문장씩 보이기
+  if(e.intro){e.intro=false;e.t0=now();commit();return}   // 인트로에서 → 는 문장 첫 줄부터 시작
   if(e.t0==null)e.t0=now();const into=((now()-e.t0)/1000)%QUOTE_SEC;e.t0-=(QUOTE_SEC-into)*1000;commit()}
 $('P-end').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.q==='restart'){S.end.intro=false;S.end.t0=now();commit()}
-  if(b.dataset.q==='intro'){S.end.intro=true;commit()}
+  if(b.dataset.q==='intro'){S.end.intro=true;S.end.step=0;commit()}
   if(b.dataset.q==='next')endNext()});
 
 /* 01 발표 */
