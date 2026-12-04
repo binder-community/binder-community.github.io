@@ -121,6 +121,7 @@ h1 em b{color:var(--red);font-weight:600}
 #shareList{border-top:1px solid var(--brown)}
 .sh{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--b30)}
 .sh b{display:block;font-weight:700;font-size:16px;color:var(--overprint);word-break:keep-all}
+.sh b .who{font-weight:500;font-size:14px;color:var(--brown)}
 .sh small{display:block;font-size:13px;color:var(--brown);margin-top:2px;word-break:keep-all}
 .sh button{flex:none;font-weight:700;font-size:14px;color:var(--brown);border:1.5px solid var(--brown);padding:8px 12px}
 .sh.on button{background:var(--brown);color:var(--paper)}
@@ -134,9 +135,9 @@ body.demo{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 #ttl.linking::after{content:'';display:inline-block;width:8px;height:8px;margin-left:8px;vertical-align:0;border:1.5px solid var(--b30);border-top-color:var(--brown);border-radius:50%;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 /* 참여하기 글씨만 천천히 깜빡 — 소개를 듣는 동안 눈에 띄게 */
-.blink{animation:blink 2.4s ease-in-out infinite}
+/* 참여하기 글씨만 천천히 깜빡임. 폰 '동작 줄이기'를 켜 둔 사람도 보여야 해서 끄지 않음 (12-04 피드백), 사파리를 위해 inline-block */
+.blink{display:inline-block;animation:blink 2.4s ease-in-out infinite}
 @keyframes blink{50%{opacity:.3}}
-@media (prefers-reduced-motion:reduce){.blink{animation:none}}
 </style>
 </head>
 <body>
@@ -433,8 +434,9 @@ function drawDone(){
   const won=Object.entries(results).filter(([,r])=>r&&r.winner===me.id);
   const left=ordered().map(([iid])=>iid).filter(iid=>results[iid]&&!results[iid].winner);
   const row=iid=>{const t=items[iid]||{},w=Object.keys(wants[iid]||{}).filter(mid=>wants[iid][mid]),mine=w.includes(me.id),own=t.owner===me.id;
-    const note=!w.length?'':w.length===1?(mine?'나만 골랐어요 · 내 거예요':'1명이 골랐어요'):`${w.length}명이 골랐어요 · 가위바위보`;
-    return `<div class="sh ${mine?'on':''}"><div><b>${esc(t.title)}</b><small>${own?'내 물건':esc(given((members[t.owner]||{}).name))+' 님의 물건'}${note?' · '+note:''}</small></div>
+    // 첫 줄 '물건 이름 (○○ 님)', 둘째 줄 '3명이 골랐어요.' / '나만 골랐어요.' (12-04 피드백)
+    const note=!w.length?'':w.length===1&&mine?'나만 골랐어요.':`${w.length}명이 골랐어요.`;
+    return `<div class="sh ${mine?'on':''}"><div><b>${esc(t.title)} <span class="who">(${own?'내 물건':esc(given((members[t.owner]||{}).name))+' 님'})</span></b>${note?`<small>${note}</small>`:''}</div>
       ${own?'':`<button data-want="${esc(iid)}">${mine?'골랐어요':'고르기'}</button>`}</div>`};
   $('main').innerHTML=`<h1><em>아나바다 끝</em>내가 받은 물건들</h1>
     ${won.length?`<div class="won">${won.map(([iid,r])=>`<div><span>${esc((items[iid]||{}).title)}</span><span>${r.price}점</span></div>`).join('')}</div>`:'<p class="none">낙찰받은 물건이 없어요.</p>'}
