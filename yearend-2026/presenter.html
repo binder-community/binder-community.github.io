@@ -352,6 +352,9 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .joiners b{font-family:var(--f-mono);font-weight:600;font-size:20px;color:var(--brown)}
 .joiners>div.lead{border-color:var(--red);background:var(--r15)}
 .joiners>div.lead b{color:var(--red)}
+.manual{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px dashed var(--b30)}
+.manual .lbl{margin-right:4px}
+.manual input{font:inherit;font-size:16px;width:90px;padding:8px 10px;border:1.5px solid var(--brown);background:transparent;color:inherit}
 .pts{border-left:1px solid var(--b30);overflow:auto;padding:12px 14px}
 .pt{display:grid;grid-template-columns:1fr 40px;padding:5px 0;border-bottom:1px solid var(--b30)}
 .pt b{font-family:var(--f-mono);text-align:right}
@@ -839,7 +842,7 @@ document.body.innerHTML=`<div class="ctop">
   <button class="btn" id="fbBtn" aria-pressed="false">피드백</button>
   <button class="btn" id="themeBtn">라이트<span class="key">D</span></button>
   <span class="ver" id="cloudSt" title="진행판 상태(메모·체크·진행 단계)를 파이어베이스에 같이 저장하는지 — 켜져 있어야 다른 컴퓨터에서 열어도 같은 상태">저장: 이 컴퓨터만</span>
-  <span class="ver" title="배포 버전 (KST 시각) — 새로고침 뒤 이 숫자가 바뀌었는지로 새 코드 확인">v0407</span>
+  <span class="ver" title="배포 버전 (KST 시각) — 새로고침 뒤 이 숫자가 바뀌었는지로 새 코드 확인">v0411</span>
   <span class="conn" id="conn"><i></i><span>빔 창 없음</span></span>
   <button class="btn main" id="openScreen">빔 화면 열기</button>
 </div>
@@ -1186,6 +1189,16 @@ async function aucUndo(){                                // 결과 되돌리기:
   if(r&&r.winner)up['members/'+r.winner+'/remaining']=C.members[r.winner].remaining+r.price;
   await DB.update(up);S.auc.chg=null;
 }
+// 수기 입력 (12-05): 폰·서버가 말썽일 때 진행자가 품목마다 낙찰자·점수를 직접 기록. 이미 결과가 있으면 그 점수를 돌려준 뒤 새로 씀
+async function aucManual(mid,price){
+  const cur=order()[S.auc.i],r=C.results[cur.iid],up={['live/'+cur.iid]:null};
+  const back=r&&r.winner?{[r.winner]:r.price}:{};
+  const left=C.members[mid].remaining+(back[mid]||0);
+  if(r&&r.winner&&r.winner!==mid)up['members/'+r.winner+'/remaining']=C.members[r.winner].remaining+r.price;
+  up['results/'+cur.iid]={winner:mid,price};up['members/'+mid+'/remaining']=left-price;up['items/'+cur.iid+'/status']='sold';S.auc.chg=nameOf(mid);
+  up.state={phase:'reveal',item:cur.iid,endsAt:0};S.auc.phase=2;S.auc.idle=false;
+  await DB.update(up);
+}
 async function aucGo(){
   const a=S.auc,list=order();if(!list.length)return;
   try{
@@ -1267,6 +1280,8 @@ function renderAuc(){
   const won={};Object.values(C.results).forEach(r=>{if(r.winner)won[r.winner]=(won[r.winner]||0)+1});
   // 물건 목록은 다시 그릴 때마다 맨 위로 튀지 않게 스크롤 자리를 지키고, 지금 물건이 바뀌면 그 줄이 보이게 내린다 (48개까지 나오니까)
   const oldList=$('P-auc').querySelector('.items'),oldTop=oldList?oldList.scrollTop:0;
+  // 수기 입력 칸: 입찰이 들어와 화면을 다시 그려도 같은 물건이면 적던 값·커서를 지킴
+  const mw=$('manWho'),mp=$('manPts'),mFocus=document.activeElement&&document.activeElement.id,mKeep=mw&&renderAuc.lastIid===(cur&&cur.iid)?{w:mw.value,p:mp.value}:null;
   $('P-auc').innerHTML=`<div class="auctop"><span class="lbl" style="white-space:nowrap">03 · 경매 — 완료 ${Object.keys(C.results).length} / ${list.length}${AUC_LOCAL?' · 연습':''}</span><div style="flex:1"></div>
       ${started?'':'<button class="btn" data-a="reopen">마감 취소</button>'}<button class="btn ${a.board?'main':''}" data-a="board">남은 포인트 ${a.board?'닫기':'띄우기'}</button><button class="btn ${a.share?'main':''}" data-a="share">남은 물건 ${a.share?'닫기':'띄우기'}</button></div>
     <div class="items">${list.map((t,i)=>{const r=C.results[t.iid],c=i===a.i?'now':r&&!r.winner?'pass':'';
@@ -1283,11 +1298,14 @@ function renderAuc(){
       <div class="lbl">참여한 사람 ${ids.length}명</div>
       <div class="joiners">${ids.map(mid=>`<div class="${L.leader===mid?'lead':''}"><span>${esc(nameOf(mid))}</span><b>${lastBids[mid]?lastBids[mid]+'점':''}</b></div>`).join('')||'<p class="hint">아직 없어요</p>'}</div>
       <div class="row"><button class="btn hot" data-a="go">${goLabel}<span class="key">→</span></button><button class="btn" data-a="back">← 한 단계 뒤로</button>${a.phase<2?'<button class="btn" data-a="pass">유찰 처리</button>':''}</div>
+      <div class="manual"><span class="lbl">수기 입력</span><select class="btn" id="manWho"><option value="">낙찰자…</option>${Object.entries(C.members).filter(([mid])=>mid!==cur.owner).sort((x,y)=>x[1].name.localeCompare(y[1].name,'ko')).map(([mid,m])=>`<option value="${esc(mid)}" ${res&&res.winner===mid?'selected':''}>${esc(m.name)} (${m.remaining}점)</option>`).join('')}</select><input id="manPts" type="number" min="1" step="1" inputmode="numeric" placeholder="점수" value="${res&&res.winner?res.price:''}"><button class="btn" data-a="manual">${res&&res.winner?'고쳐 기록':'이 점수로 낙찰'}</button></div>
       <p class="hint" style="color:var(--red)">${esc(aucErr)}</p>`}
     </div>
     <div class="pts">${miniHTML()}<div class="lbl" style="padding:14px 0 6px">남은 포인트</div>${pts.map(([mid,m])=>`<div class="pt ${mid===cur.owner?'no':''} ${m.name===a.chg?'chg':''}"><span>${esc(m.name)}${mid===cur.owner?' <small>(자기 물건)</small>':''}${won[mid]?` <small>낙찰 ${won[mid]}</small>`:''}</span><b>${m.remaining}</b></div>`).join('')}${doneHTML('auc')}</div>`;
   const nl=$('P-auc').querySelector('.items');if(nl){nl.scrollTop=oldTop;if(a.i!==renderAuc.lastI){const c=nl.querySelector('.it.now');if(c)c.scrollIntoView({block:'nearest'})}}
-  renderAuc.lastI=a.i;
+  renderAuc.lastI=a.i;renderAuc.lastIid=cur&&cur.iid;
+  if(mKeep&&$('manWho')){$('manWho').value=mKeep.w;$('manPts').value=mKeep.p}
+  if(mFocus==='manPts'||mFocus==='manWho'){const f=$(mFocus);if(f)f.focus()}
   tickAuc();
 }
 // 남은 물건 나눔 (12-04): 유찰 목록 + 폰에서 신청한 사람(실시간) → 순서대로 가위바위보 → 가져간 사람 기록 → 마무리로
@@ -1328,6 +1346,12 @@ $('P-auc').addEventListener('click',async e=>{const row=e.target.closest('.it');
     if(k==='go')await aucGo();
     if(k==='back'&&a.phase>0){if(a.phase===2)await aucUndo();else await DB.update({['live/'+order()[a.i].iid]:null});a.phase=0;await aucState();aucSync()}
     if(k==='pass'){const cur=order()[a.i],up={};unsold(up,cur);up['live/'+cur.iid]=null;up.state={phase:'reveal',item:cur.iid,endsAt:0};await DB.update(up);a.phase=2;aucSync()}
+    if(k==='manual'){const mid=$('manWho').value,pt=Math.floor(+$('manPts').value);
+      if(!mid){aucErr='낙찰자를 골라 주세요.';render();return}
+      if(!(pt>=1)){aucErr='점수를 1점 이상으로 넣어 주세요.';render();return}
+      const r=C.results[order()[a.i].iid],have=C.members[mid].remaining+(r&&r.winner===mid?r.price:0);
+      if(pt>have&&!confirm(`${nameOf(mid)} 님은 ${have}점밖에 없어요. 그래도 ${pt}점으로 기록할까요? (남은 포인트가 마이너스가 돼요)`))return;
+      await aucManual(mid,pt);aucSync();return}
     if(k==='board'){a.board=!a.board;if(a.board)a.share=false;commit()}
     if(k==='share'){a.share=!a.share;if(a.share)a.board=false;commit()}
     if(b.dataset.re){a.t0sec=now();commit()}
@@ -1401,7 +1425,7 @@ function onKey(e){
   else if(S.mode==='auc'){if(k==='ArrowRight'){e.preventDefault();aucGo()}}
   else if(S.mode==='end'){if(k==='ArrowRight'){e.preventDefault();endNext()}}
 }
-addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,textarea'))return;onKey(e)});
+addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,textarea,select'))return;onKey(e)});
 commit(true);   // 열 때 한 번 저장 — 사람이 누른 게 아니라서 urev 는 그대로(안 그러면 새 컴퓨터가 열자마자 '가장 최근'이 되어 서버 상태를 덮음)
 
 /* ═══ 피드백 ═══
