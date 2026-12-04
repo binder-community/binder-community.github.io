@@ -744,11 +744,12 @@ setInterval(()=>{const ok=now()-Math.max(lastPing,+localStorage.getItem(KEY+'-pi
 const doneHTML=id=>{const i=PROGS.indexOf(id);return i===S.prog.cur?`<button class="btn progbtn" data-done="${id}">${['01 발표','02 키워드','03 경매'][i]} 완료 → ${i<2?'다음 순서로':'마무리로'}</button>`:''};
 // 프로그램 완료: 누른 시각이 실제로 끝난 시각. 다음 순서는 그때부터 사이 쉬는 시간이 지난 뒤 시작한 걸로 치고, 남은 시간도 거기서부터 셈
 function progDone(id){const i=PROGS.indexOf(id);if(i!==S.prog.cur)return;
-  if(!confirm(`${PROG_NAME[i]}을(를) 여기서 끝내고 다음 순서로 넘길까요?\n(빔의 빨간 점도 다음으로 넘어가요)`))return;
+  const nextMode=i<2?PROGS[i+1]:'end',nextName=i<2?PROG_NAME[i+1]:'마무리';
+  if(!confirm(`${PROG_NAME[i]} 완료하고 다음 순서로 넘길까요?\n진행판과 빔 화면이 '${nextName}' 화면으로 바뀌어요.`))return;
   const t=now();S.prog.done[i]=t;S.prog.cur=i+1;
   if(i===0)S.kw.t0sec=t+GAP[0]*1000;
   if(i===1)S.auc.t0sec=t+GAP[1]*1000;
-  commit()}
+  allOpen=false;setMode(nextMode)}   // 버튼 이름대로 다음 순서 화면으로 바로 넘어감 (12-04 피드백)
 document.addEventListener('click',e=>{const b=e.target.closest('[data-done]');if(b)progDone(b.dataset.done)});
 // 빔 미리보기: 다시 그릴 때마다 새로 만들면 매번 새로 불러오므로, 하나만 만들어 두고 자리(.mini-slot) 위로 옮겨 놓는다
 const miniHTML=()=>`<div class="mini mini-slot"></div>`;
