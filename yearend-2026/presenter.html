@@ -266,8 +266,9 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .bks .bk b{font-family:var(--f-mono);font-weight:600;font-size:1.15cqw;letter-spacing:.08em;margin-bottom:.6cqw}
 .bks .bk img{flex:1;min-height:0;width:100%;height:auto;object-fit:contain;object-position:left bottom;display:block}
 .txslide{position:absolute;inset:0;background:var(--b12);color:var(--brown);display:flex;align-items:flex-end;padding:6%;font-weight:900;letter-spacing:-.03em;line-height:1.1}
+.memo .mhd{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;white-space:normal}
 .memo{flex:1;border-top:1px solid var(--brown);padding-top:10px;font-size:20px;line-height:1.55;overflow:auto;white-space:pre-wrap}
-.p-talk .foot{grid-column:1/-1;border-top:1px solid var(--b30);display:grid;grid-template-columns:200px 1fr 180px auto;align-items:center;gap:20px;padding:0 20px}
+.p-talk .foot{grid-column:1/-1;border-top:1px solid var(--b30);display:grid;grid-template-columns:1fr 180px auto;align-items:center;gap:20px;padding:0 20px}
 .big-t{font-family:var(--f-mono);font-weight:600;font-size:36px;letter-spacing:-.03em;line-height:1}
 /* 키워드 패널 */
 .p-kw{grid-template-columns:1fr 420px;grid-template-rows:auto 1fr}
@@ -801,7 +802,7 @@ document.body.innerHTML=`<div class="ctop">
   <button class="btn" id="fbBtn" aria-pressed="false">피드백</button>
   <button class="btn" id="themeBtn">라이트<span class="key">D</span></button>
   <span class="ver" id="cloudSt" title="진행판 상태(메모·체크·진행 단계)를 파이어베이스에 같이 저장하는지 — 켜져 있어야 다른 컴퓨터에서 열어도 같은 상태">저장: 이 컴퓨터만</span>
-  <span class="ver" title="배포 버전 (KST 시각) — 새로고침 뒤 이 숫자가 바뀌었는지로 새 코드 확인">v0134</span>
+  <span class="ver" title="배포 버전 (KST 시각) — 새로고침 뒤 이 숫자가 바뀌었는지로 새 코드 확인">v0139</span>
   <span class="conn" id="conn"><i></i><span>빔 창 없음</span></span>
   <button class="btn main" id="openScreen">빔 화면 열기</button>
 </div>
@@ -962,8 +963,8 @@ function slideHTML(sl,small){if(!sl)return `<div class="txslide" style="font-siz
 function renderTalk(){
   const i=S.talk.i,sl=TALK_SLIDES[i],nx=TALK_SLIDES[i+1];
   $('P-talk').innerHTML=`<div class="slidebox"><div class="cur">${slideHTML(sl)}</div></div>
-    <div class="side"><div><div class="lbl" style="margin-bottom:6px">다음 장</div><div class="nx">${slideHTML(nx,true)}</div></div><div class="memo"><div class="lbl" style="margin-bottom:6px">메모</div>${esc(sl&&sl.note||'')}</div>${doneHTML('talk')}</div>
-    <div class="foot"><div><div class="lbl">장</div><div class="big-t">${i+1}<span style="font-size:18px;opacity:.6"> / ${TALK_SLIDES.length}</span></div></div><div><div class="lbl">다음 순서 · ${ITEMS[1].no} ${ITEMS[1].ttl}</div><div class="big-t">${NEXT_AT}<span id="nextLeft" style="font-size:18px;margin-left:14px"></span></div></div><div><div class="lbl">지금 시각</div><div class="big-t" id="clock"></div></div>
+    <div class="side"><div><div class="lbl" style="margin-bottom:6px">다음 장</div><div class="nx">${slideHTML(nx,true)}</div></div><div class="memo"><div class="mhd"><span class="lbl">메모</span><span class="big-t">${i+1}<span style="font-size:18px;opacity:.6"> / ${TALK_SLIDES.length}</span></span></div>${esc(sl&&sl.note||'')}</div>${doneHTML('talk')}</div>
+    <div class="foot"><div><div class="lbl">다음 순서 · ${ITEMS[1].no} ${ITEMS[1].ttl}</div><div class="big-t">${NEXT_AT}<span id="nextLeft" style="font-size:18px;margin-left:14px"></span></div></div><div><div class="lbl">지금 시각</div><div class="big-t" id="clock"></div></div>
     <div class="row"><button class="btn" data-d="-1">← 이전</button><button class="btn main" data-d="1">다음 →</button></div></div>`;
 }
 function talkMove(d){S.talk.i=Math.max(0,Math.min(TALK_SLIDES.length-1,S.talk.i+d));commit()}
