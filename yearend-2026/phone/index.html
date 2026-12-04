@@ -68,7 +68,11 @@ h1 em b{color:var(--red);font-weight:600}
 .fields + .submit,.crop + .fields + .submit{margin-top:30px}
 
 /* 내 물건 액자 */
-.mine{display:grid;grid-template-columns:1fr 1fr;gap:18px 14px}
+.mine{display:grid;grid-template-columns:1fr 1fr;gap:18px 14px;margin-bottom:32px}
+.polar.alldone{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-weight:900;font-size:18px;color:var(--brown);background:transparent;border:1.5px solid var(--brown);min-height:100%}
+.polar.alldone.on{background:var(--brown);color:var(--paper)}
+.polar.alldone small{font-weight:500;font-size:12px;opacity:.8}
+.submit.on{background:var(--b12)}   /* 물건이 많아 버튼이 바로 붙을 때도 띄움 (12-04 피드백) */
 .polar{background:var(--card);border:1px solid var(--brown);padding:7px 7px 10px;min-width:0}
 .polar .p{aspect-ratio:4/5;background:var(--b12) center/cover no-repeat}
 .polar figcaption{margin-top:8px;font-weight:900;font-size:14px;line-height:1.3;color:var(--overprint);word-break:keep-all;overflow-wrap:anywhere}
@@ -336,10 +340,13 @@ async function saveItem(){
 }
 function polar(iid,t,acts){return `<figure class="polar"><div class="p" style="${bg(myPhotos[iid],t.pos)}"></div><figcaption>${esc(t.title)}</figcaption>${t.desc?`<div class="d">${esc(t.desc)}</div>`:''}${acts?`<div class="acts"><button data-ed="${iid}">고치기</button><button data-del="${iid}">지우기</button></div>`:''}</figure>`}
 function drawList(){
-  const list=myItems();
+  const list=myItems(),done=list.some(([,t])=>t.done);
   $('main').innerHTML=`<h1><em>등록 마감 ${DEADLINE}</em>내가 올린 물건들</h1>
-    <div class="mine" id="mine">${list.map(([iid,t])=>polar(iid,t,true)).join('')}</div>
-    ${list.length<3?`<button class="submit fill" id="more">${list.length+1}번째 물건 올리기</button>`:''}`;
+    <div class="mine" id="mine">${list.map(([iid,t])=>polar(iid,t,true)).join('')}${list.length>=3?`<button class="polar alldone ${done?'on':''}" id="alldone">${done?'다 올렸어요<small>다시 누르면 취소</small>':'다 올렸어요!'}</button>`:''}</div>
+    ${list.length<3?`<button class="submit fill" id="more">${list.length+1}번째 물건 올리기</button><button class="submit ${done?'on':''}" id="alldone">${done?'다 올렸어요 · 다시 누르면 취소':'다 올렸어요'}</button>`:''}`;
+  // '다 올렸어요': 내 물건 기록마다 done 표시 → 진행판 등록 화면에서 확인 (12-04). 서버 규칙을 바꾸지 않으려고 물건 기록에 붙임
+  $('alldone').onclick=async ev=>{ev.stopPropagation();const on=!done,up={};list.forEach(([iid])=>up['items/'+iid+'/done']=on?true:null);
+    try{await DB.update(up)}catch(e){console.warn('다 올렸어요 실패',e);alert('저장하지 못했어요. 다시 눌러 주세요.')}};
   if($('more'))$('more').onclick=()=>{edit=newEdit();shown='';paint()};
   $('mine').onclick=async ev=>{const b=ev.target.closest('button');if(!b)return;
     if(b.dataset.ed){const t=items[b.dataset.ed];edit={iid:b.dataset.ed,title:t.title,desc:t.desc||'',pos:t.pos||'50% 50%',photo:myPhotos[b.dataset.ed]||'',isNew:false};shown='';paint()}
