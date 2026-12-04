@@ -80,7 +80,7 @@ h1 em b{color:var(--red);font-weight:600}
 .big-polar figcaption{margin-top:10px;text-align:center;font-weight:700;font-size:16px;color:var(--brown)}
 
 /* 점수 */
-.pts{display:flex;justify-content:space-between;align-items:flex-end;padding:14px 0;border-top:1px solid var(--b30);border-bottom:1px solid var(--b30);margin-top:22px}
+.pts{display:flex;justify-content:space-between;align-items:flex-end;padding:16px 0 0;border-top:1px solid var(--b30);margin-top:26px}
 .pts .n{font-family:var(--f-mono);font-weight:600;font-size:48px;line-height:.9;letter-spacing:-.05em;color:var(--red)}
 .pts .n small{font-family:var(--f-sans);font-size:16px;letter-spacing:0;margin-left:2px;color:var(--brown)}
 /* 점수 기준: 화면 맨 아래에 흐리게 — 궁금한 사람만 읽게 (12-04) */
@@ -109,8 +109,8 @@ h1 em b{color:var(--red);font-weight:600}
 .won div span:last-child{font-family:var(--f-mono);font-weight:600;color:var(--brown)}
 .none{font-size:15px;color:var(--brown)}
 /* 마감 뒤 내가 올린 물건: 이름만 번호 붙여서 (12-04) */
-.names-ol{list-style:none;counter-reset:n;border-top:1px solid var(--brown)}
-.names-ol li{counter-increment:n;padding:12px 0;border-bottom:1px solid var(--b30);font-weight:700;font-size:17px;color:var(--overprint)}
+.names-ol{list-style:none;counter-reset:n;margin-top:8px}
+.names-ol li{counter-increment:n;padding:7px 0;font-weight:700;font-size:17px;color:var(--overprint)}
 .names-ol li::before{content:counter(n)'. ';font-family:var(--f-mono);font-weight:600;color:var(--brown);margin-right:4px}
 /* 남은 물건 나눔 (12-04) */
 .share{margin-top:44px}
@@ -130,6 +130,10 @@ body.demo{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 .demo-bar button[disabled]{opacity:.4}
 #ttl.linking::after{content:'';display:inline-block;width:8px;height:8px;margin-left:8px;vertical-align:0;border:1.5px solid var(--b30);border-top-color:var(--brown);border-radius:50%;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
+/* 참여하기 글씨만 천천히 깜빡 — 소개를 듣는 동안 눈에 띄게 */
+.blink{animation:blink 2.4s ease-in-out infinite}
+@keyframes blink{50%{opacity:.3}}
+@media (prefers-reduced-motion:reduce){.blink{animation:none}}
 </style>
 </head>
 <body>
@@ -362,7 +366,7 @@ function drawAuc(){
     if(mine)h=`<h1><em>${no}</em>${esc(t.title)}</h1>${photo('내 물건')}`;
     else h=`<h1><em>${no}</em>${esc(t.title)}</h1>${photo(given((members[t.owner]||{}).name)+' 님의 물건')}
       <p class="joinhint">소개를 듣는 동안 아나바다에 참여하고 싶은 분들은<br>아래 버튼을 눌러주세요.</p>
-      <button class="submit ${joined?'':'fill'}" id="join" ${!joined&&(m.remaining??0)<1?'disabled':''}>${joined?'참여 취소':'참여하기'}</button>`;
+      <button class="submit ${joined?'':'fill'}" id="join" ${!joined&&(m.remaining??0)<1?'disabled':''}>${joined?'참여 취소':'<span class="blink">참여하기</span>'}</button>`;
   }
   else if(state.phase==='live'){
     const L=live||{price:0,leader:''},lead=L.leader?members[L.leader]?.name||'':'';
@@ -370,7 +374,7 @@ function drawAuc(){
     h=`<h1><em>${no}</em>${esc(t.title)}</h1>
       <div class="rcpt"><div class="top"><span>현재 점수</span><b>${L.price||0}점</b></div>
         <div><span>부른 사람</span><b>${esc(lead||'–')}${L.leader===me.id?' (나)':''}</b></div>
-        <div><span>내가 부른 점수</span><b>${myBids[iid]!=null?myBids[iid]+'점':'–'}</b></div>
+        <div><span>내가 부른 점수</span><b id="myBid">${myBids[iid]!=null?myBids[iid]+'점':'–'}</b></div>
         <div><span>내 점수</span><b>${m.remaining??'–'}점</b></div></div>
       <div class="timer" id="timer" ${L.leader?'':'hidden'}><span class="tl">낙찰까지</span><b id="tLeft"></b><div class="bar"><i id="tBar"></i></div></div>
       ${joined?'<button class="submit fill" id="raise">1점 올리기</button><p class="err" id="raiseMsg"></p>':''}`;
@@ -417,6 +421,8 @@ function tick(){
   if(btn){btn.disabled=L.leader===me.id||(L.price||0)+1>(m.remaining??0)||(L.leader&&left<=0)||cool>0;
     btn.textContent=cool>0&&L.leader!==me.id?`${Math.ceil(cool/1000)}초 뒤에 다시`:'1점 올리기'}
   const rm=$('raiseMsg');if(rm)rm.textContent=raiseMsg&&DB.now()-raiseMsgAt<3000?raiseMsg:'';
+  // 올리기에 성공하면 서버 값이 먼저 바뀌어 화면이 그려진 뒤에 myBids 가 적힘 → 여기서 따라 고침
+  const mb=$('myBid');if(mb){const v=myBids[state.item];mb.textContent=v!=null?v+'점':'–'}
 }
 setInterval(tick,100);
 
@@ -471,9 +477,9 @@ if(DEMO){
   document.body.appendChild(bar);
   const rand=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
   const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-  // 사진 대신: 종이색 바탕에 잉크 색 도형 하나 (물건마다 색·모양이 달라 구분됨)
+  // 사진 대신: 짙은 종이색 바탕에 잉크 색 도형 하나 (바탕이 액자색과 같으면 사진 칸이 안 보여서 진하게) (물건마다 색·모양이 달라 구분됨)
   const samplePhoto=k=>{const c=document.createElement('canvas');c.width=360;c.height=450;const g=c.getContext('2d');
-    g.fillStyle='#F7F0E2';g.fillRect(0,0,360,450);g.fillStyle=INKS[k%INKS.length];
+    g.fillStyle='#D8C7A8';g.fillRect(0,0,360,450);g.fillStyle=INKS[k%INKS.length];
     if(k%3===0)g.fillRect(60,80,240,290);else if(k%3===1){g.beginPath();g.arc(180,225,120,0,7);g.fill()}else g.fillRect(40,150,280,150);
     return c.toDataURL('image/jpeg',.7)};
   const order=()=>Object.entries(items).filter(([,t])=>t&&t.order).sort((a,b)=>a[1].order-b[1].order).map(([iid])=>iid);
