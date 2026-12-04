@@ -117,6 +117,7 @@ h1 em b{color:var(--red);font-weight:600}
 .names-ol li::before{content:counter(n)'. ';font-family:var(--f-mono);font-weight:600;color:var(--brown);margin-right:4px}
 /* 남은 물건 나눔 (12-04) */
 .share{margin-top:44px}
+.share .shh{margin-bottom:0}   /* '내가 받은 물건들'과 같은 크기 (12-04 피드백) */
 .share>p{font-size:15px;line-height:1.5;color:var(--brown);margin:6px 0 12px;word-break:keep-all}
 #shareList{border-top:1px solid var(--brown)}
 .sh{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--b30)}
@@ -434,13 +435,13 @@ function drawDone(){
   const won=Object.entries(results).filter(([,r])=>r&&r.winner===me.id);
   const left=ordered().map(([iid])=>iid).filter(iid=>results[iid]&&!results[iid].winner);
   const row=iid=>{const t=items[iid]||{},w=Object.keys(wants[iid]||{}).filter(mid=>wants[iid][mid]),mine=w.includes(me.id),own=t.owner===me.id;
-    // 첫 줄 '물건 이름 (○○ 님)', 둘째 줄 '3명이 골랐어요.' / '나만 골랐어요.' (12-04 피드백)
+    // 첫 줄 물건 이름(가져온 사람 이름은 뺌, 내 물건만 표시), 둘째 줄 '3명이 골랐어요.' / '나만 골랐어요.' (12-04 피드백)
     const note=!w.length?'':w.length===1&&mine?'나만 골랐어요.':`${w.length}명이 골랐어요.`;
-    return `<div class="sh ${mine?'on':''}"><div><b>${esc(t.title)} <span class="who">(${own?'내 물건':esc(given((members[t.owner]||{}).name))+' 님'})</span></b>${note?`<small>${note}</small>`:''}</div>
+    return `<div class="sh ${mine?'on':''}"><div><b>${esc(t.title)}${own?' <span class="who">(내 물건)</span>':''}</b>${note?`<small>${note}</small>`:''}</div>
       ${own?'':`<button data-want="${esc(iid)}">${mine?'골랐어요':'고르기'}</button>`}</div>`};
   $('main').innerHTML=`<h1><em>아나바다 끝</em>내가 받은 물건들</h1>
     ${won.length?`<div class="won">${won.map(([iid,r])=>`<div><span>${esc((items[iid]||{}).title)}</span><span>${r.price}점</span></div>`).join('')}</div>`:'<p class="none">낙찰받은 물건이 없어요.</p>'}
-    ${left.length?`<div class="share"><span class="lbl">남은 물건 나눔</span><p>갖고 싶은 물건을 골라 주세요. 혼자 고르면 바로 내 것, 여럿이 고르면 가위바위보로 정해요.</p>
+    ${left.length?`<div class="share"><h1 class="shh">남은 물건 나눔</h1><p>갖고 싶은 물건을 골라 주세요. 혼자 고르면 바로 내 것, 여럿이 고르면 가위바위보로 정해요.</p>
       <div id="shareList">${left.map(row).join('')}</div></div>`:''}`;
   if($('shareList'))$('shareList').onclick=async ev=>{const b=ev.target.closest('button[data-want]');if(!b)return;
     const iid=b.dataset.want,on=!(wants[iid]||{})[me.id];b.disabled=true;
