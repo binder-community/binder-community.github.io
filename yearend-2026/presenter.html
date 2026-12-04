@@ -125,7 +125,8 @@ body.screen{background:var(--desk);overflow:hidden;display:grid;place-items:cent
 .share{margin-top:4.2cqw;display:grid;grid-template-columns:repeat(var(--cols,2),minmax(0,1fr));grid-template-rows:repeat(var(--rows,1),auto);grid-auto-flow:column;column-gap:4cqw;border-top:.1cqw solid currentColor;align-content:start}
 .share div{display:grid;grid-template-columns:calc(var(--b)*1.7) minmax(0,1fr);align-items:center;align-content:center;padding:calc(var(--b)*var(--pad,.75)) 0;border-bottom:.08cqw solid color-mix(in srgb,var(--ink) 30%,transparent)}
 .ovl.many h2{font-size:3.4cqw}   /* 남은 물건이 25개 넘으면 제목을 줄여 목록 자리를 넓힘 */
-.share span{font-family:var(--f-mono);font-size:calc(var(--b)*.5);opacity:.7;grid-row:1/span 2;align-self:center}   /* 번호를 이름(+신청자) 덩어리 세로 가운데에 (12-04 피드백) */
+.share span{font-family:var(--f-mono);font-size:calc(var(--b)*.5);line-height:1;opacity:.7;grid-row:1;align-self:center}   /* 번호는 물건 이름 줄의 세로 가운데에 맞춤 (12-04 피드백: 번호·글자 어긋남) */
+.share small.nil{visibility:hidden}   /* 신청자 없는 칸도 두 줄 자리를 잡아 옆 칸과 이름 줄 높이가 맞게 */
 .share b{font-weight:900;font-size:var(--b);line-height:1.25;letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}   /* 물건 이름은 한 줄로 (12-04 피드백) */
 .share small{grid-column:2;font-weight:700;font-size:calc(var(--b)*.6);opacity:.8;margin-top:calc(var(--b)*.15)}
 .share small.want{color:var(--red);opacity:1}
@@ -567,7 +568,7 @@ function render(){
   const ov=$('ovl');
   if(S.mode==='auc'&&S.auc.share){
     const u=(S.auc.view||{}).unsold||[];
-    ov.classList.toggle('many',u.length>24);ov.innerHTML=`<div class="lbl">03 · 아나바다</div><h2>남은 물건 모아보기</h2><div class="share" style="${shareGrid(u.length)}">${u.map((t,i)=>{const w=t.want||[],g=S.auc.given||{},got=t.iid in g,now=i===Math.min(S.auc.shareI||0,u.length-1);return `<div class="${now&&!got?'now':''} ${got?(g[t.iid]?'got':'got none'):''}"><span>${String(t.no).padStart(2,'0')}</span><b>${esc(t.title)}</b>${got?(g[t.iid]?`<small class="want">${esc(g[t.iid])} 님 가져감</small>`:''):w.length?`<small class="want">${w.length===1?esc(w[0])+' 님께':'가위바위보 · '+w.map(esc).join(' ')}</small>`:''}</div>`}).join('')}</div>`;ov.hidden=false;fitShare();
+    ov.classList.toggle('many',u.length>24);ov.innerHTML=`<div class="lbl">03 · 아나바다</div><h2>남은 물건 모아보기</h2><div class="share" style="${shareGrid(u.length)}">${u.map((t,i)=>{const w=t.want||[],g=S.auc.given||{},got=t.iid in g,now=i===Math.min(S.auc.shareI||0,u.length-1);return `<div class="${now&&!got?'now':''} ${got?(g[t.iid]?'got':'got none'):''}"><span>${String(t.no).padStart(2,'0')}</span><b>${esc(t.title)}</b>${got?(g[t.iid]?`<small class="want">${esc(g[t.iid])} 님 가져감</small>`:'<small class="nil">&nbsp;</small>'):w.length?`<small class="want">${w.length===1?esc(w[0])+' 님께':'가위바위보 · '+w.map(esc).join(' ')}</small>`:'<small class="nil">&nbsp;</small>'}</div>`}).join('')}</div>`;ov.hidden=false;fitShare();
   }else if(S.mode==='auc'&&S.auc.board){
     const r=Object.entries((S.auc.view||{}).pts||{}).sort((a,b)=>b[1]-a[1]);
     ov.classList.remove('many');ov.innerHTML=`<div class="lbl">03 · 아나바다</div><h2>현재 남은 포인트</h2><div class="rank">${r.map(([n,p],i)=>`<div><span>${String(i+1).padStart(2,'0')}</span><span>${esc(n)}</span><b>${p}</b></div>`).join('')}</div>`;ov.hidden=false;
@@ -749,7 +750,7 @@ document.body.innerHTML=`<div class="ctop">
   <div class="brkbar" id="brkBox"></div>
   <button class="btn" id="fbBtn" aria-pressed="false">피드백</button>
   <button class="btn" id="themeBtn">라이트<span class="key">D</span></button>
-  <span class="ver" title="배포 버전 (KST 시각) — 새로고침 뒤 이 숫자가 바뀌었는지로 새 코드 확인">v2047</span>
+  <span class="ver" title="배포 버전 (KST 시각) — 새로고침 뒤 이 숫자가 바뀌었는지로 새 코드 확인">v2054</span>
   <span class="conn" id="conn"><i></i><span>빔 창 없음</span></span>
   <button class="btn main" id="openScreen">빔 화면 열기</button>
 </div>
