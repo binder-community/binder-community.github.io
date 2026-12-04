@@ -67,7 +67,7 @@ body.screen{background:var(--desk);overflow:hidden;display:grid;place-items:cent
 .end-intro td{border-top:.08cqw solid currentColor;padding:.75cqw 0;vertical-align:top}
 .end-intro td:first-child{width:9cqw;opacity:.7}
 .end-intro td:last-child{text-align:right}
-.end-intro td.names{font-family:var(--f-sans,inherit);font-weight:500;letter-spacing:-.05em;text-align:left;line-height:1.6;word-break:keep-all}
+.end-intro td.names{font-family:var(--f-sans,inherit);font-weight:500;letter-spacing:0;text-align:right;padding-left:3cqw;line-height:1.6;word-break:keep-all}
 .end-intro .ei-after{align-self:stretch;display:flex;flex-direction:column;justify-content:flex-end;border-left:.08cqw solid currentColor;padding-left:3.4cqw;margin-top:2cqw}
 .end-intro .ei-after p{margin:0 0 1.5cqw;text-align:right;font-weight:700;font-size:2cqw;line-height:1.6;letter-spacing:-.02em;word-break:keep-all}
 .end-intro .ei-after p{color:var(--red);font-weight:900}
@@ -128,7 +128,9 @@ body.screen{background:var(--desk);overflow:hidden;display:grid;place-items:cent
 .share span{font-family:var(--f-mono);font-size:calc(var(--b)*.5);opacity:.7}
 .share b{font-weight:900;font-size:var(--b);line-height:1.25;letter-spacing:-.03em;word-break:keep-all}
 .share small{grid-column:2;font-weight:700;font-size:calc(var(--b)*.6);opacity:.8;margin-top:calc(var(--b)*.15)}
-.share small.want{color:var(--red);opacity:1}   /* 폰에서 고른 사람: 1명이면 '○○ 님께', 여럿이면 가위바위보 */
+.share small.want{color:var(--red);opacity:1}
+.share div.now{background:color-mix(in srgb,var(--red) 14%,transparent);margin:0 -1cqw;padding-left:1cqw;padding-right:1cqw}   /* 지금 가위바위보 하는 물건 */
+.share div.got b{opacity:.45}.share div.got small.want{color:inherit;opacity:.7}   /* 폰에서 고른 사람: 1명이면 '○○ 님께', 여럿이면 가위바위보 */
 /* 경매 숫자 줄: 왼쪽 [참여 · 지금 최고 · 낙찰] | 오른쪽 [남은 시간] — 두 칸이 같은 글자 크기·같은 높이 */
 .b-now{display:grid;grid-template-columns:1fr;align-items:end;gap:2cqw;margin-top:auto;padding-top:1.4cqw;border-top:.08cqw solid currentColor}
 .b-lbl{font-family:var(--f-mono);font-weight:600;font-size:1.1cqw;letter-spacing:.14em;opacity:.7}
@@ -286,7 +288,9 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .shc{border-top:1px solid var(--brown);margin-top:10px;overflow:auto}
 .shc>div{display:grid;grid-template-columns:32px 1fr auto;gap:12px;padding:10px 0;border-bottom:1px solid var(--b30);align-items:baseline}
 .shc .n{font-family:var(--f-mono);font-size:12px;opacity:.7}.shc .nm{font-weight:700;font-size:16px}.shc .by{font-size:12px;opacity:.75;display:block;font-weight:500}
-.shc .res{font-size:14px;font-weight:700;text-align:right;opacity:.6}.shc .res.hot{color:var(--red);opacity:1}
+.shc .res{font-size:14px;font-weight:700;text-align:right;opacity:.75}.shc .res.hot{color:var(--red);opacity:1}
+.shc>div[data-shrow]{cursor:pointer}.shc>div.now{background:color-mix(in srgb,var(--red) 12%,transparent)}.shc>div.got .nm{opacity:.5}
+.shnow{border:1.5px solid var(--brown);padding:14px 16px;margin:12px 0 4px}.shnow .nm{font-weight:900;font-size:22px}.shnow .by{font-size:13px;opacity:.75;margin-left:8px;font-weight:500}
 .it.pass{opacity:.5}
 .it.now{background:var(--r15)}
 .it.now .res{color:var(--red);font-weight:600}
@@ -559,7 +563,7 @@ function render(){
   const ov=$('ovl');
   if(S.mode==='auc'&&S.auc.share){
     const u=(S.auc.view||{}).unsold||[];
-    ov.classList.toggle('many',u.length>24);ov.innerHTML=`<div class="lbl">03 · 아나바다</div><h2>남은 물건 모아보기</h2><div class="a-owner">다시 한 번 얻은 기회</div><div class="share" style="${shareGrid(u.length)}">${u.map(t=>{const w=t.want||[];return `<div><span>${String(t.no).padStart(2,'0')}</span><b>${esc(t.title)}</b><small>${esc(t.owner)}</small>${w.length?`<small class="want">${w.length===1?esc(w[0])+' 님께':'가위바위보 · '+w.map(esc).join(' ')}</small>`:''}</div>`}).join('')}</div>`;ov.hidden=false;fitShare();
+    ov.classList.toggle('many',u.length>24);ov.innerHTML=`<div class="lbl">03 · 아나바다</div><h2>남은 물건 모아보기</h2><div class="share" style="${shareGrid(u.length)}">${u.map((t,i)=>{const w=t.want||[],g=S.auc.given||{},got=t.iid in g,now=i===Math.min(S.auc.shareI||0,u.length-1);return `<div class="${now&&!got?'now':''} ${got?'got':''}"><span>${String(t.no).padStart(2,'0')}</span><b>${esc(t.title)}</b>${got?`<small class="want">${g[t.iid]?esc(g[t.iid])+' 님 가져감':'나눔 없음'}</small>`:w.length?`<small class="want">${w.length===1?esc(w[0])+' 님께':'가위바위보 · '+w.map(esc).join(' ')}</small>`:''}</div>`}).join('')}</div>`;ov.hidden=false;fitShare();
   }else if(S.mode==='auc'&&S.auc.board){
     const r=Object.entries((S.auc.view||{}).pts||{}).sort((a,b)=>b[1]-a[1]);
     ov.classList.remove('many');ov.innerHTML=`<div class="lbl">03 · 아나바다</div><h2>현재 남은 포인트</h2><div class="rank">${r.map(([n,p],i)=>`<div><span>${String(i+1).padStart(2,'0')}</span><span>${esc(n)}</span><b>${p}</b></div>`).join('')}</div>`;ov.hidden=false;
@@ -797,6 +801,7 @@ function progDone(id){const i=PROGS.indexOf(id);if(i!==S.prog.cur)return;
   const t=now();S.prog.done[i]=t;S.prog.cur=i+1;
   if(i===0)S.kw.t0sec=t+GAP[0]*1000;
   if(i===1)S.auc.t0sec=t+GAP[1]*1000;
+  if(i===2&&window.closePhones)window.closePhones();   // 03 경매 완료: 멤버 폰 페이지 닫기 (12-04)
   allOpen=false;setMode(nextMode)}   // 버튼 이름대로 다음 순서 화면으로 바로 넘어감 (12-04 피드백)
 document.addEventListener('click',e=>{const b=e.target.closest('[data-done]');if(b)progDone(b.dataset.done)});
 // 빔 미리보기: 다시 그릴 때마다 새로 만들면 매번 새로 불러오므로, 하나만 만들어 두고 자리(.mini-slot) 위로 옮겨 놓는다
@@ -1013,7 +1018,7 @@ function aucSync(){
     live:L?{price:L.price||0,leader:L.leader?nameOf(L.leader):'',ts:L.ts||0}:null,
     result:r?(r.winner?{winner:nameOf(r.winner),price:r.price}:{pass:true}):null,
     pts:Object.fromEntries(Object.values(C.members).map(m=>[m.name,m.remaining])),
-    unsold:list.map((t,i)=>({no:i+1,title:t.title,owner:nameOf(t.owner),r:C.results[t.iid],want:Object.keys(C.wants[t.iid]||{}).filter(mid=>C.wants[t.iid][mid]).map(nameOf)})).filter(t=>t.r&&!t.r.winner).map(({no,title,owner,want})=>({no,title,owner,want})),
+    unsold:list.map((t,i)=>({iid:t.iid,no:i+1,title:t.title,owner:nameOf(t.owner),r:C.results[t.iid],want:Object.keys(C.wants[t.iid]||{}).filter(mid=>C.wants[t.iid][mid]).map(nameOf)})).filter(t=>t.r&&!t.r.winner).map(({iid,no,title,owner,want})=>({iid,no,title,owner,want})),
     reg:{closed:!!C.reg.closed,count:allItems().length,people:owners.size}};
   commit(true);
 }
@@ -1152,10 +1157,28 @@ function renderAuc(){
   renderAuc.lastI=a.i;
   tickAuc();
 }
-// 남은 물건 나눔을 진행판에서도 확인: 빔과 같은 목록 + 폰에서 고른 사람 (12-04 피드백)
-function shareConsoleHTML(){const u=(S.auc.view||{}).unsold||[];
-  return `<div class="lbl">남은 물건 나눔 · ${u.length}개 <span style="opacity:.7">— 빔에 띄운 화면과 같아요. 폰에서 고르면 바로 바뀌어요</span></div>
-    <div class="shc">${u.map(t=>{const w=t.want||[];return `<div><span class="n">${String(t.no).padStart(2,'0')}</span><span class="nm">${esc(t.title)}<span class="by">${esc(t.owner)}</span></span><span class="res ${w.length?'hot':''}">${!w.length?'아직 없음':w.length===1?esc(w[0])+' 님께':'가위바위보 · '+w.map(esc).join(' ')}</span></div>`}).join('')||'<p class="hint">남은 물건이 없어요</p>'}</div>`}
+// 남은 물건 나눔 (12-04): 유찰 목록 + 폰에서 신청한 사람(실시간) → 순서대로 가위바위보 → 가져간 사람 기록 → 마무리로
+// 기록은 S.auc.given[iid] = 이름('' 은 아무도 안 가져감), 지금 차례는 S.auc.shareI. 빔에도 같이 보임
+window.closePhones=async()=>{try{aucConnect();await DB.update({'state/closed':true})}catch(e){console.warn('폰 페이지 닫기 실패',e);alert('폰 페이지를 닫지 못했어요. 연결을 확인해 주세요.')}};
+function shareConsoleHTML(){const a=S.auc,u=(a.view||{}).unsold||[],g=a.given||{},done=u.filter(t=>t.iid in g).length;
+  const cur=Math.min(a.shareI||0,Math.max(0,u.length-1)),t=u[cur];
+  const pick=t?(()=>{const w=t.want||[],got=t.iid in g;
+    return `<div class="shnow"><div class="lbl">지금 차례 · ${String(t.no).padStart(2,'0')}</div><div class="nm">${esc(t.title)}<span class="by">${esc(t.owner)}</span></div>
+      <div class="hint" style="margin:6px 0 10px">${!w.length?'신청한 사람이 없어요':w.length===1?'혼자 신청했어요. 바로 가져가요':`${w.length}명 가위바위보 → 이긴 사람을 눌러 주세요`}</div>
+      <div class="row">${w.map(n=>`<button class="btn ${g[t.iid]===n?'main':'hot'}" data-give="${esc(n)}">${esc(n)} 가져감</button>`).join('')}<button class="btn ${got&&!g[t.iid]?'main':''}" data-give="">아무도 안 가져감</button>${got?'<button class="btn" data-ungive="1">기록 지우기</button>':''}</div>
+      <div class="row" style="margin-top:10px"><button class="btn" data-shi="-1">← 이전 물건</button><button class="btn main" data-shi="1">다음 물건 →</button></div></div>`})():'';
+  return `<div class="lbl">남은 물건 나눔 · ${u.length}개 중 ${done}개 끝 <span style="opacity:.7">— 신청한 사람은 폰에서 고르는 대로 바로 바뀌어요</span></div>
+    ${pick}
+    <div class="shc">${u.map((t,i)=>{const w=t.want||[],got=t.iid in g;return `<div class="${i===cur?'now':''} ${got?'got':''}" data-shrow="${i}"><span class="n">${String(t.no).padStart(2,'0')}</span><span class="nm">${esc(t.title)}<span class="by">${esc(t.owner)}</span></span><span class="res ${got&&g[t.iid]?'hot':''}">${got?(g[t.iid]?'가져감 · '+esc(g[t.iid]):'아무도 안 가져감'):!w.length?'신청 없음':w.length===1?esc(w[0]):'가위바위보 · '+w.map(esc).join(' ')}</span></div>`}).join('')||'<p class="hint">남은 물건이 없어요</p>'}</div>
+    <div class="row" style="margin-top:16px"><button class="btn hot" data-done="auc">03 경매 완료 → 마무리로 넘어가기</button></div>
+    <p class="hint">누르면 멤버들의 폰 페이지가 닫히고, 진행판과 빔이 마무리 화면으로 바뀌어요.</p>`}
+$('P-auc').addEventListener('click',e=>{const a=S.auc;if(!a.share)return;const u=(a.view||{}).unsold||[];
+  const r=e.target.closest('[data-shrow]'),gv=e.target.closest('[data-give]'),sh=e.target.closest('[data-shi]'),ug=e.target.closest('[data-ungive]');
+  const cur=Math.min(a.shareI||0,Math.max(0,u.length-1)),t=u[cur];
+  if(r){a.shareI=+r.dataset.shrow;commit();renderAuc()}
+  else if(gv&&t){a.given=a.given||{};a.given[t.iid]=gv.dataset.give;if(cur<u.length-1)a.shareI=cur+1;commit();renderAuc()}   // 기록하면 다음 물건으로
+  else if(ug&&t){delete (a.given||{})[t.iid];commit();renderAuc()}
+  else if(sh){a.shareI=Math.max(0,Math.min(u.length-1,cur+ +sh.dataset.shi));commit();renderAuc()}});
 $('P-auc').addEventListener('click',async e=>{const row=e.target.closest('.it');const a=S.auc;aucErr='';
   try{
     if(row){const i=+row.dataset.i,list=order();if(i!==a.i||a.idle){a.idle=false;a.i=i;a.phase=C.results[list[i].iid]?2:0;a.chg=null;if(a.phase===2)await DB.update({state:{phase:'reveal',item:list[i].iid,endsAt:0}});else await aucState();aucSync()}return}

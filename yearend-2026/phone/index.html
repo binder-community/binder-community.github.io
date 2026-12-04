@@ -204,6 +204,7 @@ function watchMyPhotos(){
 
 /* ═══ 화면 고르기: 시간(데이터 상태)에 따라 저절로 바뀜 ═══ */
 function route(){
+  if(state.closed)return 'bye';   // 진행판에서 03 경매 '완료'를 누르면 모든 폰 페이지를 닫음 (12-04)
   if(!loggedIn)return pick?'code':'name';
   if(!reg.closed)return edit||!myItems().length?'form':'list';
   if(['describe','live','reveal','break'].includes(state.phase))return 'auc';
@@ -220,13 +221,15 @@ function paint(){
   const v=route();
   // 배지: 등록 중엔 올린 개수, 그 뒤엔 남은 점수 (이름은 넣지 않음)
   const b=$('badge'),m=me&&members[me.id];
-  b.hidden=!loggedIn||!m;
-  $('out').hidden=!loggedIn||!(v==='form'||v==='list');   // 마감 뒤부터는 이름 바꾸기 없음 (12-04)
+  b.hidden=!loggedIn||!m||v==='bye';
+  $('out').hidden=v==='bye'||!loggedIn||!(v==='form'||v==='list');   // 마감 뒤부터는 이름 바꾸기 없음 (12-04)
   if(!b.hidden)b.textContent=v==='form'||v==='list'?`올린 물건 ${myItems().length}/3`:`남은 포인트 ${m.remaining}점`;
   if(v==='form'){if(shown!=='form'){if(!edit)edit=newEdit();drawForm();shown='form'}return}
   shown=v;
-  ({name:drawName,code:drawCode,list:drawList,closed:drawClosed,auc:drawAuc,done:drawDone})[v]();
+  ({name:drawName,code:drawCode,list:drawList,closed:drawClosed,auc:drawAuc,done:drawDone,bye:drawBye})[v]();
 }
+
+function drawBye(){$('main').innerHTML=`<h1><em>아나바다 끝</em>오늘 함께해 주셔서<br>고맙습니다.</h1><p class="lead">이 페이지는 닫혔어요.</p>`}
 
 /* ═══ 이름 · 코드 ═══ */
 function drawName(){
