@@ -389,6 +389,9 @@ const kwSecs=k=>{if(k.t0==null)return 0;const end=k.pausedAt??now();return (end-
 const booksHTML=(sl,i)=>`<div class="bks"><small>${String(i+1).padStart(2,'0')} / ${String(TALK_SLIDES.length).padStart(2,'0')}</small><h2>${esc(sl.title||'')}</h2><ol>${sl.books.map(b=>`<li class="bk"><b>${b.m}월</b><img src="slides/talk/${esc(b.src)}" alt="${esc(b.t)}"></li>`).join('')}</ol></div>`;
 const remainOf=(t0,allot)=>t0==null?allot:Math.min(allot,allot-(now()-t0)/1000);   // 아직 시작 전(시작 시각이 앞으로)이면 배정 시간 그대로
 // 순서와 그 사이 쉬는 시간(초): 발표 끝 → 15분 식사 → 키워드, 키워드 끝 → 10분 예고·사진 → 경매
+// 마지막으로 올린 뒤 낙찰까지 기다리는 시간. 빔 창·미리보기도 쓰므로 진행자 화면 블록 밖(맨 위)에 둬야 함 —
+// 블록 안에 두면 빔 창에는 없는 함수가 돼서 입찰 화면이 멈췄음 (12-04). 빔 창엔 DB 가 없으니 10초
+function HAMMER_WAIT(){try{return DB?DB.HAMMER_MS:10000}catch(e){return 10000}}
 const PROGS=['talk','kw','auc'],PROG_NAME=['01 발표','02 나의 키워드','03 아나바다 포인트 경매'],GAP=[15*60,10*60];
 const progT0=id=>id==='talk'?S.talk.t0:id==='kw'?S.kw.t0sec:S.auc.t0sec;
 // 발표 다음 순서(02 키워드)가 시작하는 시각 — 오늘 날짜의 이 시각까지 남은 시간을 보여준다
@@ -904,7 +907,6 @@ function tickKw(){const k=S.kw,c=$('kwClock');if(!c)return;c.textContent=k.cur<0
 const AUC_LOCAL=/[?&]local\b/.test(location.search);
 let DB=null,aucAdmin=false,aucErr='';
 // 빔 창은 데이터에 직접 붙지 않으니(진행자 화면이 넘겨줌) 낙찰 대기 시간을 따로 알아야 함 — phone/db.js HAMMER_MS 와 같은 값
-function HAMMER_WAIT(){try{return DB?DB.HAMMER_MS:10000}catch(e){return 10000}}   // DB 가 아직 선언 전이어도 안전하게
 const C={items:{},members:{},results:{},reg:{},joins:{},live:null,photo:'',wants:{}};   // 데이터 사본
 let offCur=[],watchedItem=null,lastBids={},finalizing=false;
 const PH=['describe','live','reveal'];
