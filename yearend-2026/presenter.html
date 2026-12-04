@@ -619,7 +619,7 @@ function render(){applySched();
     ov.classList.remove('many');ov.innerHTML=`<div class="lbl">03 · 아나바다</div><h2>물건 등록</h2>
       <div class="rg-body"><div class="rg-num"><div class="rg-big">${finN}<span>명 완료 / ${rg.total||'–'}명</span></div>
         <div class="rg-meta"><span>물건 ${rg.count}개</span></div></div>
-        <div class="rg-qr"><div class="qr">${$('qr').innerHTML}</div><div class="lbl">폰 카메라로 찍어서 올려 주세요</div></div></div>`;ov.hidden=false;
+        <div class="rg-qr"><div class="qr">${$('qr').innerHTML}</div></div></div>`;ov.hidden=false;
   }else if(S.mode==='auc'&&S.auc.share){
     const u=(S.auc.view||{}).unsold||[];
     ov.classList.toggle('many',u.length>24);ov.innerHTML=`<div class="lbl">03 · 아나바다</div><h2>남은 물건 모아보기</h2><div class="share" style="${shareGrid(u.length)}">${u.map((t,i)=>{const w=t.want||[],g=S.auc.given||{},got=t.iid in g,now=i===Math.min(S.auc.shareI||0,u.length-1);return `<div class="${now&&!got?'now':''} ${got?(g[t.iid]?'got':'got none'):''}"><span>${String(t.no).padStart(2,'0')}</span><b>${esc(t.title)}</b>${got?(g[t.iid]?`<small class="want">${esc(given(g[t.iid]))} 님 가져감</small>`:'<small class="nil">&nbsp;</small>'):w.length?`<small class="want">${w.length===1?esc(given(w[0]))+' 님께':'가위바위보 · '+w.map(esc).join(' ')}</small>`:'<small class="nil">&nbsp;</small>'}</div>`}).join('')}</div>`;ov.hidden=false;fitShare();
@@ -828,7 +828,7 @@ document.body.innerHTML=`<div class="ctop">
   <button class="btn" id="fbBtn" aria-pressed="false">피드백</button>
   <button class="btn" id="themeBtn">라이트<span class="key">D</span></button>
   <span class="ver" id="cloudSt" title="진행판 상태(메모·체크·진행 단계)를 파이어베이스에 같이 저장하는지 — 켜져 있어야 다른 컴퓨터에서 열어도 같은 상태">저장: 이 컴퓨터만</span>
-  <span class="ver" title="배포 버전 (KST 시각) — 새로고침 뒤 이 숫자가 바뀌었는지로 새 코드 확인">v0159</span>
+  <span class="ver" title="배포 버전 (KST 시각) — 새로고침 뒤 이 숫자가 바뀌었는지로 새 코드 확인">v0200</span>
   <span class="conn" id="conn"><i></i><span>빔 창 없음</span></span>
   <button class="btn main" id="openScreen">빔 화면 열기</button>
 </div>
