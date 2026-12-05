@@ -53,6 +53,9 @@ h1.up{margin-top:-22px}   /* 등록 화면은 사진·입력칸이 길어서 제
 .crop-frame{width:176px;background:var(--card);border:1px solid var(--brown);padding:8px 8px 30px}
 .crop-img{aspect-ratio:4/5;background:var(--b12) center/cover no-repeat;touch-action:none;cursor:grab}
 .crop-hint{font-size:12px;color:var(--faint)}
+.attach.crop{flex-direction:row;align-items:flex-end;gap:18px;margin-top:0;cursor:default}   /* 사진이 있으면 사진 칸 = 위치 맞추기 칸 (12-05: 같은 사진이 두 번 나와 화면이 길어짐) */
+.attach.crop .side{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding-bottom:30px}
+.attach.crop .l{text-decoration:underline;text-underline-offset:4px;padding:0}
 /* 밑줄 입력칸 */
 .fields{display:flex;flex-direction:column;margin-top:10px}
 .field{padding:20px 0 14px;border-bottom:1px solid var(--b30)}
@@ -66,7 +69,18 @@ h1.up{margin-top:-22px}   /* 등록 화면은 사진·입력칸이 길어서 제
 .submit.fill{background:var(--brown);color:var(--paper)}
 .submit.big{font-size:20px;padding:22px}
 .submit[disabled]{opacity:.4;cursor:default}
-.fields + .submit,.crop + .fields + .submit{margin-top:30px}
+.fields + .submit{margin-top:30px}
+/* 키 작은 폰: 등록 화면을 스크롤 없이 한 화면에 — 간격만 줄이고 글자 크기는 그대로 (12-05) */
+@media (max-height:760px){
+  body{padding-top:max(16px,env(safe-area-inset-top));padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+  .top{margin-bottom:28px}
+  h1{margin-bottom:24px}
+  h1.up{margin-top:-14px}
+  .attach{padding:12px 0}
+  .field{padding:14px 0 10px}
+  .fields + .submit{margin-top:20px}
+  #out{margin-top:18px}
+}
 
 /* 내 물건 액자 */
 .mine{display:grid;grid-template-columns:1fr 1fr;gap:18px 14px;margin-bottom:32px}
@@ -99,8 +113,8 @@ h1.up{margin-top:-22px}   /* 등록 화면은 사진·입력칸이 길어서 제
 
 /* 경매 */
 /* 소개 중: 내 점수·참여 수는 빼고(점수는 위 배지, 참여 수는 빔에 나옴) 안내 한 줄 + 버튼 (12-04) */
-.joinhint{margin-top:auto;font-size:15px;line-height:1.5;color:var(--brown);word-break:keep-all;text-align:center}
-.joinhint + .submit{margin-top:12px}
+.joinhint{margin-top:auto;font-size:13px;line-height:1.5;color:var(--faint);word-break:keep-all;text-align:center}
+.joinhint + .submit{margin-top:8px}
 .rcpt{margin-top:auto;font-family:var(--f-mono);border-bottom:1.5px dashed var(--brown);padding:0 0 10px}
 .rcpt>div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:16px;line-height:2.1;color:var(--brown);font-weight:600}
 .rcpt b{font-weight:600;color:var(--overprint);text-align:right}
@@ -275,10 +289,11 @@ function drawForm(){
   const e=edit;if(!e){edit=null;shown='';paint();return}
   const has=!!e.photo,canCancel=myItems().length>0;
   $('main').innerHTML=`<h1 class="up">아나바다에 낼 물건을<br>올려 주세요.</h1>
-    <div class="attach ${has?'has':''}" id="attach" role="button" tabindex="0">
-      <div class="thumb"><div class="ph" id="thumb" style="${bg(e.photo,e.pos)}">${has?'':'+'}</div></div>
-      <div class="l">${has?'사진 바꾸기':'사진 찍기'}</div></div>
-    <div class="crop" id="crop" ${has?'':'hidden'}><div class="crop-frame"><div class="crop-img" id="cropImg" style="${bg(e.photo,e.pos)}"></div></div><div class="crop-hint">끌어서 위치 조정</div></div>
+    ${has?`<div class="attach has crop" id="crop">
+      <div class="crop-frame"><div class="crop-img" id="cropImg" style="${bg(e.photo,e.pos)}"></div></div>
+      <div class="side"><button class="l" id="attach">사진 바꾸기</button><div class="crop-hint">사진을 끌어서<br>보일 부분을 맞춰요</div></div></div>`
+    :`<div class="attach" id="attach" role="button" tabindex="0">
+      <div class="thumb"><div class="ph">+</div></div><div class="l">사진 찍기</div></div>`}
     <div class="fields">
       <div class="field"><label for="inTitle">물건 이름 <span class="count" id="cTitle">0 / 20</span></label><input id="inTitle" maxlength="20" autocomplete="off" value="${esc(e.title)}"></div>
       <div class="field"><label for="inDesc">한 줄 소개 <span class="count" id="cDesc">0 / 40</span></label><input id="inDesc" maxlength="40" autocomplete="off" value="${esc(e.desc)}"></div>
@@ -294,7 +309,12 @@ function drawForm(){
   if(canCancel)$('cancel').onclick=()=>{edit=null;shown='';clearDraft();paint()};
   $('save').onclick=saveItem;
   dragPos($('cropImg'),e);
+  fitForm();
 }
+// 사진 위치 맞추는 칸을 남는 높이만큼만 크게 — 기기 화면이 작아도 '올리기'까지 스크롤 없이 보이게 (12-05)
+function fitForm(){const f=document.querySelector('.crop-frame');if(!f||!$('crop'))return;
+  f.style.width='';const over=document.documentElement.scrollHeight-innerHeight;
+  if(over>0)f.style.width=Math.max(104,f.getBoundingClientRect().width-over/1.25-2)+'px'}
 $('file').onchange=async()=>{
   const f=$('file').files[0];$('file').value='';if(!f||!edit)return;
   try{edit.photo=await compress(f);edit.pos='50% 50%';edit.photoChanged=true;saveDraft();drawForm()}
@@ -324,7 +344,7 @@ function dragPos(el,e){
     const ox=img.naturalWidth*k-W,oy=img.naturalHeight*k-H;
     const cl=v=>Math.max(0,Math.min(100,v));
     const x=ox>0?cl(start.px-(ev.clientX-start.x)/ox*100):50,y=oy>0?cl(start.py-(ev.clientY-start.y)/oy*100):50;
-    e.pos=x.toFixed(1)+'% '+y.toFixed(1)+'%';el.style.backgroundPosition=e.pos;$('thumb').style.backgroundPosition=e.pos};
+    e.pos=x.toFixed(1)+'% '+y.toFixed(1)+'%';el.style.backgroundPosition=e.pos};
   el.onpointerup=el.onpointercancel=()=>{if(start)saveDraft();start=null};
 }
 async function saveItem(){
@@ -379,9 +399,9 @@ function drawAuc(){
   let h='';
   if(state.phase==='break')h=`<h1>쉬는 시간</h1>`;
   else if(state.phase==='describe'){
-    if(mine)h=`<h1><em>${no}</em>${esc(t.title)}</h1>${photo('내 물건')}<p class="joinhint ghost" aria-hidden="true">소개를 듣는 동안 아나바다에 참여하고 싶은 분들은<br>아래 버튼을 눌러주세요.</p><button class="submit ghost" tabindex="-1" aria-hidden="true" disabled>참여하기</button>`;
+    if(mine)h=`<h1><em>${no}</em>${esc(t.title)}</h1>${photo('내 물건')}<p class="joinhint ghost" aria-hidden="true">아나바다에 참여하고 싶은 분들은 아래 버튼을 눌러주세요.</p><button class="submit ghost" tabindex="-1" aria-hidden="true" disabled>참여하기</button>`;
     else h=`<h1><em>${no}</em>${esc(t.title)}</h1>${photo(given((members[t.owner]||{}).name)+' 님의 물건')}
-      <p class="joinhint">소개를 듣는 동안 아나바다에 참여하고 싶은 분들은<br>아래 버튼을 눌러주세요.</p>
+      <p class="joinhint">아나바다에 참여하고 싶은 분들은 아래 버튼을 눌러주세요.</p>
       <button class="submit ${joined?'':'fill'}" id="join" ${!joined&&(m.remaining??0)<1?'disabled':''}>${joined?'참여 취소':'<span class="blink">참여하기</span>'}</button>`;
   }
   // 낙찰 뒤(reveal)에도 입찰 화면 그대로 — 올리기 단추와 남은 시간만 빠짐. 결과는 앞 화면에서 (12-04)
@@ -446,13 +466,13 @@ function drawDone(){
   const won=Object.entries(results).filter(([,r])=>r&&r.winner===me.id);
   const left=ordered().map(([iid])=>iid).filter(iid=>results[iid]&&!results[iid].winner);
   const row=iid=>{const t=items[iid]||{},w=Object.keys(wants[iid]||{}).filter(mid=>wants[iid][mid]),mine=w.includes(me.id),own=t.owner===me.id;
-    // 첫 줄 물건 이름(가져온 사람 이름은 뺌, 내 물건만 표시), 둘째 줄 '3명이 골랐어요.' / '나만 골랐어요.' (12-04 피드백)
-    const note=!w.length?'':w.length===1&&mine?'나만 골랐어요.':`${w.length}명이 골랐어요.`;
+    // 첫 줄 물건 이름(가져온 사람 이름은 뺌, 내 물건만 표시), 둘째 줄 '2명 참여 중' (12-05 피드백)
+    const note=w.length?`${w.length}명 참여 중`:'';   // '참여 중' 띄어 씀 — '중'은 의존 명사 (12-05)
     return `<div class="sh ${mine?'on':''}"><div><b>${esc(t.title)}${own?' <span class="who">(내 물건)</span>':''}</b>${note?`<small>${note}</small>`:''}</div>
       ${own?'':`<button data-want="${esc(iid)}">${mine?'골랐어요':'고르기'}</button>`}</div>`};
   $('main').innerHTML=`<h1><em>아나바다 끝</em>내가 받은 물건들</h1>
     ${won.length?`<div class="won">${won.map(([iid,r])=>`<div><span>${esc((items[iid]||{}).title)}</span><span>${r.price}점</span></div>`).join('')}</div>`:'<p class="none">낙찰받은 물건이 없어요.</p>'}
-    ${left.length?`<div class="share"><h1 class="shh">남은 물건 나눔</h1><p>갖고 싶은 물건을 골라 주세요. 혼자 고르면 바로 내 것, 여럿이 고르면 가위바위보로 정해요.</p>
+    ${left.length?`<div class="share"><h1 class="shh">남은 물건 나눔</h1><p>갖고 싶은 물건을 골라 주세요. 여러 명이 참여했다면 가위바위보로 정해요.</p>
       <div id="shareList">${left.map(row).join('')}</div></div>`:''}`;
   if($('shareList'))$('shareList').onclick=async ev=>{const b=ev.target.closest('button[data-want]');if(!b)return;
     const iid=b.dataset.want,on=!(wants[iid]||{})[me.id];b.disabled=true;
