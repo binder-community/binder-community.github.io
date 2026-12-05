@@ -128,6 +128,7 @@ body.screen{background:var(--desk) var(--grain);overflow:hidden;display:grid;pla
 .a-main{display:flex;flex-direction:column;min-width:0;position:relative}
 .a-name{font-weight:900;font-size:6cqw;line-height:1.05;letter-spacing:-.045em;margin-top:-.9cqw;word-break:keep-all;text-wrap:balance}   /* 글자 윗선을 사진 윗선에 맞춤 */
 .a-owner{font-weight:700;font-size:1.8cqw;margin-top:1.2cqw}
+.a-rec{display:flex;gap:1cqw;align-items:baseline;font-weight:700;font-size:1.6cqw;line-height:1.4;margin-top:.6cqw;word-break:keep-all;opacity:.8}.a-rec span{font-family:var(--f-mono);font-size:1.1cqw;letter-spacing:.1em;flex:none}   /* 누구에게 추천하는지 (12-05) */
 .a-phase{margin-top:auto;font-family:var(--f-mono);font-weight:600;font-size:1.3cqw;letter-spacing:.14em;display:flex;gap:1.6cqw;border-bottom:.08cqw solid currentColor;padding-bottom:.8cqw}
 .a-phase span{opacity:.4}.a-phase span.on{opacity:1;box-shadow:inset 0 -.25cqw 0 currentColor}
 .a-clock{font-family:var(--f-mono);font-weight:600;font-size:9cqw;letter-spacing:-.05em;line-height:1;margin-top:1.2cqw}
@@ -715,7 +716,7 @@ function tick(){
       if(r&&r.pass)body=`<span class="stamp pass">유찰</span>`;
       else if(r)body=`<div class="b-now">${cell('최종 포인트',`<div class="b-val red">${r.price}<span>점</span><span class="b-who">${esc(r.winner)}</span></div>`)}</div><div class="b-people"></div><span class="stamp">낙찰</span>`;
     }
-    const html=`<div class="a-no"><span>${String(c.no).padStart(2,'0')} / ${v.n}</span><span>아나바다 포인트 경매</span></div><div class="a-photo" ${c.photo?`style="background-image:url('${c.photo}');background-position:${c.pos||'50% 50%'}"`:''}>${c.photo?'':'물건 사진'}</div><div class="a-main"><div class="a-name">${esc(c.title||'')}</div><div class="a-owner">${esc(given(c.owner))} 님의 물건</div>${body}</div>`;
+    const html=`<div class="a-no"><span>${String(c.no).padStart(2,'0')} / ${v.n}</span><span>아나바다 포인트 경매</span></div><div class="a-photo" ${c.photo?`style="background-image:url('${c.photo}');background-position:${c.pos||'50% 50%'}"`:''}>${c.photo?'':'물건 사진'}</div><div class="a-main"><div class="a-name">${esc(c.title||'')}</div><div class="a-owner">${esc(given(c.owner))} 님의 물건</div>${c.desc?`<div class="a-rec"><span>추천</span>${esc(c.desc)}</div>`:''}${body}</div>`;
     // 그린 글을 따로 기억해 두고 비교한다. 화면의 innerHTML 과 비교하면, 글자 크기 맞춤·도장 움직임이 붙인 속성 때문에 늘 달라 보여서
     // 매번 다시 그려지고(도장이 여러 번 찍히던 까닭), 그때마다 움직임이 처음부터 다시 시작됨
     if($('L-auc').dataset.html!==html){$('L-auc').innerHTML=html;$('L-auc').dataset.html=html;fitAucName()}
@@ -874,7 +875,7 @@ document.body.innerHTML=`<div class="ctop">
   <button class="btn" id="fbBtn" aria-pressed="false">피드백</button>
   <button class="btn" id="themeBtn">라이트<span class="key">D</span></button>
   <span class="ver" id="cloudSt" title="진행판 상태(메모·체크·진행 단계)를 파이어베이스에 같이 저장하는지 — 켜져 있어야 다른 컴퓨터에서 열어도 같은 상태">저장: 이 컴퓨터만</span>
-  <span class="ver" title="배포 버전 (KST 시각) — 새로고침 뒤 이 숫자가 바뀌었는지로 새 코드 확인">v1104</span>
+  <span class="ver" title="배포 버전 (KST 시각) — 새로고침 뒤 이 숫자가 바뀌었는지로 새 코드 확인">v1108</span>
   <span class="conn" id="conn"><i></i><span>빔 창 없음</span></span>
   <button class="btn main" id="openScreen">빔 화면 열기</button>
 </div>
@@ -1191,7 +1192,7 @@ function aucSync(){
   const r=cur&&C.results[cur.iid],L=C.live;
   const owners=new Set(allItems().map(t=>t.owner));
   a.view={n:list.length,skew:DB.now()-Date.now(),
-    cur:cur?{iid:cur.iid,no:a.i+1,title:cur.title,owner:nameOf(cur.owner),photo:C.photo,pos:cur.pos||''}:null,
+    cur:cur?{iid:cur.iid,no:a.i+1,title:cur.title,owner:nameOf(cur.owner),desc:cur.desc||'',photo:C.photo,pos:cur.pos||''}:null,
     // 쉬는 시간에 빔에 띄울 다음 물건: 지금 물건이 이미 끝났으면(공개 단계) 그다음 것
     next:(n=>n?{no:list.indexOf(n)+1,title:n.title,owner:nameOf(n.owner)}:null)(cur&&(a.phase===2||C.results[cur.iid])?list[a.i+1]:cur),
     joins:joinedIds(cur).map(mid=>({name:nameOf(mid),bid:lastBids[mid]||0,lead:!!(L&&L.leader===mid)})),
