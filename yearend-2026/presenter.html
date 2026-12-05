@@ -274,7 +274,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .nrow b{font-family:var(--f-mono);font-size:22px;color:var(--brown)}
 .nrow strong{font-weight:900;font-size:22px}
 /* 발표 패널 */
-.p-talk{grid-template-columns:1fr 340px;grid-template-rows:1fr 84px}
+.p-talk{grid-template-columns:1fr minmax(340px,40%);grid-template-rows:1fr 84px}
 .p-talk .slidebox{padding:18px;display:flex;flex-direction:column;justify-content:center;min-height:0}
 .p-talk .cur{aspect-ratio:16/9;max-height:calc(100% - 50px);background:#000;position:relative;overflow:hidden;align-self:center;width:100%}
 .p-talk .cur img,.p-talk .nx img{width:100%;height:100%;object-fit:contain;display:block}
@@ -877,7 +877,7 @@ document.body.innerHTML=`<div class="ctop">
   <button class="btn" id="fbBtn" aria-pressed="false">피드백</button>
   <button class="btn" id="themeBtn">라이트<span class="key">D</span></button>
   <span class="ver" id="cloudSt" title="진행판 상태(메모·체크·진행 단계)를 파이어베이스에 같이 저장하는지 — 켜져 있어야 다른 컴퓨터에서 열어도 같은 상태">저장: 이 컴퓨터만</span>
-  <span class="ver" title="배포 버전 (KST 시각) — 새로고침 뒤 이 숫자가 바뀌었는지로 새 코드 확인">v1125</span>
+  <span class="ver" title="배포 버전 (KST 시각) — 새로고침 뒤 이 숫자가 바뀌었는지로 새 코드 확인">v1805</span>
   <span class="conn" id="conn"><i></i><span>빔 창 없음</span></span>
   <button class="btn main" id="openScreen">빔 화면 열기</button>
 </div>
