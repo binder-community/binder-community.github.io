@@ -63,6 +63,7 @@ h1.up{margin-top:-22px}   /* 등록 화면은 사진·입력칸이 길어서 제
 .field label{display:block;font-family:var(--f-mono);font-weight:600;font-size:11px;letter-spacing:.14em;color:var(--faint);margin-bottom:8px}
 .field .count{float:right;letter-spacing:.04em;font-weight:400}
 .field input{width:100%;border:0;background:transparent;color:var(--overprint);font:inherit;font-size:16px;padding:0;outline:none}
+.sfx{display:flex;align-items:baseline;gap:8px}.sfx span{flex:none;font-size:16px;color:var(--brown);font-weight:700}   /* '○○한 사람' — 뒤의 '사람'은 고정 (12-05) */
 
 /* 단추: 맨 아래(엄지 닿는 곳) */
 .submit{margin-top:auto;width:100%;padding:16px;border:1.5px solid var(--brown);background:transparent;color:var(--brown);font-weight:900;font-size:16px;letter-spacing:.04em;text-align:center}
@@ -297,7 +298,7 @@ function drawForm(){
       <div class="thumb"><div class="ph">+</div></div><div class="l">사진 찍기</div></div>`}
     <div class="fields">
       <div class="field"><label for="inTitle">물건 이름 <span class="count" id="cTitle">0 / 20</span></label><input id="inTitle" maxlength="20" autocomplete="off" value="${esc(e.title)}"></div>
-      <div class="field"><label for="inDesc">누구에게 추천하나요 <span class="count" id="cDesc">0 / 40</span></label><input id="inDesc" maxlength="40" autocomplete="off" placeholder="예: 아침마다 커피 내려 마시는 분" value="${esc(e.desc)}"></div>
+      <div class="field"><label for="inDesc">누구에게 추천하나요 <span class="count" id="cDesc">0 / 40</span></label><div class="sfx"><input id="inDesc" maxlength="40" autocomplete="off" placeholder="예: 아침마다 커피 내려 마시는" value="${esc(e.desc)}"><span>사람</span></div></div>
     </div>
     <button class="submit fill" id="save">${e.isNew?'올리기':'저장'}</button>
     ${canCancel?'<button class="link" id="cancel" style="align-self:center">취소</button>':''}
@@ -360,7 +361,9 @@ async function saveItem(){
   try{if(e.photoChanged)await DB.update({['photos/'+iid]:e.photo});edit=null;shown='';clearDraft();paint()}
   catch(err){console.warn('사진 올리기 실패',err);$('err').textContent=reg.closed?'등록이 마감됐어요.':'사진을 올리지 못했어요. 다시 눌러 주세요.';$('save').disabled=false}
 }
-function polar(iid,t,acts){return `<figure class="polar"><div class="p" style="${bg(myPhotos[iid],t.pos)}"></div><figcaption>${esc(t.title)}</figcaption>${t.desc?`<div class="d">추천 · ${esc(t.desc)}</div>`:''}${acts?`<div class="acts"><button data-ed="${iid}">고치기</button><button data-del="${iid}">지우기</button></div>`:''}</figure>`}
+// 추천 문구: 폰에서 '○○한' 부분만 받고 '사람에게 추천해요.'를 붙임. 예전처럼 '…분'·'…사람'으로 끝나게 쓴 것도 받아 줌 (12-05)
+const recText=d=>String(d).trim().replace(/\s*(사람|분)(에게|께)?(을|를)?\s*(추천해요)?[.]?$/,'')+' 사람에게 추천해요.';
+function polar(iid,t,acts){return `<figure class="polar"><div class="p" style="${bg(myPhotos[iid],t.pos)}"></div><figcaption>${esc(t.title)}</figcaption>${t.desc?`<div class="d">${esc(recText(t.desc))}</div>`:''}${acts?`<div class="acts"><button data-ed="${iid}">고치기</button><button data-del="${iid}">지우기</button></div>`:''}</figure>`}
 function drawList(){
   const list=myItems(),done=list.some(([,t])=>t.done);
   $('main').innerHTML=`<h1><em>등록 마감 ${reg.deadline||DEADLINE_DEF}</em>내가 올린 물건들</h1>
@@ -396,7 +399,7 @@ function drawAuc(){
   const iid=state.item,t=items[iid]||{},m=members[me.id]||{},mine=t.owner===me.id;
   const total=ordered().length,no=`${String(t.order||'').padStart(2,'0')} / ${total}`;
   const joined=!!joins[me.id];
-  const photo=cap=>`<figure class="big-polar"><div class="p" style="${bg(curPhoto,t.pos)}"></div><figcaption>${esc(cap)}</figcaption>${t.desc?`<div class="rec">추천 · ${esc(t.desc)}</div>`:''}</figure>`;   // 누구에게 추천하는지 (12-05: 한 줄 소개 대신)
+  const photo=cap=>`<figure class="big-polar"><div class="p" style="${bg(curPhoto,t.pos)}"></div><figcaption>${esc(cap)}</figcaption>${t.desc?`<div class="rec">${esc(recText(t.desc))}</div>`:''}</figure>`;   // 누구에게 추천하는지 (12-05: 한 줄 소개 대신)
   let h='';
   if(state.phase==='break')h=`<h1>쉬는 시간</h1>`;
   else if(state.phase==='describe'){
