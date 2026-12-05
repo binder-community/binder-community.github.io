@@ -458,7 +458,7 @@ function tick(){
   if(t&&L.leader){t.hidden=false;$('tLeft').textContent=Math.ceil(left/1000)+'초';$('tBar').style.width=(left/HAMMER*100)+'%';t.classList.toggle('low',left<=2000)}
   const cool=coolUntil-DB.now();
   if(btn){btn.disabled=L.leader===me.id||(L.price||0)+1>(m.remaining??0)||(L.leader&&left<=0)||cool>0;
-    btn.textContent=cool>0&&L.leader!==me.id?`${Math.ceil(cool/1000)}초 뒤에 다시`:'1점 올리기'}
+    btn.textContent=cool>0&&L.leader!==me.id?`${Math.ceil(cool/1000)}초 뒤에 다시`:L.leader!==me.id&&(L.price||0)+1>(m.remaining??0)?`포인트가 모자라요 (남은 ${m.remaining??0}점)`:'1점 올리기'}   // 포인트가 모자라 눌리지 않을 때 이유를 보여 줌 (12-05: 주영 님 폰)
   const rm=$('raiseMsg');if(rm)rm.textContent=raiseMsg&&DB.now()-raiseMsgAt<3000?raiseMsg:'';
   // 올리기에 성공하면 서버 값이 먼저 바뀌어 화면이 그려진 뒤에 myBids 가 적힘 → 여기서 따라 고침
   const mb=$('myBid');if(mb){const v=myBids[state.item];mb.textContent=v!=null?v+'점':'–'}
