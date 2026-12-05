@@ -397,7 +397,7 @@ function drawClosed(){
 const ordered=()=>Object.entries(items).filter(([,t])=>t&&t.order).sort((a,b)=>a[1].order-b[1].order);
 function drawAuc(){
   const iid=state.item,t=items[iid]||{},m=members[me.id]||{},mine=t.owner===me.id;
-  const total=ordered().length,no=`${String(t.order||'').padStart(2,'0')} / ${total}`;
+  const total=ordered().length,no=state.intro?`소개 ${String(state.intro).padStart(2,'0')} / ${total}`:`${String(t.order||'').padStart(2,'0')} / ${total}`;   // 소개 바퀴엔 소개 차례 (12-05)
   const joined=!!joins[me.id];
   const photo=cap=>`<figure class="big-polar"><div class="p" style="${bg(curPhoto,t.pos)}"></div><figcaption>${esc(cap)}</figcaption>${t.desc?`<div class="rec">${esc(recText(t.desc))}</div>`:''}</figure>`;   // 누구에게 추천하는지 (12-05: 한 줄 소개 대신)
   let h='';

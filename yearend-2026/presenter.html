@@ -468,7 +468,7 @@ const BREAKS={
 const fresh=()=>({mode:'notes',theme:'light',notes:{open:null},
   talk:{i:0,t0:null},
   kw:{cur:-1,t0:null,pausedAt:null,paused:0,extra:0,log:{},t0sec:null},
-  auc:{i:0,phase:0,describeEnds:0,view:{},t0sec:null,chg:null,board:false},
+  auc:{i:0,phase:0,describeEnds:0,view:{},t0sec:null,chg:null,board:false,intro:false,ii:0,introDone:false},   // intro: 소개 바퀴 중, ii: 소개 몇 번째, introDone: 소개 다 끝나고 경매 바퀴
   end:{t0:null},
   wel:null,                                              // 입장 화면 문구 {t 제목, l 안내(한 줄에 하나)} — 비어 있으면 WEL_DEF
   brk:null,                                              // {t0, sec, from} 쉬는 시간
@@ -705,7 +705,7 @@ function tick(){
     if(a.phase===0){
       const left=a.describeEnds?Math.max(0,(a.describeEnds-now())/1000):DESC_SEC;
       body=`<div class="b-now">${cell('참여',`<div class="b-val">${(v.joins||[]).length}<span>명</span></div>`)}</div>
-        <div class="b-tl"><span class="b-lbl">소개</span><b>${fmt(left)}</b><div class="b-bar"><i style="width:${left/DESC_SEC*100}%"></i></div></div><div class="b-people">${people}</div>`;
+        ${a.introDone&&!a.intro?'<div class="b-tl"><span class="b-lbl">곧 경매</span></div>':`<div class="b-tl"><span class="b-lbl">소개</span><b>${fmt(left)}</b><div class="b-bar"><i style="width:${left/DESC_SEC*100}%"></i></div></div>`}<div class="b-people">${people}</div>`;
     }else if(a.phase===1){
       const L=v.live||{price:0,leader:''},left=L.leader?Math.max(0,HAMMER_WAIT()-(srv()-L.ts)):null;
       const low=left!=null&&left<=2000?'low':'';
@@ -716,7 +716,7 @@ function tick(){
       if(r&&r.pass)body=`<span class="stamp pass">유찰</span>`;
       else if(r)body=`<div class="b-now">${cell('최종 포인트',`<div class="b-val red">${r.price}<span>점</span><span class="b-who">${esc(r.winner)}</span></div>`)}</div><div class="b-people"></div><span class="stamp">낙찰</span>`;
     }
-    const html=`<div class="a-no"><span>${String(c.no).padStart(2,'0')} / ${v.n}</span><span>아나바다 포인트 경매</span></div><div class="a-photo" ${c.photo?`style="background-image:url('${c.photo}');background-position:${c.pos||'50% 50%'}"`:''}>${c.photo?'':'물건 사진'}</div><div class="a-main"><div class="a-name">${esc(c.title||'')}</div><div class="a-owner">${esc(given(c.owner))} 님의 물건</div>${c.desc?`<div class="a-rec">${esc(recText(c.desc))}</div>`:''}${body}</div>`;
+    const html=`<div class="a-no"><span>${String(c.no).padStart(2,'0')} / ${v.n}</span><span>${a.intro?'아나바다 물건 소개':'아나바다 포인트 경매'}</span></div><div class="a-photo" ${c.photo?`style="background-image:url('${c.photo}');background-position:${c.pos||'50% 50%'}"`:''}>${c.photo?'':'물건 사진'}</div><div class="a-main"><div class="a-name">${esc(c.title||'')}</div><div class="a-owner">${esc(given(c.owner))} 님의 물건</div>${c.desc?`<div class="a-rec">${esc(recText(c.desc))}</div>`:''}${body}</div>`;
     // 그린 글을 따로 기억해 두고 비교한다. 화면의 innerHTML 과 비교하면, 글자 크기 맞춤·도장 움직임이 붙인 속성 때문에 늘 달라 보여서
     // 매번 다시 그려지고(도장이 여러 번 찍히던 까닭), 그때마다 움직임이 처음부터 다시 시작됨
     if($('L-auc').dataset.html!==html){$('L-auc').innerHTML=html;$('L-auc').dataset.html=html;fitAucName()}
@@ -877,7 +877,7 @@ document.body.innerHTML=`<div class="ctop">
   <button class="btn" id="fbBtn" aria-pressed="false">피드백</button>
   <button class="btn" id="themeBtn">라이트<span class="key">D</span></button>
   <span class="ver" id="cloudSt" title="진행판 상태(메모·체크·진행 단계)를 파이어베이스에 같이 저장하는지 — 켜져 있어야 다른 컴퓨터에서 열어도 같은 상태">저장: 이 컴퓨터만</span>
-  <span class="ver" title="배포 버전 (KST 시각) — 새로고침 뒤 이 숫자가 바뀌었는지로 새 코드 확인">v1115</span>
+  <span class="ver" title="배포 버전 (KST 시각) — 새로고침 뒤 이 숫자가 바뀌었는지로 새 코드 확인">v1125</span>
   <span class="conn" id="conn"><i></i><span>빔 창 없음</span></span>
   <button class="btn main" id="openScreen">빔 화면 열기</button>
 </div>
@@ -1135,6 +1135,10 @@ let offCur=[],watchedItem=null,lastBids={},finalizing=false;
 const PH=['describe','live','reveal'];
 const allItems=()=>Object.entries(C.items).filter(([,v])=>v).map(([iid,v])=>Object.assign({iid},v));
 const order=()=>allItems().filter(t=>t.order).sort((x,y)=>x.order-y.order);
+// 소개 바퀴 순서 (12-05): 한 사람이 가진 물건을 다 소개하고 다음 사람으로. 사람 순서는 경매 순서(마감 때 섞임)에서 처음 나온 차례 — 그래서 무작위
+// 경매 바퀴는 그대로 order() — 같은 사람 물건이 연달아 나오지 않게 섞인 순서
+const introList=()=>{const by={},who=[];order().forEach(t=>{if(!by[t.owner]){by[t.owner]=[];who.push(t.owner)}by[t.owner].push(t)});return who.flatMap(o=>by[o])};
+const aucRound=a=>a.intro?'intro':a.introDone?'auc':'old';   // old: 소개 바퀴 전 방식(물건마다 소개→경매) — 소개 바퀴를 안 거친 상태
 const nameOf=mid=>(C.members[mid]||{}).name||mid||'';
 const joinedIds=cur=>cur?Object.keys(C.joins).filter(mid=>C.joins[mid]&&mid!==cur.owner&&((C.members[mid]||{}).remaining||0)>=1):[];
 /* 진행판 상태를 파이어베이스(presenter)에도 둔다 — 다른 컴퓨터에서 열어도 이어지게.
@@ -1194,7 +1198,7 @@ function aucSync(){
   const r=cur&&C.results[cur.iid],L=C.live;
   const owners=new Set(allItems().map(t=>t.owner));
   a.view={n:list.length,skew:DB.now()-Date.now(),
-    cur:cur?{iid:cur.iid,no:a.i+1,title:cur.title,owner:nameOf(cur.owner),desc:cur.desc||'',photo:C.photo,pos:cur.pos||''}:null,
+    cur:cur?{iid:cur.iid,no:a.intro?a.ii+1:a.i+1,title:cur.title,owner:nameOf(cur.owner),desc:cur.desc||'',photo:C.photo,pos:cur.pos||''}:null,
     // 쉬는 시간에 빔에 띄울 다음 물건: 지금 물건이 이미 끝났으면(공개 단계) 그다음 것
     next:(n=>n?{no:list.indexOf(n)+1,title:n.title,owner:nameOf(n.owner)}:null)(cur&&(a.phase===2||C.results[cur.iid])?list[a.i+1]:cur),
     joins:joinedIds(cur).map(mid=>({name:nameOf(mid),bid:lastBids[mid]||0,lead:!!(L&&L.leader===mid)})),
@@ -1211,7 +1215,7 @@ async function aucState(){                               // 폰이 보는 단계
   const ph=PH[S.auc.phase];
   // 물건을 띄우기만 하고 소개 시계는 멈춰 둠 — 진행자가 '소개 시작'을 눌러야 돎 (12-04 피드백)
   S.auc.describeEnds=0;
-  await DB.update({state:{phase:S.brk?'break':ph,item:cur.iid,endsAt:0}});
+  await DB.update({state:{phase:S.brk?'break':ph,item:cur.iid,endsAt:0,intro:S.auc.intro?S.auc.ii+1:0}});   // intro: 폰에 '소개 03 / 12'
 }
 function sold(up,cur,mid,price){up['results/'+cur.iid]={winner:mid,price};up['members/'+mid+'/remaining']=C.members[mid].remaining-price;up['items/'+cur.iid+'/status']='sold';S.auc.chg=nameOf(mid)}
 function unsold(up,cur){up['results/'+cur.iid]={winner:null,price:0};up['items/'+cur.iid+'/status']='unsold';S.auc.chg=null}
@@ -1253,8 +1257,13 @@ async function aucGo(){
   const a=S.auc,list=order();if(!list.length)return;
   try{
     if(a.t0sec==null||a.t0sec>now())a.t0sec=now();   // 예정보다 일찍 시작하면 그때부터 셈
-    if(a.idle){a.idle=false;await aucState()}          // 마감 뒤 첫 물건: 소개부터 시작
-    else if(a.phase===0&&!a.describeEnds){a.describeEnds=now()+DESC_SEC*1000;await DB.update({'state/endsAt':DB.now()+DESC_SEC*1000})}
+    if(a.idle){a.idle=false;if(!a.introDone){a.intro=true;a.ii=0;a.i=Math.max(0,list.findIndex(t=>t.iid===introList()[0].iid))}await aucState()}   // 마감 뒤: 소개 바퀴부터
+    else if(a.intro&&a.describeEnds){                  // 소개 바퀴: 다음 물건 소개, 마지막이면 경매 바퀴로 (1번 물건부터)
+      const il=introList();
+      if(a.ii<il.length-1){a.ii++;a.i=list.findIndex(t=>t.iid===il[a.ii].iid);a.phase=0;await aucState()}
+      else{a.intro=false;a.introDone=true;a.i=0;a.phase=C.results[list[0].iid]?2:0;a.chg=null;await aucState()}
+    }
+    else if(a.phase===0&&!a.describeEnds&&aucRound(a)!=='auc'){a.describeEnds=now()+DESC_SEC*1000;await DB.update({'state/endsAt':DB.now()+DESC_SEC*1000})}
     else if(a.phase===0)await aucStart();
     else if(a.phase===1)await aucHammer();
     else if(a.i<list.length-1){a.i++;a.phase=C.results[list[a.i].iid]?2:0;a.chg=null;await aucState()}
@@ -1323,8 +1332,9 @@ function renderAuc(){
     $('P-auc').innerHTML=`<div style="grid-column:1/-1;padding:40px;max-width:560px"><h2 style="font-weight:900;font-size:26px">경매할 물건이 없어요</h2>
       <div class="row" style="margin-top:16px"><button class="btn" data-a="reopen">마감 취소</button></div><p class="hint" style="color:var(--red);margin-top:10px">${esc(aucErr)}</p></div>`;return;
   }
-  const last=a.i===list.length-1,started=Object.keys(C.results).length>0||a.phase>0||a.i>0;
-  const goLabel=a.idle?'첫 물건 띄우기':a.phase===0&&!a.describeEnds?'소개 시작':['경매 시작','낙찰',last?'경매 끝내기':'다음 물건'][a.phase];
+  const last=a.i===list.length-1,started=Object.keys(C.results).length>0||a.phase>0||a.i>0||a.ii>0||a.introDone;
+  const il=introList(),rd=aucRound(a);
+  const goLabel=a.idle?(a.introDone?'첫 물건 띄우기':'첫 소개 띄우기'):rd==='intro'?(!a.describeEnds?'소개 시작':a.ii<il.length-1?(il[a.ii+1].owner===cur.owner?'다음 물건 소개':'다음 사람 소개'):'소개 끝 · 경매 시작하기'):a.phase===0&&!a.describeEnds&&rd!=='auc'?'소개 시작':['경매 시작','낙찰',last?'경매 끝내기':'다음 물건'][a.phase];
   const pts=Object.entries(C.members).sort((x,y)=>y[1].remaining-x[1].remaining);
   const ids=joinedIds(cur),L=C.live||{};
   const won={};Object.values(C.results).forEach(r=>{if(r.winner)won[r.winner]=(won[r.winner]||0)+1});
@@ -1332,23 +1342,23 @@ function renderAuc(){
   const oldList=$('P-auc').querySelector('.items'),oldTop=oldList?oldList.scrollTop:0;
   // 수기 입력 칸: 입찰이 들어와 화면을 다시 그려도 같은 물건이면 적던 값·커서를 지킴
   const mw=$('manWho'),mp=$('manPts'),mFocus=document.activeElement&&document.activeElement.id,mKeep=mw&&renderAuc.lastIid===(cur&&cur.iid)?{w:mw.value,p:mp.value}:null;
-  $('P-auc').innerHTML=`<div class="auctop"><span class="lbl" style="white-space:nowrap">03 · 경매 — 완료 ${Object.keys(C.results).length} / ${list.length}${AUC_LOCAL?' · 연습':''}</span><div style="flex:1"></div>
+  $('P-auc').innerHTML=`<div class="auctop"><span class="lbl" style="white-space:nowrap">03 · ${rd==='intro'?`물건 소개 — ${a.ii+1} / ${il.length} · 다음은 경매 바퀴`:`경매 — 완료 ${Object.keys(C.results).length} / ${list.length}`}${AUC_LOCAL?' · 연습':''}</span><div style="flex:1"></div>
       ${AUC_LOCAL?'<button class="btn" data-a="lreset">연습 기록 지우기</button>':''}${started?'':'<button class="btn" data-a="reopen">마감 취소</button>'}<button class="btn ${a.board?'main':''}" data-a="board">남은 포인트 ${a.board?'닫기':'띄우기'}</button><button class="btn ${a.share?'main':''}" data-a="share">남은 물건 ${a.share?'닫기':'띄우기'}</button></div>
-    <div class="items">${list.map((t,i)=>{const r=C.results[t.iid],c=i===a.i?'now':r&&!r.winner?'pass':'';
-      return `<div class="it ${c}" data-i="${i}"><span class="n">${String(i+1).padStart(2,'0')}</span><span class="nm">${esc(t.title)}<span class="by">${esc(nameOf(t.owner))}</span></span><span class="res">${i===a.i&&a.idle?'대기':i===a.i&&a.phase<2?['소개 중','경매 중'][a.phase]:r?(r.winner?r.price+'점 · '+esc(nameOf(r.winner)):'유찰'):''}</span></div>`}).join('')}</div>
+    <div class="items">${(rd==='intro'?il:list).map((t,k)=>{const i=rd==='intro'?list.findIndex(x=>x.iid===t.iid):k,r=C.results[t.iid],c=i===a.i?'now':r&&!r.winner?'pass':rd==='intro'&&k<a.ii?'pass':'';
+      return `<div class="it ${c}" data-i="${i}"><span class="n">${String(k+1).padStart(2,'0')}</span><span class="nm">${esc(t.title)}<span class="by">${esc(nameOf(t.owner))}</span></span><span class="res">${i===a.i&&a.idle?'대기':i===a.i&&rd==='auc'&&a.phase===0?'경매 대기':i===a.i&&a.phase<2?['소개 중','경매 중'][a.phase]:rd==='intro'&&k<a.ii?'소개함':r?(r.winner?r.price+'점 · '+esc(nameOf(r.winner)):'유찰'):''}</span></div>`}).join('')}</div>
     <div class="center">${a.share?shareConsoleHTML():`
-      <div class="ccur"><div class="ph" ${C.photo?`style="background-image:url('${C.photo}');background-position:${cur.pos||'50% 50%'}"`:''}>${C.photo?'':'사진 없음'}</div><div><div class="lbl">${String(a.i+1).padStart(2,'0')} · ${esc(nameOf(cur.owner))}</div><div class="nm">${esc(cur.title)}</div>${cur.desc?`<div class="hint" style="margin-top:6px">${esc(recText(cur.desc))}</div>`:''}</div></div>
+      <div class="ccur"><div class="ph" ${C.photo?`style="background-image:url('${C.photo}');background-position:${cur.pos||'50% 50%'}"`:''}>${C.photo?'':'사진 없음'}</div><div><div class="lbl">${rd==='intro'?'소개 '+String(a.ii+1).padStart(2,'0'):String(a.i+1).padStart(2,'0')} · ${esc(nameOf(cur.owner))}</div><div class="nm">${esc(cur.title)}</div>${cur.desc?`<div class="hint" style="margin-top:6px">${esc(recText(cur.desc))}</div>`:''}</div></div>
       <div class="bcards">
         <div class="bcard"><div class="lbl">참여</div><b>${ids.length}<small>명</small></b><span class="who"></span></div>
 
         ${a.phase===1?`<div class="bcard hot"><div class="lbl">현재 포인트</div><b>${L.price||0}<small>점</small></b><span class="who">${esc(L.leader?nameOf(L.leader):'')}</span></div>`:''}
         ${res?`<div class="bcard hot"><div class="lbl">결과</div><b>${res.winner?res.price+'<small>점</small>':'유찰'}</b><span class="who">${res.winner?esc(nameOf(res.winner)):''}</span></div>`:''}
       </div>
-      ${a.phase<2&&!a.idle?`<div class="ctl"><span class="lbl">${a.phase===0?'소개':'낙찰까지'}</span><b id="aucT">–</b><div class="bar"><i id="aucBar"></i></div></div>`:''}
+      ${a.phase<2&&!a.idle&&!(rd==='auc'&&a.phase===0)?`<div class="ctl"><span class="lbl">${a.phase===0?'소개':'낙찰까지'}</span><b id="aucT">–</b><div class="bar"><i id="aucBar"></i></div></div>`:''}
       <div class="lbl">참여한 사람 ${ids.length}명</div>
       <div class="joiners">${ids.map(mid=>`<div class="${L.leader===mid?'lead':''}"><span>${esc(nameOf(mid))}</span><b>${lastBids[mid]?lastBids[mid]+'점':''}</b></div>`).join('')||'<p class="hint">아직 없어요</p>'}</div>
-      <div class="row"><button class="btn hot" data-a="go">${goLabel}<span class="key">→</span></button><button class="btn" data-a="back">← 한 단계 뒤로</button>${a.phase<2?'<button class="btn" data-a="pass">유찰 처리</button>':''}</div>
-      <div class="manual"><span class="lbl">수기 입력</span><select class="btn" id="manWho"><option value="">낙찰자…</option>${Object.entries(C.members).filter(([mid])=>mid!==cur.owner).sort((x,y)=>x[1].name.localeCompare(y[1].name,'ko')).map(([mid,m])=>`<option value="${esc(mid)}" ${res&&res.winner===mid?'selected':''}>${esc(m.name)} (${m.remaining}점)</option>`).join('')}</select><input id="manPts" type="number" min="1" step="1" inputmode="numeric" placeholder="점수" value="${res&&res.winner?res.price:''}"><button class="btn" data-a="manual">${res&&res.winner?'고쳐 기록':'이 점수로 낙찰'}</button></div>
+      <div class="row"><button class="btn hot" data-a="go">${goLabel}<span class="key">→</span></button>${rd==='intro'?'':'<button class="btn" data-a="back">← 한 단계 뒤로</button>'}${a.phase<2&&rd!=='intro'?'<button class="btn" data-a="pass">유찰 처리</button>':''}</div>
+      ${rd==='intro'?'':`<div class="manual"><span class="lbl">수기 입력</span><select class="btn" id="manWho"><option value="">낙찰자…</option>${Object.entries(C.members).filter(([mid])=>mid!==cur.owner).sort((x,y)=>x[1].name.localeCompare(y[1].name,'ko')).map(([mid,m])=>`<option value="${esc(mid)}" ${res&&res.winner===mid?'selected':''}>${esc(m.name)} (${m.remaining}점)</option>`).join('')}</select><input id="manPts" type="number" min="1" step="1" inputmode="numeric" placeholder="점수" value="${res&&res.winner?res.price:''}"><button class="btn" data-a="manual">${res&&res.winner?'고쳐 기록':'이 점수로 낙찰'}</button></div>`}
       <p class="hint" style="color:var(--red)">${esc(aucErr)}</p>`}
     </div>
     <div class="pts">${miniHTML()}<div class="lbl" style="padding:14px 0 6px">남은 포인트</div>${pts.map(([mid,m])=>`<div class="pt ${mid===cur.owner?'no':''} ${m.name===a.chg?'chg':''}"><span>${esc(m.name)}${mid===cur.owner?' <small>(자기 물건)</small>':''}${won[mid]?` <small>낙찰 ${won[mid]}</small>`:''}</span><b>${m.remaining}</b></div>`).join('')}${doneHTML('auc')}</div>`;
@@ -1386,7 +1396,7 @@ $('P-auc').addEventListener('click',e=>{const a=S.auc;if(!a.share)return;const u
   else if(sh){a.shareI=Math.max(0,Math.min(u.length-1,cur+ +sh.dataset.shi));commit();renderAuc()}});
 $('P-auc').addEventListener('click',async e=>{const row=e.target.closest('.it');const a=S.auc;aucErr='';
   try{
-    if(row){const i=+row.dataset.i,list=order();if(i!==a.i||a.idle){a.idle=false;a.i=i;a.phase=C.results[list[i].iid]?2:0;a.chg=null;if(a.phase===2)await DB.update({state:{phase:'reveal',item:list[i].iid,endsAt:0}});else await aucState();aucSync()}return}
+    if(row){const i=+row.dataset.i,list=order();if(i!==a.i||a.idle){a.idle=false;a.i=i;if(a.intro)a.ii=Math.max(0,introList().findIndex(t=>t.iid===list[i].iid));a.phase=C.results[list[i].iid]?2:0;a.chg=null;if(a.phase===2)await DB.update({state:{phase:'reveal',item:list[i].iid,endsAt:0}});else await aucState();aucSync()}return}
     const b=e.target.closest('button');if(!b)return;const k=b.dataset.a;
     if(k==='admin'){try{await DB.admin($('adminKey').value.trim());aucAdmin=true;localStorage.setItem('ye-admin',$('adminKey').value.trim());await cloudPull()}catch(err){aucErr='키가 맞지 않거나 연결이 안 돼요.'}render();return}
     if(k==='seed'){await aucSeed();return}
@@ -1394,7 +1404,7 @@ $('P-auc').addEventListener('click',async e=>{const row=e.target.closest('.it');
     if(k==='lreset'&&AUC_LOCAL){if(confirm('이 컴퓨터의 연습 기록(물건·입찰·결과·등록 마감)을 지우고 처음 상태로 돌릴까요?\n운영 서버는 그대로예요.')){DB.reset();S.auc=fresh().auc;commit()}return}
     if(k==='close'){const none=Object.keys(C.members).filter(mid=>!allItems().some(t=>t.owner===mid)).map(nameOf);
       if(confirm('등록을 마감할까요?'+(none.length?`\n물건이 없어 기본 10점이 빠지는 사람: ${none.join(', ')}`:''))){await regClose();await DB.update({state:{phase:'idle',item:'',endsAt:0}});S.auc.idle=true;S.auc.describeEnds=0;aucSync()}return}
-    if(k==='reopen'){if(confirm('등록 마감을 취소하고 다시 받을까요? (뺀 10점은 돌려줘요)')){await regReopen();await DB.update({state:{phase:'idle',item:'',endsAt:0}});aucSync()}return}
+    if(k==='reopen'){if(confirm('등록 마감을 취소하고 다시 받을까요? (뺀 10점은 돌려줘요)')){await regReopen();Object.assign(S.auc,{intro:false,ii:0,introDone:false,i:0,phase:0,idle:true});await DB.update({state:{phase:'idle',item:'',endsAt:0}});aucSync()}return}
     if(k==='go')await aucGo();
     if(k==='back'&&a.phase>0){if(a.phase===2)await aucUndo();else await DB.update({['live/'+order()[a.i].iid]:null});a.phase=0;await aucState();aucSync()}
     if(k==='pass'){const cur=order()[a.i],up={};unsold(up,cur);up['live/'+cur.iid]=null;up.state={phase:'reveal',item:cur.iid,endsAt:0};await DB.update(up);a.phase=2;aucSync()}
