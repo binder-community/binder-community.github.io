@@ -877,7 +877,7 @@ document.body.innerHTML=`<div class="ctop">
   <button class="btn" id="fbBtn" aria-pressed="false">피드백</button>
   <button class="btn" id="themeBtn">라이트<span class="key">D</span></button>
   <span class="ver" id="cloudSt" title="진행판 상태(메모·체크·진행 단계)를 파이어베이스에 같이 저장하는지 — 켜져 있어야 다른 컴퓨터에서 열어도 같은 상태">저장: 이 컴퓨터만</span>
-  <span class="ver" title="배포 버전 (KST 시각) — 새로고침 뒤 이 숫자가 바뀌었는지로 새 코드 확인">v1805</span>
+  <span class="ver" title="배포 버전 (KST 시각) — 새로고침 뒤 이 숫자가 바뀌었는지로 새 코드 확인">v2052</span>
   <span class="conn" id="conn"><i></i><span>빔 창 없음</span></span>
   <button class="btn main" id="openScreen">빔 화면 열기</button>
 </div>
@@ -1133,6 +1133,8 @@ let DB=null,aucAdmin=false,aucErr='';
 const C={items:{},members:{},results:{},reg:{},joins:{},live:null,photo:'',wants:{}};   // 데이터 사본
 let offCur=[],watchedItem=null,lastBids={},finalizing=false;
 const PH=['describe','live','reveal'];
+// 추천 문구 — 진행판(콘솔)용. 빔 쪽 정의는 빔 전용 블록 안에 있어 여기서 안 보임 (12-05: 진행판이 멈췄던 원인)
+const recTextC=d=>String(d).trim().replace(/\s*(사람|분)(에게|께)?(을|를)?\s*(추천해요)?[.]?$/,'')+' 사람에게 추천해요.';
 const allItems=()=>Object.entries(C.items).filter(([,v])=>v).map(([iid,v])=>Object.assign({iid},v));
 const order=()=>allItems().filter(t=>t.order).sort((x,y)=>x.order-y.order);
 // 소개 바퀴 순서 (12-05): 한 사람이 가진 물건을 다 소개하고 다음 사람으로. 사람 순서는 경매 순서(마감 때 섞임)에서 처음 나온 차례 — 그래서 무작위
@@ -1347,7 +1349,7 @@ function renderAuc(){
     <div class="items">${(rd==='intro'?il:list).map((t,k)=>{const i=rd==='intro'?list.findIndex(x=>x.iid===t.iid):k,r=C.results[t.iid],c=i===a.i?'now':r&&!r.winner?'pass':rd==='intro'&&k<a.ii?'pass':'';
       return `<div class="it ${c}" data-i="${i}"><span class="n">${String(k+1).padStart(2,'0')}</span><span class="nm">${esc(t.title)}<span class="by">${esc(nameOf(t.owner))}</span></span><span class="res">${i===a.i&&a.idle?'대기':i===a.i&&rd==='auc'&&a.phase===0?'경매 대기':i===a.i&&a.phase<2?['소개 중','경매 중'][a.phase]:rd==='intro'&&k<a.ii?'소개함':r?(r.winner?r.price+'점 · '+esc(nameOf(r.winner)):'유찰'):''}</span></div>`}).join('')}</div>
     <div class="center">${a.share?shareConsoleHTML():`
-      <div class="ccur"><div class="ph" ${C.photo?`style="background-image:url('${C.photo}');background-position:${cur.pos||'50% 50%'}"`:''}>${C.photo?'':'사진 없음'}</div><div><div class="lbl">${rd==='intro'?'소개 '+String(a.ii+1).padStart(2,'0'):String(a.i+1).padStart(2,'0')} · ${esc(nameOf(cur.owner))}</div><div class="nm">${esc(cur.title)}</div>${cur.desc?`<div class="hint" style="margin-top:6px">${esc(recText(cur.desc))}</div>`:''}</div></div>
+      <div class="ccur"><div class="ph" ${C.photo?`style="background-image:url('${C.photo}');background-position:${cur.pos||'50% 50%'}"`:''}>${C.photo?'':'사진 없음'}</div><div><div class="lbl">${rd==='intro'?'소개 '+String(a.ii+1).padStart(2,'0'):String(a.i+1).padStart(2,'0')} · ${esc(nameOf(cur.owner))}</div><div class="nm">${esc(cur.title)}</div>${cur.desc?`<div class="hint" style="margin-top:6px">${esc(recTextC(cur.desc))}</div>`:''}</div></div>
       <div class="bcards">
         <div class="bcard"><div class="lbl">참여</div><b>${ids.length}<small>명</small></b><span class="who"></span></div>
 
