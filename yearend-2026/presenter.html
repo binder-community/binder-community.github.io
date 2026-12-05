@@ -870,7 +870,7 @@ document.body.innerHTML=`<div class="ctop">
   <button class="btn" id="fbBtn" aria-pressed="false">피드백</button>
   <button class="btn" id="themeBtn">라이트<span class="key">D</span></button>
   <span class="ver" id="cloudSt" title="진행판 상태(메모·체크·진행 단계)를 파이어베이스에 같이 저장하는지 — 켜져 있어야 다른 컴퓨터에서 열어도 같은 상태">저장: 이 컴퓨터만</span>
-  <span class="ver" title="배포 버전 (KST 시각) — 새로고침 뒤 이 숫자가 바뀌었는지로 새 코드 확인">v0424</span>
+  <span class="ver" title="배포 버전 (KST 시각) — 새로고침 뒤 이 숫자가 바뀌었는지로 새 코드 확인">v1057</span>
   <span class="conn" id="conn"><i></i><span>빔 창 없음</span></span>
   <button class="btn main" id="openScreen">빔 화면 열기</button>
 </div>
@@ -1307,7 +1307,7 @@ function renderAuc(){
       <h2 style="font-weight:900;font-size:30px;margin:8px 0 18px">${people} / ${ms.length}명 · ${allItems().length}개</h2>
       <div class="lbl" style="margin-bottom:8px">다 올린 사람 ${ms.filter(([mid])=>isFin(mid)).length} / ${ms.length} <span style="opacity:.7">— 폰에서 '다 올렸어요'를 누르면 표시돼요. 이름을 누르면 직접 체크할 수 있어요</span></div>
       <div class="regtbl">${ms.map(([mid,m])=>`<div class="${cnt[mid]?'':'none'} ${isFin(mid)?'fin':''}" data-chk="${esc(mid)}"><span>${esc(m.name)}${fin[mid]?'<small>다 올림</small>':chk[mid]?'<small>체크</small>':''}</span><b>${cnt[mid]?cnt[mid]+'개':'없음'}</b></div>`).join('')}</div>
-      <div class="row" style="margin-top:22px"><button class="btn hot" data-a="close" style="padding:12px 22px">등록 마감</button>${AUC_LOCAL?'<button class="btn" data-a="seed">예시 물건 올리기</button>':''}</div>
+      <div class="row" style="margin-top:22px"><button class="btn hot" data-a="close" style="padding:12px 22px">등록 마감</button>${AUC_LOCAL?'<button class="btn" data-a="seed">예시 물건 올리기</button><button class="btn" data-a="lreset">연습 기록 지우기</button>':''}</div>
       <p class="hint" style="margin-top:10px">마감하면 '없음'인 사람은 기본 10점이 빠지고, 출품 순서가 섞여요.</p>
       <p class="hint" style="color:var(--red);margin-top:10px">${esc(aucErr)}</p></div>`;
     return;
@@ -1326,7 +1326,7 @@ function renderAuc(){
   // 수기 입력 칸: 입찰이 들어와 화면을 다시 그려도 같은 물건이면 적던 값·커서를 지킴
   const mw=$('manWho'),mp=$('manPts'),mFocus=document.activeElement&&document.activeElement.id,mKeep=mw&&renderAuc.lastIid===(cur&&cur.iid)?{w:mw.value,p:mp.value}:null;
   $('P-auc').innerHTML=`<div class="auctop"><span class="lbl" style="white-space:nowrap">03 · 경매 — 완료 ${Object.keys(C.results).length} / ${list.length}${AUC_LOCAL?' · 연습':''}</span><div style="flex:1"></div>
-      ${started?'':'<button class="btn" data-a="reopen">마감 취소</button>'}<button class="btn ${a.board?'main':''}" data-a="board">남은 포인트 ${a.board?'닫기':'띄우기'}</button><button class="btn ${a.share?'main':''}" data-a="share">남은 물건 ${a.share?'닫기':'띄우기'}</button></div>
+      ${AUC_LOCAL?'<button class="btn" data-a="lreset">연습 기록 지우기</button>':''}${started?'':'<button class="btn" data-a="reopen">마감 취소</button>'}<button class="btn ${a.board?'main':''}" data-a="board">남은 포인트 ${a.board?'닫기':'띄우기'}</button><button class="btn ${a.share?'main':''}" data-a="share">남은 물건 ${a.share?'닫기':'띄우기'}</button></div>
     <div class="items">${list.map((t,i)=>{const r=C.results[t.iid],c=i===a.i?'now':r&&!r.winner?'pass':'';
       return `<div class="it ${c}" data-i="${i}"><span class="n">${String(i+1).padStart(2,'0')}</span><span class="nm">${esc(t.title)}<span class="by">${esc(nameOf(t.owner))}</span></span><span class="res">${i===a.i&&a.idle?'대기':i===a.i&&a.phase<2?['소개 중','경매 중'][a.phase]:r?(r.winner?r.price+'점 · '+esc(nameOf(r.winner)):'유찰'):''}</span></div>`}).join('')}</div>
     <div class="center">${a.share?shareConsoleHTML():`
@@ -1383,6 +1383,8 @@ $('P-auc').addEventListener('click',async e=>{const row=e.target.closest('.it');
     const b=e.target.closest('button');if(!b)return;const k=b.dataset.a;
     if(k==='admin'){try{await DB.admin($('adminKey').value.trim());aucAdmin=true;localStorage.setItem('ye-admin',$('adminKey').value.trim());await cloudPull()}catch(err){aucErr='키가 맞지 않거나 연결이 안 돼요.'}render();return}
     if(k==='seed'){await aucSeed();return}
+    // 연습 저장소만: 물건·입찰·결과·마감을 지우고 멤버 점수를 처음 값으로 — 운영 서버(파이어베이스)는 건드리지 않음
+    if(k==='lreset'&&AUC_LOCAL){if(confirm('이 컴퓨터의 연습 기록(물건·입찰·결과·등록 마감)을 지우고 처음 상태로 돌릴까요?\n운영 서버는 그대로예요.')){DB.reset();S.auc=fresh().auc;commit()}return}
     if(k==='close'){const none=Object.keys(C.members).filter(mid=>!allItems().some(t=>t.owner===mid)).map(nameOf);
       if(confirm('등록을 마감할까요?'+(none.length?`\n물건이 없어 기본 10점이 빠지는 사람: ${none.join(', ')}`:''))){await regClose();await DB.update({state:{phase:'idle',item:'',endsAt:0}});S.auc.idle=true;S.auc.describeEnds=0;aucSync()}return}
     if(k==='reopen'){if(confirm('등록 마감을 취소하고 다시 받을까요? (뺀 10점은 돌려줘요)')){await regReopen();await DB.update({state:{phase:'idle',item:'',endsAt:0}});aucSync()}return}
